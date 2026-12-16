@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 정미년 신년 운세 | 생년월일로 보는 올해의 흐름</title>
+<meta name="description" content="생년월일만 입력하면 2027년 정미년 총운, 재물운, 애정운, 직장운, 건강운과 월별 흐름, 올해 꿀 만한 꿈까지 무료로 확인하세요.">
+<meta property="og:title" content="2027 정미년 신년 운세">
+<meta property="og:description" content="생년월일로 보는 2027년 운세와 월별 흐름, 올해의 꿈 키워드">
+<meta property="og:type" content="website">
+<style>
+  :root{--bg:#14102b;--card:#1f1a42;--card2:#2a2457;--text:#f4f1ff;--sub:#b9b2e6;--accent:#ffd36b;--accent2:#ff8f6b;--line:#3a336e}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;background:radial-gradient(circle at top,#2b2266 0,var(--bg) 60%) fixed;color:var(--text);line-height:1.65}
+  .wrap{max-width:520px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:26px;margin:8px 0 6px;line-height:1.3}
+  h1 span{color:var(--accent)}
+  .lead{color:var(--sub);margin:0 0 22px;font-size:15px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px}
+  label{display:block;font-size:13px;color:var(--sub);margin:12px 0 6px}
+  input,select{width:100%;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:16px}
+  .row{display:flex;gap:8px}
+  .row>*{flex:1}
+  button{cursor:pointer;font-family:inherit}
+  .btn{width:100%;margin-top:18px;padding:15px;border:0;border-radius:14px;background:linear-gradient(90deg,var(--accent),var(--accent2));color:#2a1a00;font-size:17px;font-weight:700}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--text);font-weight:500;margin-top:10px}
+  .err{color:#ff9b9b;font-size:14px;margin-top:10px;min-height:1em}
+  .hidden{display:none}
+  .hero{text-align:center}
+  .badge{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px;color:var(--accent);margin:2px}
+  .hero h2{font-size:22px;margin:14px 0 8px}
+  .score{font-size:34px;color:var(--accent);letter-spacing:4px;margin:6px 0}
+  h3{font-size:17px;margin:0 0 8px;color:var(--accent)}
+  p{margin:0 0 6px}
+  .sec{border-top:1px solid var(--line);padding:12px 0}
+  .sec:first-of-type{border-top:0}
+  .sec b{display:block;margin-bottom:2px}
+  .lucky{display:flex;gap:8px;flex-wrap:wrap}
+  .lucky div{flex:1;min-width:90px;background:var(--card2);border-radius:12px;padding:10px;text-align:center;font-size:14px}
+  .lucky small{display:block;color:var(--sub);font-size:12px}
+  .month{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+  .month:first-of-type{border-top:0}
+  .month .m{min-width:46px;font-weight:700}
+  .month .s{color:var(--accent);min-width:64px;letter-spacing:1px}
+  .dream{background:linear-gradient(135deg,#3a2c7a,#24205a)}
+  .dream ul{margin:6px 0 12px;padding-left:20px}
+  .links{display:flex;gap:8px}
+  .links a{flex:1;text-align:center;text-decoration:none;padding:13px 6px;border-radius:12px;font-weight:700;font-size:15px}
+  .links .app{background:var(--accent);color:#2a1a00}
+  .links .blog{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+  .note{font-size:12px;color:var(--sub);margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="inputView">
+    <h1>2027 <span>정미년(丁未年)</span><br>신년 운세</h1>
+    <p class="lead">생년월일만 넣으면 올해의 총운, 재물·애정·직장·건강운과 월별 흐름, 올해 꿀 만한 꿈까지 알려드려요. 무료이고 입력한 정보는 저장되지 않아요.</p>
+    <div class="card">
+      <label>생년월일 (양력)</label>
+      <div class="row">
+        <input id="y" type="number" inputmode="numeric" placeholder="년 (예: 1995)" min="1900" max="2026">
+        <input id="m" type="number" inputmode="numeric" placeholder="월" min="1" max="12">
+        <input id="d" type="number" inputmode="numeric" placeholder="일" min="1" max="31">
+      </div>
+      <button class="btn" id="go">2027년 운세 보기</button>
+      <div class="err" id="err"></div>
+    </div>
+  </div>
+
+  <div id="resultView" class="hidden">
+    <div class="card hero">
+      <span class="badge" id="bAnimal"></span><span class="badge" id="bDay"></span><span class="badge" id="bType"></span>
+      <h2 id="rTitle"></h2>
+      <div class="score" id="rScore"></div>
+      <p id="rSummary" style="color:var(--sub)"></p>
+    </div>
+
+    <div class="card">
+      <h3>나는 어떤 사람일까요</h3>
+      <p id="rSelf"></p>
+    </div>
+
+    <div class="card" id="rSections"></div>
+
+    <div class="card">
+      <h3>행운 포인트</h3>
+      <div class="lucky" id="rLucky"></div>
+    </div>
+
+    <div class="card">
+      <h3>월별 흐름</h3>
+      <div id="rMonths"></div>
+      <p class="note" style="margin-top:8px">월은 양력 기준 대략적인 절기 구간이에요.</p>
+    </div>
+
+    <div class="card dream">
+      <h3>2027년에 꾸면 좋은 꿈</h3>
+      <p id="rDreamIntro"></p>
+      <ul id="rDreams"></ul>
+      <div class="links">
+        <a class="app" id="lnkApp" target="_blank" rel="noopener">꿈해몽 앱 열기</a>
+        <a class="blog" id="lnkBlog" target="_blank" rel="noopener">꿈해몽 블로그</a>
+      </div>
+    </div>
+
+    <button class="btn" id="share">결과 공유하기</button>
+    <button class="btn ghost" id="again">다시 보기</button>
+  </div>
+
+  <p class="note">※ 이 운세는 생년월일의 일간(日干)과 2027년 정미년의 오행 관계를 단순화해 만든 재미용 콘텐츠예요. 태어난 시간(시주)과 절기 세부 계산은 반영하지 않았고, 의학·법률·투자 판단의 근거로 쓸 수 없어요.</p>
+</div>
+
+<script>
+/* ====== 여기만 바꾸면 됩니다 ====== */
+const APP_URL  = "https://example.com/app";   // 꿈해몽 앱 링크 (앱스토어/플레이스토어/웹)
+const BLOG_URL = "https://example.com/blog";  // 꿈해몽 블로그 링크
+/* ================================== */
+
+const STEMS = ["갑","을","병","정","무","기","경","신","임","계"];
+const STEM_EL = [0,0,1,1,2,2,3,3,4,4];           // 0목 1화 2토 3금 4수
+const EL_NAME = ["목(木)","화(火)","토(土)","금(金)","수(水)"];
+const ANIMALS = ["쥐","소","호랑이","토끼","용","뱀","말","양","원숭이","닭","개","돼지"];
+const BRANCHES = ["자","축","인","묘","진","사","오","미","신","유","술","해"];
+
+// 일간별 성향
+const SELF = [
+ "갑목 일간은 큰 나무처럼 곧고 추진력이 있어요. 한 번 정한 방향으로 밀고 나가는 힘이 장점이고, 굽히기 싫어하는 고집은 조심할 점이에요.",
+ "을목 일간은 덩굴과 풀처럼 유연하고 적응이 빨라요. 사람 사이를 부드럽게 이어 주는 재주가 있지만 속으로 끙끙 앓는 편이에요.",
+ "병화 일간은 태양처럼 밝고 숨김이 없어요. 어디서든 분위기를 띄우는 매력이 있고, 열정이 앞서 마무리가 약해질 때가 있어요.",
+ "정화 일간은 촛불처럼 섬세하고 따뜻해요. 집중력과 감수성이 좋고, 마음에 오래 담아 두는 습관이 부담이 될 수 있어요.",
+ "무토 일간은 큰 산처럼 믿음직하고 묵직해요. 책임감이 강해 주변이 의지하지만 변화에는 느린 편이에요.",
+ "기토 일간은 논밭처럼 포용력이 있고 현실 감각이 좋아요. 챙기는 일을 잘하지만 자기 몫을 뒤로 미루기 쉬워요.",
+ "경금 일간은 바위나 쇠처럼 결단력이 강하고 의리가 있어요. 말이 직설적이어서 오해를 사기도 해요.",
+ "신금 일간은 보석처럼 예민하고 깔끔해요. 안목과 완성도에 대한 욕심이 크고, 자존심이 상처받기 쉬워요.",
+ "임수 일간은 큰 강처럼 스케일이 크고 자유로워요. 생각이 깊고 아이디어가 많지만 마음이 쉽게 흩어질 수 있어요.",
+ "계수 일간은 이슬비처럼 조용하고 영리해요. 눈치와 직감이 좋고, 걱정을 미리 끌어다 하는 경향이 있어요."
+];
+
+// 2027년 丁(정, 음의 화) 기준, 일간 오행과의 관계 → 5가지 유형
+// group: 0 비겁(같은 기운) 1 식상(내가 낳는 기운) 2 재성(내가 극하는 기운) 3 관성(나를 극하는 기운) 4 인성(나를 낳는 기운)
+function groupOf(dmEl, targetEl){
+  if (dmEl === targetEl) return 0;
+  if (targetEl === (dmEl+1)%5) return 1;
+  if (targetEl === (dmEl+2)%5) return 2;
+  if (dmEl === (targetEl+2)%5) return 3;
+  return 4;
+}
+
+const FORT = [
+ { type:"동료와 함께 크는 해", score:4,
+   title:"사람이 곧 기회가 되는 한 해",
+   summary:"나와 같은 불(火)의 기운이 가득한 해예요. 의욕과 에너지가 올라가고 사람들과의 연결이 늘어요.",
+   total:"자신감이 올라가고 주변에서 함께하자는 제안이 늘어요. 혼자 버티기보다 팀을 꾸리거나 모임에 들어갈 때 일이 풀려요. 다만 고집과 경쟁심이 같이 커지니 한 걸음 양보하는 태도가 필요해요.",
+   money:"수입은 늘 수 있지만 지출도 함께 커져요. 지인에게 돈을 빌려주거나 보증을 서는 일은 피하고, 공동 투자는 금액과 책임을 문서로 정리해 두세요.",
+   love:"기존 인연과는 서로 바라는 게 부딪힐 수 있어요. 솔직하게 말하되 이기려 하지 마세요. 솔로라면 친구 모임이나 소개에서 인연이 닿아요.",
+   work:"동료, 파트너와의 협업에서 성과가 나요. 반면 비슷한 위치의 사람과 경쟁 구도가 생기기 쉬우니 역할을 분명히 나누세요. 공부는 스터디가 효과적이에요.",
+   health:"열이 오르기 쉬운 해예요. 두통, 불면, 눈 피로, 혈압에 신경 쓰고 수분 섭취와 가벼운 유산소를 꾸준히 해 주세요.",
+   advice:"혼자 이기려 하지 말고 같이 이기세요.",
+   dream:["불이 크게 타오르는 꿈: 에너지와 열정이 커지는 신호로 읽어요","친구와 함께 길을 걷는 꿈: 좋은 협력자를 만날 암시예요","높은 곳에 오르는 꿈: 목표 달성과 상승의 상징이에요"],
+   monthTxt:["함께할 사람이 늘어요","경쟁심을 눌러야 해요","동료 덕에 일이 풀려요","지출을 단속하세요","협업 성과가 나요"] },
+ { type:"재능이 터지는 해", score:5,
+   title:"표현하면 길이 열리는 한 해",
+   summary:"내가 키워 온 능력이 불(火)로 피어나는 해예요. 말, 글, 기술, 아이디어가 돈과 인정으로 이어져요.",
+   total:"숨겨 둔 재능이 밖으로 드러나는 시기예요. 콘텐츠, 발표, 창작, 영업처럼 표현하는 일에서 좋은 결과가 나요. 움직임이 많아지는 만큼 말실수와 과로만 조심하면 올해는 기세를 탑니다.",
+   money:"아이디어가 수입으로 연결돼요. 부업이나 프리랜서 일, 판매 활동이 잘 풀려요. 기분에 따른 충동구매와 큰 지출은 상반기에 한 번 점검하세요.",
+   love:"표현력이 좋아져서 호감을 얻기 쉬워요. 솔로는 활동 범위를 넓힐수록 인연이 늘어요. 연인 사이에서는 농담이 상처가 되지 않도록 말투를 살피세요.",
+   work:"새 프로젝트나 이직, 창업 같은 시도에 유리해요. 포트폴리오를 만들고 외부에 공개하세요. 학업은 발표와 실기 쪽이 강해요.",
+   health:"에너지를 쓰는 만큼 소모도 커요. 목, 성대, 눈과 수면 리듬을 관리하고, 일정 사이에 쉬는 시간을 넣으세요.",
+   advice:"완벽해지기 전에 먼저 내놓으세요.",
+   dream:["노래하거나 무대에 서는 꿈: 재능이 인정받을 징조예요","글을 쓰거나 그림을 그리는 꿈: 아이디어가 결실을 맺어요","꽃이 활짝 핀 꿈: 성과와 기쁨이 찾아와요"],
+   monthTxt:["아이디어가 쏟아져요","세상에 내보이기 좋아요","인정받는 시기예요","말조심이 필요해요","수입으로 이어져요"] },
+ { type:"재물이 들어오는 해", score:4,
+   title:"현실의 열매를 거두는 한 해",
+   summary:"내가 다스리는 불(火)이 재물의 기운이에요. 돈과 성과가 눈에 보이지만 그만큼 책임도 따라와요.",
+   total:"실속이 있는 해예요. 노력한 만큼 수입, 성과, 평가로 돌아오고 새 거래나 계약 기회도 생겨요. 욕심이 앞서면 몸이 먼저 지치니 일의 우선순위를 정하세요.",
+   money:"수입 구조를 키우기 좋은 해예요. 월급 외 수입, 사업 확장, 부동산이나 저축 계획 모두 검토할 만해요. 단 빚을 내는 투자는 금물이고, 큰 결정은 상반기에 서두르지 마세요.",
+   love:"남성은 이성 인연이 늘고, 여성은 일 때문에 연애가 뒤로 밀리기 쉬워요. 바쁘더라도 연락과 만남의 시간을 따로 확보하세요. 결혼 이야기가 구체화되기도 해요.",
+   work:"성과급, 승진, 영업 실적처럼 숫자로 증명되는 일에 강해요. 맡은 일이 늘지만 능력을 보여 줄 기회예요. 자격증이나 실무 공부는 바로 쓸모가 있어요.",
+   health:"과로와 식사 불규칙으로 위장, 허리, 피로가 쌓이기 쉬워요. 일정이 빡빡할수록 식사 시간과 수면 시간을 지키세요.",
+   advice:"벌 때 새는 돈부터 막으세요.",
+   dream:["돈이나 보물을 줍는 꿈: 재물운 상승의 대표적인 길몽이에요","곡식이 가득 찬 창고 꿈: 한 해의 수확을 뜻해요","맑은 물이 집 안으로 들어오는 꿈: 재물과 기회가 들어와요"],
+   monthTxt:["기회가 슬슬 보여요","계약과 거래에 유리해요","수입이 늘어요","과욕은 금물이에요","열매를 거둬요"] },
+ { type:"책임과 시험의 해", score:3,
+   title:"단단해지면 올라서는 한 해",
+   summary:"불(火)의 기운이 나를 단련하는 해예요. 압박은 있지만 버티면 직위, 평가, 자격이 따라와요.",
+   total:"일과 사람에게서 받는 압박이 커지는 해예요. 규칙과 책임, 평가가 늘어 힘들지만 정면으로 해내면 신뢰와 자리를 얻어요. 무리하게 맞서기보다 절차와 원칙을 지키는 쪽이 이득이에요.",
+   money:"큰 투자보다 지키는 재무가 맞아요. 세금, 보험, 계약서 같은 서류를 점검하세요. 승진이나 직책 변화로 수입이 오를 수 있어요.",
+   love:"상대의 기대나 주변의 시선이 부담으로 느껴질 수 있어요. 결혼, 약속 같은 결정은 서두르지 말고 대화로 맞추세요. 솔로는 성실하고 믿음직한 사람과 인연이 닿아요.",
+   work:"시험, 승진, 평가, 자격 취득에 관심을 두기 좋아요. 상사나 조직의 요구가 커지지만 기록과 보고를 꼼꼼히 하면 인정받아요. 구설과 갈등은 증거와 기록으로 대응하세요.",
+   health:"스트레스성 질환이 올 수 있어요. 어깨, 목, 소화기와 마음 건강을 챙기고, 일 외의 취미나 운동으로 숨 쉴 구멍을 만드세요.",
+   advice:"참는 게 아니라 정리하는 해로 보세요.",
+   dream:["시험을 보거나 합격하는 꿈: 노력이 평가받을 징조예요","높은 사람에게 칭찬받는 꿈: 승진과 인정의 암시예요","불을 끄거나 다스리는 꿈: 어려움을 이겨 낸다는 뜻이에요"],
+   monthTxt:["책임이 늘어나요","평가를 받는 시기예요","압박을 정리하세요","신뢰를 쌓아요","자리가 올라가요"] },
+ { type:"귀인이 돕는 해", score:5,
+   title:"도움 받고 쉬어 가며 채우는 한 해",
+   summary:"불(火)이 나를 키우는 기운이 되는 해예요. 귀인, 문서, 학업, 자격에 운이 붙어요.",
+   total:"주변의 도움과 후원이 따르는 안정적인 해예요. 공부, 계약, 문서, 이사, 자격 등 '문서운'이 좋아요. 편안한 만큼 게을러지기 쉬우니 목표를 정해 두세요.",
+   money:"큰 폭의 수입 증가보다 안정적인 자산 형성에 유리해요. 부동산, 계약, 지원금, 장학금 같은 문서가 연결된 이득이 있어요. 서류를 꼼꼼히 읽으면 손해를 막아요.",
+   love:"마음이 안정되고 서로를 챙기는 관계가 돼요. 오래된 연인은 결혼이나 동거 같은 다음 단계를 이야기하기 좋아요. 솔로는 소개나 어른의 추천으로 인연이 올 수 있어요.",
+   work:"멘토나 선배의 도움, 시험, 자격, 학위에 강한 해예요. 이직과 이동도 조건이 좋은 곳으로 풀려요. 배움에 투자하면 내년 이후까지 이어져요.",
+   health:"큰 문제는 없지만 몸이 편한 만큼 체중과 운동량이 변하기 쉬워요. 과식과 운동 부족만 조절하세요. 열이 많은 음식은 적당히 드세요.",
+   advice:"받은 도움은 기록하고 곧 갚으세요.",
+   dream:["어른이나 스승이 도움을 주는 꿈: 귀인이 나타날 암시예요","집이나 새 방을 얻는 꿈: 안정과 문서운의 길몽이에요","책을 읽거나 문서에 도장을 찍는 꿈: 합격과 계약 성사를 뜻해요"],
+   monthTxt:["귀인이 나타나요","문서운이 좋아요","공부와 시험에 유리해요","계약을 신중히 하세요","안정을 얻어요"] }
+];
+
+const LUCKY_BY_EL = [
+ {color:"초록, 연두",dir:"동쪽",num:"3, 8"},
+ {color:"빨강, 주황",dir:"남쪽",num:"2, 7"},
+ {color:"노랑, 베이지",dir:"중앙, 남서쪽",num:"5, 10"},
+ {color:"흰색, 은색",dir:"서쪽",num:"4, 9"},
+ {color:"파랑, 검정",dir:"북쪽",num:"1, 6"}
+];
+
+// 2027년 월별 월간(양력 2월 입춘 구간부터). 임(壬)인월~계(癸)축월
+const MONTHS = [
+ {label:"2월",stem:8},{label:"3월",stem:9},{label:"4월",stem:0},{label:"5월",stem:1},
+ {label:"6월",stem:2},{label:"7월",stem:3},{label:"8월",stem:4},{label:"9월",stem:5},
+ {label:"10월",stem:6},{label:"11월",stem:7},{label:"12월",stem:8},{label:"1월(2028)",stem:9}
+];
+const MONTH_SCORE = [3,4,5,3,4]; // 그룹별 월 기본 점수(표시용, 0~4 index = 비겁~인성)
+
+const $ = id => document.getElementById(id);
+const stars = n => "★".repeat(n) + "☆".repeat(5-n);
+
+function jdn(y,m,d){
+  const a = Math.floor((14-m)/12), yy = y+4800-a, mm = m+12*a-3;
+  return d + Math.floor((153*mm+2)/5) + 365*yy + Math.floor(yy/4) - Math.floor(yy/100) + Math.floor(yy/400) - 32045;
+}
+
+function calc(y,m,d){
+  // 입춘(대략 2월 4일) 이전 출생은 전년도 띠로 계산
+  const sajuYear = (m < 2 || (m === 2 && d < 4)) ? y-1 : y;
+  const animalIdx = ((sajuYear-4)%12+12)%12;
+  const diff = jdn(y,m,d) - 2451545;           // 2000-01-01 = 무오(戊午)일
+  const stem = ((diff+4)%10+10)%10;
+  const branch = ((diff+6)%12+12)%12;
+  return {animalIdx, stem, branch};
+}
+
+function render(y,m,d){
+  const r = calc(y,m,d);
+  const dmEl = STEM_EL[r.stem];
+  const g = groupOf(dmEl, 1);                  // 2027 정(丁) = 화(火)
+  const f = FORT[g];
+  const lucky = LUCKY_BY_EL[(dmEl+4)%5];       // 나를 돕는 인성 오행 기준 행운색
+
+  $("bAnimal").textContent = ANIMALS[r.animalIdx] + "띠";
+  $("bDay").textContent = STEMS[r.stem] + BRANCHES[r.branch] + "일 · " + EL_NAME[dmEl];
+  $("bType").textContent = f.type;
+  $("rTitle").textContent = f.title;
+  $("rScore").textContent = stars(f.score);
+  $("rSummary").textContent = f.summary;
+  $("rSelf").textContent = SELF[r.stem];
+
+  const secs = [["총운",f.total],["재물운",f.money],["애정운",f.love],["직장·학업운",f.work],["건강운",f.health],["올해의 한 줄 조언",f.advice]];
+  $("rSections").innerHTML = secs.map(s => `<div class="sec"><b>${s[0]}</b><p>${s[1]}</p></div>`).join("");
+
+  $("rLucky").innerHTML =
+    `<div><small>행운의 색</small>${lucky.color}</div><div><small>행운의 방향</small>${lucky.dir}</div><div><small>행운의 숫자</small>${lucky.num}</div>`;
+
+  $("rMonths").innerHTML = MONTHS.map(mo => {
+    const mg = groupOf(dmEl, STEM_EL[mo.stem]);
+    return `<div class="month"><span class="m">${mo.label}</span><span class="s">${stars(MONTH_SCORE[mg]).slice(0,5)}</span><span>${FORT[g].monthTxt[mg]}</span></div>`;
+  }).join("");
+
+  $("rDreamIntro").textContent = "올해 나의 흐름과 어울리는 꿈이에요. 이런 꿈을 꿨다면 기억해 두고 해몽을 찾아보세요.";
+  $("rDreams").innerHTML = f.dream.map(t => `<li>${t}</li>`).join("");
+  $("lnkApp").href = APP_URL;
+  $("lnkBlog").href = BLOG_URL;
+
+  $("inputView").classList.add("hidden");
+  $("resultView").classList.remove("hidden");
+  window.scrollTo(0,0);
+}
+
+$("go").addEventListener("click", () => {
+  const y = +$("y").value, m = +$("m").value, d = +$("d").value;
+  const dt = new Date(y, m-1, d);
+  const ok = y>=1900 && y<=2026 && m>=1 && m<=12 && d>=1 &&
+             dt.getFullYear()===y && dt.getMonth()===m-1 && dt.getDate()===d;
+  if(!ok){ $("err").textContent = "생년월일을 정확히 입력해 주세요."; return; }
+  $("err").textContent = "";
+  render(y,m,d);
+});
+$("again").addEventListener("click", () => {
+  $("resultView").classList.add("hidden");
+  $("inputView").classList.remove("hidden");
+  window.scrollTo(0,0);
+});
+$("share").addEventListener("click", async () => {
+  const data = {title:"2027 정미년 신년 운세", text:"생년월일로 보는 2027년 운세", url:location.href.split("#")[0]};
+  try{
+    if(navigator.share) await navigator.share(data);
+    else { await navigator.clipboard.writeText(data.url); alert("링크를 복사했어요."); }
+  }catch(e){}
+});
+</script>
+</body>
+</html>
