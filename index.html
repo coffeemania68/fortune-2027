@@ -111,6 +111,16 @@
   .modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.72);z-index:20;overflow:auto;padding:16px}
   .mbox{max-width:480px;margin:0 auto;background:#fff;border-radius:18px;padding:16px;text-align:center}
   .mbox img{width:100%;border-radius:12px;display:block}
+  .today h2{font-size:26px;margin:0 0 2px;color:var(--accent)}
+  .today .date{font-size:18px;color:var(--sub);margin-bottom:12px}
+  .tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .tgrid button{min-height:76px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--text);font-size:21px;font-weight:700;line-height:1.3;padding:6px 2px}
+  .tgrid button small{display:block;font-size:14px;font-weight:400;color:var(--sub)}
+  .tgrid button.last{border-color:var(--accent);background:#fff1dc}
+  .dstars{font-size:34px;color:var(--accent);letter-spacing:4px;margin:4px 0}
+  .dline{font-size:22px;font-weight:700;line-height:1.6;margin:10px 0 14px}
+  .dbox{background:var(--card2);border-radius:12px;padding:12px 14px;margin-top:10px;font-size:19px}
+  .dbox small{display:block;color:var(--sub);font-size:16px}
   .note{font-size:15px;color:var(--sub);margin-top:18px}
 </style>
 </head>
@@ -120,7 +130,14 @@
   <div class="fsbar"><span>글자 크기</span><button data-z="1">보통</button><button data-z="1.2">크게</button><button data-z="1.4">아주 크게</button></div>
 
   <div id="inputView">
-    <h1>2027 <span>정미년(丁未年)</span><br>신년 운세 정밀 풀이</h1>
+    <div class="card today" id="todayCard">
+      <h2>오늘의 운세</h2>
+      <div class="date" id="todayDate"></div>
+      <p>내 띠를 누르면 오늘 하루 운세가 바로 나와요.</p>
+      <div class="tgrid" id="tgrid"></div>
+      <p class="hint">띠는 양력 2월 4일경(입춘)에 바뀌어요. 1월이나 2월 초에 태어났다면 앞 해의 띠일 수 있어요.</p>
+    </div>
+    <h1 id="inputH1">2027 <span>정미년(丁未年)</span><br>신년 운세 정밀 풀이</h1>
     <p class="lead">생년월일로 사주 네 기둥을 세우고, 올해의 기운과 나의 관계를 풀어 드려요. 무료이고 입력한 정보는 저장되지 않아요.</p>
     <div class="features">
       <span>사주 네 기둥</span><span>분야별 점수</span><span>12개월 흐름</span><span>10년 대운</span><span>삼재 확인</span><span>행운 포인트</span><span>올해의 꿈</span>
@@ -148,6 +165,18 @@
       <a class="btn ghost" href="tti/" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:0">12띠별 운세</a>
       <a class="btn ghost" href="gunghap.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:0">궁합 보기</a>
     </div>
+  </div>
+
+  <div id="dailyView" class="hidden">
+    <div class="card today" id="dailyOut"></div>
+    <button class="btn ghost" id="dSpeak" style="margin-top:0">소리로 듣기</button>
+    <button class="btn" id="dShare">결과 공유하기 (카카오톡 등)</button>
+    <div class="card dream" style="margin-top:16px"><h3>어젯밤 꿈이 궁금하세요?</h3>
+      <p>꿈부적 앱에서 기억나는 장면을 고르면 약 1분 만에 해몽을 받을 수 있어요.</p>
+      <div class="links"><a class="app" id="dApp" target="_blank" rel="noopener">앱에서 해몽 받기</a><a class="blog" id="dBlog" target="_blank" rel="noopener">꿈해몽 블로그</a></div>
+    </div>
+    <button class="btn ghost" id="dBack">다른 띠 보기</button>
+    <button class="btn ghost" id="dYear">2027년 신년 운세 보기</button>
   </div>
 
   <div id="loadView" class="hidden loading">
@@ -721,30 +750,34 @@ let savedZ = "1"; try { savedZ = localStorage.getItem("fz") || "1"; } catch(e) {
 setZoom(savedZ);
 
 /* 소리로 듣기 */
-let speaking = false;
+let speaking = false, speakBtn = null;
 function stopSpeak(){
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   speaking = false;
-  $("speak").textContent = "소리로 듣기";
+  if (speakBtn) speakBtn.textContent = "소리로 듣기";
 }
-$("speak").addEventListener("click", () => {
+function speakText(raw, btn){
   if (!("speechSynthesis" in window)){ alert("이 기기에서는 소리 읽기를 지원하지 않아요."); return; }
-  if (speaking){ stopSpeak(); return; }
-  const vis = ["t1","t2","t3","t4","t5","t6"].find(t => !$(t).classList.contains("hidden"));
-  const text = $(vis).innerText.replace(/\s+/g," ").trim();
+  if (speaking){ const same = speakBtn===btn; stopSpeak(); if (same) return; }
+  speakBtn = btn;
+  const text = raw.replace(/\s+/g," ").trim();
   const sents = text.match(/[^.!?]+[.!?]?/g) || [text];
   const chunks = []; let cur = "";
   sents.forEach(t => { if ((cur+t).length > 120 && cur){ chunks.push(cur); cur = t; } else cur += t; });
   if (cur) chunks.push(cur);
   window.speechSynthesis.cancel();
   speaking = true;
-  $("speak").textContent = "읽기 멈추기";
+  btn.textContent = "읽기 멈추기";
   chunks.forEach((c,i) => {
     const u = new SpeechSynthesisUtterance(c);
     u.lang = "ko-KR"; u.rate = 0.9;
     if (i === chunks.length-1) u.onend = stopSpeak;
     window.speechSynthesis.speak(u);
   });
+}
+$("speak").addEventListener("click", () => {
+  const vis = ["t1","t2","t3","t4","t5","t6"].find(t => !$(t).classList.contains("hidden"));
+  speakText($(vis).innerText, $("speak"));
 });
 
 /* 운세 카드 이미지 */
@@ -885,14 +918,146 @@ $("again").addEventListener("click", () => {
   $("inputView").classList.remove("hidden");
   window.scrollTo(0,0);
 });
-$("share").addEventListener("click", async () => {
-  const url = location.href.split("#")[0];
-  const data = {title:"2027 정미년 신년 운세", text:$("shareText").value, url};
+async function shareResult(title, text){
+  const url = location.href.split("#")[0].split("?")[0];
   try{
-    if(navigator.share) await navigator.share(data);
-    else { await navigator.clipboard.writeText(data.text + " " + url); alert("결과와 링크를 복사했어요."); }
+    if(navigator.share) await navigator.share({title, text, url});
+    else { await navigator.clipboard.writeText(text + " " + url); alert("결과와 링크를 복사했어요."); }
   }catch(e){}
+}
+$("share").addEventListener("click", () => shareResult("2027 정미년 신년 운세", $("shareText").value));
+
+/* ===== 오늘의 운세: 날짜 + 띠로 계산 (같은 날 같은 띠는 항상 같은 결과) ===== */
+const D_GOOD = [
+ "귀인이 가까이 있는 날이에요. 먼저 건넨 인사가 좋은 소식으로 돌아와요.",
+ "막혔던 일이 술술 풀리는 날이에요. 미뤄 둔 연락을 오늘 해 보세요.",
+ "마음 맞는 사람과 함께하면 기쁨이 두 배가 되는 날이에요.",
+ "작은 행운이 따르는 날이에요. 장보기나 볼일도 순조로워요.",
+ "가족과의 대화가 따뜻해지는 날이에요. 칭찬 한마디가 큰 힘이 돼요.",
+ "좋은 제안이나 반가운 소식이 들어올 수 있는 날이에요.",
+ "몸과 마음이 가벼운 날이에요. 산책이나 나들이에 좋아요.",
+ "도움을 청하면 기꺼이 손을 내미는 사람이 있는 날이에요."
+];
+const D_MID = [
+ "평소처럼 차분하게 보내면 무난한 하루예요.",
+ "큰 변화보다 익숙한 일을 꼼꼼히 마무리하기 좋은 날이에요.",
+ "서두르지 않으면 실수 없이 지나가는 날이에요.",
+ "생각을 정리하고 계획을 세우기 좋은 날이에요.",
+ "가까운 사람에게 안부를 전하면 마음이 편해지는 날이에요.",
+ "작은 정리정돈이 기분을 바꿔 주는 날이에요.",
+ "꾸준히 하던 일을 이어 가면 보람이 있는 날이에요.",
+ "무리하지 않고 쉬어 가도 괜찮은 날이에요."
+];
+const D_BAD = [
+ "작은 일에 마음이 흔들리기 쉬운 날이에요. 한 박자 쉬고 대답하세요.",
+ "계획이 바뀌기 쉬운 날이에요. 시간을 넉넉히 두고 움직이세요.",
+ "말 한마디에 오해가 생기기 쉬운 날이에요. 부드럽게 말해 주세요.",
+ "피로가 쌓이기 쉬운 날이에요. 일찍 쉬는 것이 가장 좋은 처방이에요.",
+ "큰 결정은 내일로 미루는 것이 좋은 날이에요.",
+ "지갑이 쉽게 열리는 날이에요. 꼭 필요한 것만 사세요.",
+ "이동할 때 조심하면 무사히 지나가는 날이에요.",
+ "참는 것보다 잠시 자리를 피하는 것이 나은 날이에요."
+];
+const D_CARE = [
+ "급하게 서두르다 생기는 실수","계단과 미끄러운 길","충동적인 물건 구매",
+ "모르는 번호의 전화, 문자 속 링크","기름진 음식과 과식","돈을 빌려 달라는 부탁",
+ "지나친 걱정","남의 말 옮기기","늦은 밤까지 휴대폰 보기","약 먹는 시간 놓치기",
+ "찬바람과 갑작스러운 체온 변화","운전하면서 휴대폰 보기","내용을 확인하지 않은 서명",
+ "가족에게 하는 날 선 말"
+];
+const D_COLORS = ["빨간색","주황색","노란색","초록색","하늘색","파란색","보라색","분홍색","흰색","베이지색","금색","남색"];
+const D_REL = {
+  "합":["good","오늘 일진과 내 띠가 합을 이루는 날"],
+  "삼합":["good","오늘 일진과 내 띠가 힘을 합치는 날"],
+  "같음":["mid","오늘 일진이 내 띠와 같은 날"],
+  "평":["mid","오늘 일진과 내 띠가 무난한 날"],
+  "해":["bad","오늘 일진과 내 띠가 살짝 어긋나는 날"],
+  "형":["bad","오늘 일진과 내 띠가 신경 쓰이는 날"],
+  "충":["bad","오늘 일진과 내 띠가 부딪히는 날"]
+};
+const WEEK = ["일","월","화","수","목","금","토"];
+
+function seeded(seed){
+  let t = seed >>> 0;
+  return () => { t += 0x6D2B79F5; let r = Math.imul(t ^ t >>> 15, 1 | t); r ^= r + Math.imul(r ^ r >>> 7, 61 | r); return ((r ^ r >>> 14) >>> 0) / 4294967296; };
+}
+function dayRel(a, b){
+  if (HAP[a]===b) return "합";
+  if (a!==b && SAM.some(g => g.includes(a) && g.includes(b))) return "삼합";
+  if ((a+6)%12===b) return "충";
+  const pair = L => L.some(p => p.includes(a) && p.includes(b) && a!==b);
+  if (pair([[2,5,8],[1,7,10],[0,3]])) return "형";
+  if (pair([[0,7],[1,6],[2,5],[3,4],[8,11],[9,10]])) return "해";
+  if (a===b) return "같음";
+  return "평";
+}
+function dailyFortune(animal, date){
+  const y = date.getFullYear(), m = date.getMonth()+1, d = date.getDate();
+  const idx = ((((jdn(y,m,d)-2451545)+54)%60)+60)%60;
+  const rel = dayRel(animal, idx%12);
+  const [kind, relTxt] = D_REL[rel];
+  const rnd = seeded((y*10000 + m*100 + d) * 31 + animal * 7919);
+  const pick = L => L[Math.floor(rnd()*L.length)];
+  const line = pick(kind==="good"?D_GOOD:kind==="mid"?D_MID:D_BAD);
+  const stars = (kind==="good"?4:kind==="mid"?3:2) + (rnd()<0.5?0:1);
+  const n1 = 1 + Math.floor(rnd()*9);
+  let n2 = 1 + Math.floor(rnd()*9); if (n2===n1) n2 = n1%9 + 1;
+  const color = pick(D_COLORS);
+  const care = pick(D_CARE);
+  return {y,m,d,w:WEEK[date.getDay()],ilj:STEMS[idx%10]+BR[idx%12],rel,relTxt,line,stars,nums:[n1,n2].sort((a,b)=>a-b),color,care};
+}
+function ttiYears(a){
+  const now = new Date().getFullYear();
+  return [...Array(130).keys()].map(i=>1900+i).filter(y => (y-4)%12===a && now-y>=40 && now-y<=80).slice(-3).map(y=>String(y).slice(2)).join("·");
+}
+
+(function initToday(){
+  const t = new Date();
+  $("todayDate").textContent = `${t.getFullYear()}년 ${t.getMonth()+1}월 ${t.getDate()}일 ${WEEK[t.getDay()]}요일`;
+  let last = -1; try { last = +(localStorage.getItem("lastTti") ?? -1); } catch(e) {}
+  $("tgrid").innerHTML = ANIMALS.map((n,i) => `<button data-a="${i}"${i===last?' class="last"':''}>${n}띠<small>${ttiYears(i)}년생</small></button>`).join("");
+  $("tgrid").querySelectorAll("button").forEach(b => b.addEventListener("click", () => showDaily(+b.dataset.a)));
+  $("dApp").href = APP_URL; $("dBlog").href = BLOG_URL;
+})();
+
+let lastDaily = null;
+function showDaily(a){
+  stopSpeak();
+  try { localStorage.setItem("lastTti", a); } catch(e) {}
+  $("tgrid").querySelectorAll("button").forEach(b => b.classList.toggle("last", +b.dataset.a===a));
+  const f = dailyFortune(a, new Date());
+  lastDaily = {a, f};
+  $("dailyOut").innerHTML = `
+    <h2>${ANIMALS[a]}띠 오늘의 운세</h2>
+    <div class="date">${f.y}년 ${f.m}월 ${f.d}일 ${f.w}요일 · ${f.ilj}일</div>
+    <div class="dstars">${"★".repeat(f.stars)}${"☆".repeat(5-f.stars)}</div>
+    <p class="hint" style="margin:0">${f.relTxt}</p>
+    <p class="dline">${f.line}</p>
+    <div class="dbox"><small>행운의 숫자</small>${f.nums.join(", ")}</div>
+    <div class="dbox"><small>행운의 색</small>${f.color}</div>
+    <div class="dbox"><small>오늘 조심할 것</small>${f.care}</div>
+    <p class="hint" style="margin-top:12px">오늘의 운세는 매일 자정에 바뀌어요. 내일 또 확인해 보세요.</p>`;
+  $("inputView").classList.add("hidden");
+  $("dailyView").classList.remove("hidden");
+  window.scrollTo(0,0);
+}
+$("dSpeak").addEventListener("click", () => {
+  const f = lastDaily.f;
+  speakText(`${ANIMALS[lastDaily.a]}띠 오늘의 운세. ${f.m}월 ${f.d}일. ${f.line} 행운의 숫자는 ${f.nums.join(", ")}. 행운의 색은 ${f.color}. 오늘 조심할 것은 ${f.care}.`, $("dSpeak"));
 });
+$("dShare").addEventListener("click", () => {
+  const f = lastDaily.f;
+  shareResult("오늘의 운세", `[${f.m}월 ${f.d}일 ${ANIMALS[lastDaily.a]}띠 오늘의 운세] ${"★".repeat(f.stars)} ${f.line} 행운의 숫자 ${f.nums.join(", ")} · 행운의 색 ${f.color} · 조심할 것: ${f.care}`);
+});
+function leaveDaily(target){
+  stopSpeak();
+  $("dailyView").classList.add("hidden");
+  $("inputView").classList.remove("hidden");
+  const el = $(target);
+  window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 10);
+}
+$("dBack").addEventListener("click", () => leaveDaily("todayCard"));
+$("dYear").addEventListener("click", () => leaveDaily("inputH1"));
 </script>
 
 </body>
