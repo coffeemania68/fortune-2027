@@ -8,6 +8,8 @@
 <meta property="og:title" content="2027 정미년 신년 운세 정밀 풀이">
 <meta property="og:description" content="사주 네 기둥, 월별 흐름, 오행 균형, 올해의 꿈 키워드까지">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://saju.mypawstory.com/">
+<link rel="canonical" href="https://saju.mypawstory.com/">
 <style>
   :root{--bg:#fff8ee;--card:#ffffff;--card2:#f7eddc;--text:#2b2220;--sub:#5d524c;--accent:#b4440f;--accent2:#d9822b;--line:#e3d2b8;--good:#1f8a55;--mid:#2f6fb8;--low:#c4452f}
   *{box-sizing:border-box}
@@ -220,6 +222,7 @@
 /* ====== 여기만 바꾸면 됩니다 ====== */
 const APP_URL  = "https://dream.mypawstory.com";       // 꿈해몽 앱
 const BLOG_URL = "https://dream.mypawstory.com/blog/";  // 꿈해몽 블로그
+const SITE_URL = "https://saju.mypawstory.com/";                  // 공유 링크 주소
 /* ================================== */
 
 const STEMS = ["갑","을","병","정","무","기","경","신","임","계"];
@@ -919,7 +922,7 @@ $("again").addEventListener("click", () => {
   window.scrollTo(0,0);
 });
 async function shareResult(title, text){
-  const url = location.href.split("#")[0].split("?")[0];
+  const url = SITE_URL;
   try{
     if(navigator.share) await navigator.share({title, text, url});
     else { await navigator.clipboard.writeText(text + " " + url); alert("결과와 링크를 복사했어요."); }

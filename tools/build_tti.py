@@ -7,7 +7,7 @@
 """
 import html, os
 
-BASE = "https://coffeemania68.github.io/fortune-2027/"
+BASE = "https://saju.mypawstory.com/"
 BLOG = "https://dream.mypawstory.com/blog/"
 APP = "https://dream.mypawstory.com"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
