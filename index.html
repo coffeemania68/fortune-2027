@@ -104,11 +104,20 @@
   .links a{flex:1;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;min-height:58px;padding:10px 6px;border-radius:12px;font-weight:700;font-size:19px}
   .links .app{background:var(--accent);color:#fff}
   .links .blog{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+  .fsbar{display:flex;align-items:center;gap:8px;margin:0 0 14px;font-size:16px;color:var(--sub)}
+  .fsbar span{margin-right:2px}
+  .fsbar button{min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--sub);font-size:16px}
+  .fsbar button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+  .modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.72);z-index:20;overflow:auto;padding:16px}
+  .mbox{max-width:480px;margin:0 auto;background:#fff;border-radius:18px;padding:16px;text-align:center}
+  .mbox img{width:100%;border-radius:12px;display:block}
   .note{font-size:15px;color:var(--sub);margin-top:18px}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" id="wrap">
+
+  <div class="fsbar"><span>글자 크기</span><button data-z="1">보통</button><button data-z="1.2">크게</button><button data-z="1.4">아주 크게</button></div>
 
   <div id="inputView">
     <h1>2027 <span>정미년(丁未年)</span><br>신년 운세 정밀 풀이</h1>
@@ -150,11 +159,13 @@
       <button data-t="t4">행운</button>
       <button data-t="t5">올해의 꿈</button>
     </div>
+    <button class="btn ghost" id="speak" style="margin:0 0 14px">소리로 듣기</button>
     <div id="t1"></div>
     <div id="t2" class="hidden"></div>
     <div id="t3" class="hidden"></div>
     <div id="t4" class="hidden"></div>
     <div id="t5" class="hidden"></div>
+    <button class="btn ghost" id="saveImg">운세 카드 이미지로 저장</button>
     <button class="btn" id="share">결과 공유하기 (카카오톡 등)</button>
     <button class="btn ghost" id="again">다시 보기</button>
   </div>
@@ -630,7 +641,109 @@ function render(r){
   $("shareText").value = `${ANIMALS[r.yb]}띠 ${STEMS[r.ds]}${BR[r.db]}일주 2027년 운세 ${r.totalScore}점 · ${f.title}`;
 }
 
+/* 글자 크기 */
+function setZoom(z){
+  $("wrap").style.zoom = z;
+  document.querySelectorAll(".fsbar button").forEach(b => b.classList.toggle("on", b.dataset.z===String(z)));
+  try { localStorage.setItem("fz", z); } catch(e) {}
+}
+document.querySelectorAll(".fsbar button").forEach(b => b.addEventListener("click", () => setZoom(b.dataset.z)));
+let savedZ = "1"; try { savedZ = localStorage.getItem("fz") || "1"; } catch(e) {}
+setZoom(savedZ);
+
+/* 소리로 듣기 */
+let speaking = false;
+function stopSpeak(){
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  speaking = false;
+  $("speak").textContent = "소리로 듣기";
+}
+$("speak").addEventListener("click", () => {
+  if (!("speechSynthesis" in window)){ alert("이 기기에서는 소리 읽기를 지원하지 않아요."); return; }
+  if (speaking){ stopSpeak(); return; }
+  const vis = ["t1","t2","t3","t4","t5"].find(t => !$(t).classList.contains("hidden"));
+  const text = $(vis).innerText.replace(/\s+/g," ").trim();
+  const sents = text.match(/[^.!?]+[.!?]?/g) || [text];
+  const chunks = []; let cur = "";
+  sents.forEach(t => { if ((cur+t).length > 120 && cur){ chunks.push(cur); cur = t; } else cur += t; });
+  if (cur) chunks.push(cur);
+  window.speechSynthesis.cancel();
+  speaking = true;
+  $("speak").textContent = "읽기 멈추기";
+  chunks.forEach((c,i) => {
+    const u = new SpeechSynthesisUtterance(c);
+    u.lang = "ko-KR"; u.rate = 0.9;
+    if (i === chunks.length-1) u.onend = stopSpeak;
+    window.speechSynthesis.speak(u);
+  });
+});
+
+/* 운세 카드 이미지 */
+let lastR = null;
+function wrapText(ctx,text,x,y,maxW,lh,maxLines){
+  let line = "", n = 0;
+  for (const ch of text){
+    if (ctx.measureText(line+ch).width > maxW && line){
+      n++;
+      if (n >= maxLines){ ctx.fillText(line.slice(0,-1)+"…", x, y); return y+lh; }
+      ctx.fillText(line, x, y); y += lh; line = ch.trim() ? ch : "";
+    } else line += ch;
+  }
+  ctx.fillText(line, x, y); return y+lh;
+}
+function makeCard(r){
+  const W = 1080, H = 1350, c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  const x = c.getContext("2d"), F = '"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
+  const g = x.createLinearGradient(0,0,0,H); g.addColorStop(0,"#fff6e8"); g.addColorStop(1,"#ffe2bd");
+  x.fillStyle = g; x.fillRect(0,0,W,H);
+  x.fillStyle = "#b4440f"; x.fillRect(0,0,W,200);
+  x.fillStyle = "#fff"; x.textAlign = "center"; x.font = `bold 66px ${F}`;
+  x.fillText("2027 정미년 신년 운세", W/2, 124);
+  x.fillStyle = "#2b2220"; x.font = `bold 46px ${F}`;
+  x.fillText(`${ANIMALS[r.yb]}띠 · ${STEMS[r.ds]}${BR[r.db]}일주${r.gd?(r.gd==="M"?" · 남성":" · 여성"):""}`, W/2, 290);
+  x.fillStyle = "#b4440f"; x.font = `bold 230px ${F}`;
+  x.fillText(String(r.totalScore), W/2-50, 520);
+  x.font = `bold 60px ${F}`; x.fillText("점", W/2+190, 520);
+  x.fillStyle = "#2b2220"; x.font = `bold 56px ${F}`;
+  x.fillText(r.f.title, W/2, 620);
+  x.fillStyle = "#5d524c"; x.font = `38px ${F}`; x.textAlign = "left";
+  let y = wrapText(x, r.f.summary, 90, 700, W-180, 56, 3);
+  y += 20;
+  const names = ["재물운","애정운","직장·학업운","건강운"];
+  names.forEach((n,i) => {
+    const sc = r.catScores[i+1], yy = y + i*84;
+    x.fillStyle = "#2b2220"; x.font = `bold 38px ${F}`; x.textAlign = "left"; x.fillText(n, 90, yy+34);
+    x.fillStyle = "#ead9bd"; x.fillRect(360, yy+8, 520, 28);
+    x.fillStyle = sc>=85?"#d9822b":(sc>=72?"#1f8a55":(sc>=60?"#2f6fb8":"#c4452f")); x.fillRect(360, yy+8, 520*sc/100, 28);
+    x.fillStyle = "#2b2220"; x.textAlign = "right"; x.fillText(String(sc), W-90, yy+34);
+  });
+  x.textAlign = "center"; x.fillStyle = "#b4440f"; x.font = `bold 42px ${F}`;
+  x.fillText(r.f.tags.join("  "), W/2, y + 4*84 + 50);
+  x.fillStyle = "#8a7a6c"; x.font = `32px ${F}`;
+  x.fillText("꿈부적 · dream.mypawstory.com", W/2, H-50);
+  return c;
+}
+$("saveImg").addEventListener("click", () => {
+  if (!lastR) return;
+  $("cardImg").src = makeCard(lastR).toDataURL("image/png");
+  $("imgModal").classList.remove("hidden");
+});
+$("cardClose").addEventListener("click", () => $("imgModal").classList.add("hidden"));
+$("cardSave").addEventListener("click", async () => {
+  const blob = await (await fetch($("cardImg").src)).blob();
+  const file = new File([blob], "fortune-2027.png", {type:"image/png"});
+  if (navigator.canShare && navigator.canShare({files:[file]})){
+    try { await navigator.share({files:[file], title:"2027 신년 운세"}); return; }
+    catch(e){ if (e.name === "AbortError") return; }
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "fortune-2027.png";
+  document.body.appendChild(a); a.click(); a.remove();
+});
+
 function showTab(id){
+  if (speaking) stopSpeak();
   ["t1","t2","t3","t4","t5"].forEach(t => $(t).classList.toggle("hidden", t!==id));
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t===id));
   window.scrollTo(0,0);
@@ -683,6 +796,7 @@ $("go").addEventListener("click", () => {
   $("err").textContent = "";
   const r = analyze(y,m,d,hb,gd);
   r.lunarNote = lunarNote;
+  lastR = r;
   render(r);
   $("inputView").classList.add("hidden");
   $("loadView").classList.remove("hidden");
@@ -697,6 +811,7 @@ $("go").addEventListener("click", () => {
   }, 1800);
 });
 $("again").addEventListener("click", () => {
+  stopSpeak();
   $("resultView").classList.add("hidden");
   $("inputView").classList.remove("hidden");
   window.scrollTo(0,0);
@@ -711,5 +826,11 @@ $("share").addEventListener("click", async () => {
 });
 </script>
 <input type="hidden" id="shareText">
+<div id="imgModal" class="modal hidden"><div class="mbox">
+  <img id="cardImg" alt="2027 운세 카드">
+  <p class="hint">이미지를 길게 누르면 휴대폰에 저장할 수 있어요.</p>
+  <button class="btn" id="cardSave">저장·공유하기</button>
+  <button class="btn ghost" id="cardClose">닫기</button>
+</div></div>
 </body>
 </html>
