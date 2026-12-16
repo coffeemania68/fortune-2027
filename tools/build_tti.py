@@ -205,12 +205,24 @@ def page(title, desc, url, body):
 <meta property="og:type" content="article">
 <meta property="og:url" content="{url}">
 <style>{CSS}</style>
+<link rel="stylesheet" href="/css/common.css">
 </head>
-<body>
+<body class="has-bnav">
+<header class="top">
+  <a class="logo" href="/">2027 운세</a>
+  <div class="fsbar"><span>글자</span><button data-z="1">보통</button><button data-z="1.2">크게</button><button data-z="1.4">아주 크게</button></div>
+</header>
 <div class="wrap">
 {body}
 <p class="note">※ 띠는 양력 2월 4일경(입춘)을 기준으로 바뀌어요. 1월이나 2월 초에 태어났다면 전년도 띠일 수 있어요. 이 풀이는 띠와 2027년 정미년의 관계를 바탕으로 한 재미용 콘텐츠이고, 의학·법률·투자 판단의 근거로 쓸 수 없어요.</p>
 </div>
+<nav class="bnav" aria-label="메뉴">
+  <a href="/#/tojeong">토정비결</a>
+  <a href="/#/year">신년운세</a>
+  <a href="/#/today">오늘 운세</a>
+  <a href="/gunghap.html">궁합</a>
+</nav>
+<script src="/js/fontsize.js"></script>
 </body>
 </html>
 """
@@ -243,7 +255,7 @@ def build_animal(i):
     desc = f"2027년 정미년 {n}띠 운세. {a['rel']} 관계로 보는 총운, 재물운, 직장운, 가정운, 건강운과 {year_list} 나이별 풀이."
     url = f"{BASE}tti/{a['slug']}/"
     body = f"""
-<div class="crumb"><a href="../../">2027 신년 운세</a> › <a href="../">띠별 운세</a> › {n}띠</div>
+<div class="crumb"><a href="/">2027 토정비결·신년운세</a> › <a href="../">띠별 운세</a> › {n}띠</div>
 <h1>2027년 정미년 {n}띠 운세</h1>
 <p class="lead">{a['advice']}</p>
 <div class="card" style="text-align:center">
@@ -265,12 +277,12 @@ def build_animal(i):
 <table>{''.join(rows)}</table></div>
 <div class="card"><h2>내 생년월일로 정밀 풀이</h2>
 <p>띠 운세는 같은 띠 모두에게 같은 내용이에요. 생년월일과 태어난 시간을 넣으면 사주 네 기둥으로 나만의 점수, 월별 흐름, 10년 흐름까지 볼 수 있어요.</p>
-<a class="btn" href="../../">무료 정밀 풀이 받기</a></div>
+<a class="btn" href="/#/year">무료 정밀 풀이 받기</a></div>
 <div class="card"><h2>{n}띠와 꿈</h2>
 <p>꿈에 {n}가 나왔다면, 또는 양의 해인 올해 양 꿈을 꿨다면 해몽을 확인해 보세요.</p>
-<a class="btn ghost" href="{BLOG}{a['slug']}-dream/" target="_blank" rel="noopener">{n} 꿈 해몽 보기</a>
-<a class="btn ghost" href="{BLOG}sheep-dream/" target="_blank" rel="noopener">양 꿈 해몽 보기</a>
-<a class="btn" href="{APP}" target="_blank" rel="noopener">꿈부적 앱에서 내 꿈 해몽 받기</a></div>
+<a class="btn ghost" href="{BLOG}{a['slug']}-dream/?from=saju" target="_blank" rel="noopener">{n} 꿈 해몽 보기</a>
+<a class="btn ghost" href="{BLOG}sheep-dream/?from=saju" target="_blank" rel="noopener">양 꿈 해몽 보기</a>
+<a class="btn" href="/#/dream">내 꿈 해몽 찾아보기</a></div>
 <div class="card"><h2>다른 띠 운세</h2>{grid(i)}</div>
 """
     return url, page(title, desc, url, body)
@@ -282,15 +294,15 @@ def build_hub():
         f'<tr><th><a href="{a["slug"]}/">{a["name"]}띠</a></th><td>{"★" * a["stars"]}{"☆" * (5 - a["stars"])}<small>{a["rel"]}{" · 날삼재" if a["sanjae"] else ""} · {a["advice"]}</small></td></tr>'
         for a in ANIMALS)
     body = f"""
-<div class="crumb"><a href="../">2027 신년 운세</a> › 띠별 운세</div>
+<div class="crumb"><a href="/">2027 토정비결·신년운세</a> › 띠별 운세</div>
 <h1>2027년 정미년 12띠별 운세</h1>
 <p class="lead">2027년은 붉은 양의 해, 정미년(丁未年)이에요. 내 띠와 올해 양(未)의 관계로 한 해 흐름을 미리 살펴보세요.</p>
 <div class="card"><h2>띠를 골라 주세요</h2>{grid(-1).replace('href="../', 'href="')}</div>
 <div class="card"><h2>한눈에 보는 12띠 운세</h2><table>{rows}</table>
 <p style="color:var(--sub);font-size:16px;margin-top:10px">토끼띠, 양띠, 돼지띠는 2027년이 삼재의 마지막 해(날삼재)예요.</p></div>
 <div class="card"><h2>내 생년월일로 정밀 풀이</h2><p>생년월일과 태어난 시간을 넣으면 사주 네 기둥으로 나만의 점수와 월별 흐름, 10년 흐름까지 볼 수 있어요.</p>
-<a class="btn" href="../">무료 정밀 풀이 받기</a>
-<a class="btn ghost" href="../gunghap.html">두 사람 궁합 보기</a></div>
+<a class="btn" href="/#/year">무료 정밀 풀이 받기</a>
+<a class="btn ghost" href="/gunghap.html">두 사람 궁합 보기</a></div>
 """
     return url, page("2027년 띠별 운세 | 정미년 12띠 신년운세 총정리",
                      "2027년 정미년 쥐띠부터 돼지띠까지 12띠별 신년운세. 띠별 총운, 재물운, 건강운, 삼재와 나이별 풀이를 한눈에 확인하세요.",

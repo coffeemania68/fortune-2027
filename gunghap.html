@@ -57,10 +57,15 @@
   .links a{margin-top:10px}
   .note{font-size:15px;color:var(--sub);margin-top:18px}
 </style>
+<link rel="stylesheet" href="css/common.css">
 </head>
-<body>
+<body class="has-bnav">
+<header class="top">
+  <a class="logo" href="/">2027 운세</a>
+  <div class="fsbar"><span>글자</span><button data-z="1">보통</button><button data-z="1.2">크게</button><button data-z="1.4">아주 크게</button></div>
+</header>
 <div class="wrap">
-  <div class="crumb"><a href="./">2027 신년 운세</a> › 궁합</div>
+  <div class="crumb"><a href="/">2027 토정비결·신년운세</a> › 궁합</div>
 
   <div id="inputView">
     <h1>무료 사주 궁합</h1>
@@ -196,10 +201,9 @@ function analyze(A,B){
 
 function formHTML(p){
   return `<label>생년월일</label>
-    <div class="row" style="margin-bottom:8px">
-      <select id="${p}cal"><option value="S">양력</option><option value="L">음력</option></select>
-      <label class="leap" id="${p}leapW"><input type="checkbox" id="${p}leap"> 윤달</label>
-    </div>
+    <div class="seg" id="${p}cal" role="group" aria-label="양력 음력"><button type="button" data-cal="S" class="on">양력</button><button type="button" data-cal="L">음력</button></div>
+    <div class="switchrow hidden" id="${p}leapW"><span>윤달이에요</span><button type="button" class="switch" id="${p}leap" role="switch" aria-checked="false" aria-label="윤달"><i></i></button></div>
+    <div style="height:10px"></div>
     <div class="row">
       <input id="${p}y" type="number" inputmode="numeric" placeholder="년">
       <input id="${p}m" type="number" inputmode="numeric" placeholder="월">
@@ -208,17 +212,22 @@ function formHTML(p){
 }
 $("pA").insertAdjacentHTML("beforeend", formHTML("a"));
 $("pB").insertAdjacentHTML("beforeend", formHTML("b"));
-["a","b"].forEach(p => $(p+"cal").addEventListener("change", () => {
-  const on = $(p+"cal").value==="L";
-  $(p+"leapW").style.display = on ? "flex" : "none";
-  if (!on) $(p+"leap").checked = false;
-}));
+const CAL = {a:"S", b:"S"}, LEAP = {a:false, b:false};
+["a","b"].forEach(p => {
+  $(p+"cal").querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => {
+    CAL[p] = btn.dataset.cal;
+    $(p+"cal").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === btn));
+    $(p+"leapW").classList.toggle("hidden", CAL[p] !== "L");
+    if (CAL[p] !== "L"){ LEAP[p] = false; $(p+"leap").setAttribute("aria-checked","false"); }
+  }));
+  $(p+"leap").addEventListener("click", () => { LEAP[p] = !LEAP[p]; $(p+"leap").setAttribute("aria-checked", LEAP[p] ? "true" : "false"); });
+});
 
 function readPerson(p, who){
   let y = +$(p+"y").value, m = +$(p+"m").value, d = +$(p+"d").value;
-  if ($(p+"cal").value==="L"){
+  if (CAL[p]==="L"){
     if (!(y>=1900 && y<=2026 && m>=1 && m<=12 && d>=1 && d<=30)) throw `${who}의 음력 생년월일을 정확히 입력해 주세요.`;
-    let c = null; try { c = lunarToSolar(y,m,d,$(p+"leap").checked); } catch(e) {}
+    let c = null; try { c = lunarToSolar(y,m,d,LEAP[p]); } catch(e) {}
     if (!c || c[0] > 2026) throw `${who}의 음력 날짜가 존재하지 않아요. 날짜와 '윤달' 체크를 확인해 주세요.`;
     [y,m,d] = c;
   }
@@ -247,15 +256,15 @@ $("go").addEventListener("click", () => {
     <div class="card"><h2>2027년 두 사람의 띠 운세</h2>
       <a class="btn ghost" href="tti/${SLUG[A.yb]}/">나 · ${ANIMALS[A.yb]}띠 운세 보기</a>
       ${A.yb!==B.yb?`<a class="btn ghost" href="tti/${SLUG[B.yb]}/">상대 · ${ANIMALS[B.yb]}띠 운세 보기</a>`:""}
-      <a class="btn" href="./">내 사주로 2027년 정밀 풀이</a>
+      <a class="btn" href="/#/year">내 사주로 2027년 정밀 풀이</a>
     </div>
     <div class="card"><h2>두 사람과 관련된 꿈</h2>
       <p>결혼, 옛 연인, 가족이 나오는 꿈을 꿨다면 해몽을 확인해 보세요.</p>
       <div class="links">
-        <a class="btn ghost" href="${BLOG_URL}wedding-dream/" target="_blank" rel="noopener">결혼 꿈 해몽</a>
-        <a class="btn ghost" href="${BLOG_URL}ex-lover-dream/" target="_blank" rel="noopener">옛 연인 꿈 해몽</a>
-        <a class="btn ghost" href="${BLOG_URL}family-dream/" target="_blank" rel="noopener">가족 꿈 해몽</a>
-        <a class="btn" href="${APP_URL}" target="_blank" rel="noopener">꿈부적 앱에서 내 꿈 해몽 받기</a>
+        <a class="btn ghost" href="${BLOG_URL}wedding-dream/?from=saju" target="_blank" rel="noopener">결혼 꿈 해몽</a>
+        <a class="btn ghost" href="${BLOG_URL}ex-lover-dream/?from=saju" target="_blank" rel="noopener">옛 연인 꿈 해몽</a>
+        <a class="btn ghost" href="${BLOG_URL}family-dream/?from=saju" target="_blank" rel="noopener">가족 꿈 해몽</a>
+        <a class="btn" href="/#/dream">내 꿈 해몽 찾아보기</a>
       </div>
     </div>`;
   $("inputView").classList.add("hidden");
@@ -268,5 +277,12 @@ $("again").addEventListener("click", () => {
   window.scrollTo(0,0);
 });
 </script>
+<nav class="bnav" aria-label="메뉴">
+  <a href="/#/tojeong">토정비결</a>
+  <a href="/#/year">신년운세</a>
+  <a href="/#/today">오늘 운세</a>
+  <a href="/gunghap.html" class="on" aria-current="page">궁합</a>
+</nav>
+<script src="js/fontsize.js"></script>
 </body>
 </html>
