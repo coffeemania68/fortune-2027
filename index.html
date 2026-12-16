@@ -98,7 +98,8 @@
 
   .dream{background:#fff1dc}
   .chips{display:flex;flex-direction:column;gap:8px;margin:8px 0 14px}
-  .chips div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:18px}
+  .chips div,.chips a{display:block;color:var(--text);text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:18px}
+  .chips a span{display:block;color:var(--accent);font-weight:700;font-size:16px;margin-top:2px}
   .links{display:flex;gap:8px}
   .links a{flex:1;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;min-height:58px;padding:10px 6px;border-radius:12px;font-weight:700;font-size:19px}
   .links .app{background:var(--accent);color:#fff}
@@ -116,7 +117,11 @@
       <span>사주 네 기둥</span><span>분야별 점수</span><span>12개월 흐름</span><span>삼재 확인</span><span>행운 포인트</span><span>올해의 꿈</span>
     </div>
     <div class="card">
-      <label>생년월일 (양력, 숫자만 입력)</label>
+      <label>생년월일 (숫자만 입력)</label>
+      <div class="row" style="margin-bottom:10px">
+        <select id="cal"><option value="S">양력</option><option value="L">음력</option></select>
+        <label id="leapWrap" class="hidden" style="display:none;margin:0;align-items:center;gap:8px;font-weight:400"><input id="leap" type="checkbox" style="width:28px;min-height:28px"> 윤달</label>
+      </div>
       <div class="row">
         <input id="y" type="number" inputmode="numeric" placeholder="년 (예: 1975)" min="1900" max="2026">
         <input id="m" type="number" inputmode="numeric" placeholder="월" min="1" max="12">
@@ -126,7 +131,7 @@
       <select id="h"></select>
       <label>성별 (선택)</label>
       <select id="gd"><option value="">선택 안 함</option><option value="M">남성</option><option value="F">여성</option></select>
-      <div class="hint">음력 생일이면 양력으로 바꿔서 넣어 주세요. 시간을 모르면 '모름'으로 두세요.</div>
+      <div class="hint">음력 생일이면 위에서 '음력'을 고르세요. 윤달이면 '윤달'에 체크하세요. 시간을 모르면 '모름'으로 두세요.</div>
       <button class="btn" id="go">2027년 운세 보기</button>
       <div class="err" id="err"></div>
     </div>
@@ -327,6 +332,72 @@ const LOVE_G = {
     "여성에게는 관성이 남편과 연인의 별이라 올해 인연운이 활발해요. 결혼이나 진지한 만남이 이어지기도 해요. 상대의 기대가 부담되면 대화로 풀어요.",
     "여성은 주변 어른의 응원과 소개로 마음 편한 인연이 닿아요. 배우자와는 서로 챙기는 시기예요."]
 };
+const DM_YEAR = [
+ "큰 나무(갑목)는 불을 피우는 땔감이에요. 올해 재능과 성과를 크게 드러내지만 기운이 빨리 소모되니 쉬어 가며 쓰세요.",
+ "풀과 덩굴(을목)은 불에 마르기 쉬워요. 올해는 휴식과 보충을 챙기면 작은 불씨가 따뜻한 결과로 이어져요.",
+ "태양(병화)에게 촛불이 더해져 열기가 과해질 수 있어요. 한 걸음 물러서 겸손하면 사람이 모여요.",
+ "촛불(정화)이 같은 촛불을 만나 서로 빛을 나눠요. 동료와 마음을 합치면 환해지지만 고집이 겹치면 다툼이 돼요.",
+ "산(무토)이 불의 따뜻함을 받아 안정과 후원을 얻어요. 묵직한 신뢰가 더 단단해져요.",
+ "논밭(기토)에 불이 닿아 땅이 따뜻해져요. 오래 준비한 일이 결실을 맺기 시작해요.",
+ "쇳덩이(경금)가 불에 달궈지는 해예요. 시련은 있지만 단련되어 쓸모 있는 도구가 돼요.",
+ "보석(신금)이 불에 녹을 수 있어 올해는 신경 쓸 일이 많아요. 조심스럽게 다루면 더 빛나요.",
+ "큰 강(임수)이 불을 다스리는 해예요. 상황을 크게 보고 풀어 가는 힘이 생기고 재물과도 연결돼요.",
+ "이슬비(계수)가 촛불을 만나면 김이 오르듯 변화가 생겨요. 감정 기복을 살피면서 실속을 챙기세요."
+];
+const STR_TXT = [
+ [ // 신약
+  "기운이 약한 사주에 같은 편이 생겨 큰 힘이 돼요. 사람을 곁에 두세요.",
+  "기운을 많이 쓰는 해라 체력 안배가 중요해요. 벌이기보다 골라서 하세요.",
+  "재물 기회가 와도 혼자 감당하면 지쳐요. 도움을 받고 일을 나눠서 하세요.",
+  "압박이 몸에 부담이 될 수 있어요. 무리한 도전보다 버티는 힘을 키우세요.",
+  "약한 기운을 채워 주는 가장 좋은 흐름이에요. 쉬면서 충전하고 배우세요."],
+ [ // 신강
+  "기운이 넘치는 사주에 같은 기운이 더해지니 양보와 나눔이 복이 돼요.",
+  "넘치는 힘을 표현과 창작으로 풀면 막힘이 없어요.",
+  "힘이 충분하니 재물 기회를 적극적으로 잡아도 감당할 수 있어요.",
+  "힘이 있어 압박을 버텨 내고 오히려 직위로 바꿔요.",
+  "이미 단단한 사주에 도움이 더해지니 받는 데 안주하지 말고 베푸세요."]
+];
+const SIP_MONEY = [
+ "재물은 내 힘으로 버는 쪽이 맞아요. 남과 나누는 돈보다 내 명의로 쌓는 돈이 안전해요.",
+ "들어오는 만큼 나가기 쉬워요. 고정 지출을 먼저 줄이고, 빌려주는 돈은 못 받아도 되는 돈으로 생각하세요.",
+ "손기술, 요리, 강의처럼 내가 만든 것이 돈이 돼요. 꾸준히 쌓이는 소소한 수입이 좋아요.",
+ "재능을 파는 수입이 늘어요. 다만 홍보와 계약에서 말을 아끼지 않으면 손해 볼 수 있어요.",
+ "한 번에 크게 움직이는 돈이 보여요. 변동도 크니 여유 자금 안에서만 움직이세요.",
+ "월급, 연금, 이자처럼 꾸준한 돈이 안정적이에요. 알뜰한 저축이 가장 잘 맞아요.",
+ "예상 밖의 지출과 세금성 비용이 생길 수 있어요. 비상금을 따로 떼어 두세요.",
+ "명예와 직위에서 오는 수입이 있어요. 원칙대로 처리하면 재물도 안전해요.",
+ "공부와 자격에 쓰는 돈이 늘지만 나중에 돌아와요. 투기성 투자는 쉬어 가세요.",
+ "문서로 얻는 이득(계약, 지원금, 상속, 부동산)이 있어요. 서류 확인이 곧 재테크예요."
+];
+const SIP_WORK = [
+ "주도권을 잡는 일이나 독립, 프리랜서 형태가 잘 맞아요.",
+ "동료와 경쟁하게 돼요. 협업할 때는 성과 배분을 분명히 하세요.",
+ "맡은 일을 차분히 해내 신뢰를 얻어요. 전문 기술과 서비스 쪽이 좋아요.",
+ "아이디어와 비판 능력이 날카로워요. 윗사람 앞에서는 표현을 순하게 하세요.",
+ "새 영역으로 넓히는 일, 영업과 사업 확장에 힘이 붙어요.",
+ "맡은 일을 성실히 하면 그대로 평가돼요. 안정적인 조직에서 인정받아요.",
+ "일이 몰리고 책임이 무거워요. 버티면 큰 자리가 열려요.",
+ "승진, 발탁, 자격 취득처럼 공식적인 인정이 따라와요.",
+ "연구, 기획, 전문 공부에 몰입하기 좋아요. 실행할 시점은 놓치지 마세요.",
+ "멘토의 추천과 자격, 학위가 도움이 돼요. 배움이 곧 경력이 돼요."
+];
+const EL_HEALTH = [
+ "간, 눈, 근육과 관절을 챙기세요. 올해는 불이 강해 눈 피로와 열감이 커질 수 있어요.",
+ "심장, 혈압, 혈관을 챙기세요. 불의 해라 열이 더 오르기 쉬우니 정기 검진이 좋아요.",
+ "위장과 소화기를 챙기세요. 과식과 불규칙한 식사를 줄이세요.",
+ "폐, 기관지, 피부를 챙기세요. 불의 해에는 건조해지기 쉬우니 수분과 습도 관리가 좋아요.",
+ "신장, 방광, 허리, 냉증을 챙기세요. 불의 해에는 수분 부족과 불면이 올 수 있어요."
+];
+const DREAM_LINK = [
+ ["fire-dream","friend-dream","mountain-dream","clothes-dream",null],
+ ["celebrity-dream",null,"flower-dream","bird-dream","fire-dream"],
+ ["money-dream",null,"water-dream","fruit-dream",null],
+ ["exam-dream","authority-dream","fire-dream","mountain-dream","clothes-dream"],
+ ["authority-dream","new-house-dream","exam-dream","clothes-dream","water-dream"]
+];
+const ANIMAL_SLUG = ["rat","cow","tiger","rabbit","dragon","snake","horse","sheep","monkey","chicken","dog","pig"];
+const HOT_DREAMS = [["죽음 꿈","death-dream"],["이빨 빠지는 꿈","teeth-falling-out-dream"],["쫓기는 꿈","chase-dream"],["떨어지는 꿈","falling-dream"],["돈 꿈","money-dream"],["돌아가신 분 꿈","deceased-dream"]];
 const CATS = ["총운","재물운","애정운","직장·학업운","건강운"];
 const MONTHS = ["2월","3월","4월","5월","6월","7월","8월","9월","10월","11월","12월","1월(2028)"];
 
@@ -465,7 +536,7 @@ function render(r){
       <p class="sub">${f.summary}</p>
       <div class="tags">${f.tags.map(t=>`<span>${t}</span>`).join("")}</div>
       <div class="pillars">${pil}</div>
-      <div class="hint">${r.hasH ? "사주 네 기둥" : "시간을 모르면 시주 없이 세 기둥으로 풀어요"} (월주는 절기를 근사해 계산)</div>
+      <div class="hint">${r.lunarNote?r.lunarNote+"<br>":""}${r.hasH ? "사주 네 기둥" : "시간을 모르면 시주 없이 세 기둥으로 풀어요"} (월주는 절기를 근사해 계산)</div>
     </div>
     <div class="card"><h3>나는 어떤 사람일까요</h3><p>${SELF[r.ds]}</p><p>${strTxt}</p></div>
     <div class="card"><h3>올해 기운과 나의 관계</h3><p>${SIP_YEAR[r.sip]}</p><p>${favTxt}</p></div>
@@ -474,9 +545,14 @@ function render(r){
       <p><b>띠(${BR[r.yb]}) · 바깥 활동과 사회운</b><br>${REL_TXT[r.relYear].replace("{S}","내 띠")}</p>
     </div>
     ${sanjaeTxt}
-    <div class="card"><h3>올해의 한 줄 조언</h3><p style="font-size:18px;margin:0">${f.advice}</p></div>`;
+    <div class="card"><h3>올해의 한 줄 조언</h3><p style="font-size:18px;margin:0">${f.advice}</p></div>
+    <div class="card dream"><h3>어젯밤 꿈이 궁금하세요?</h3>
+      <p>꿈부적 앱에서 기억나는 장면을 고르면 약 1분 만에 해몽을 받을 수 있어요.</p>
+      <div class="links"><a class="app" href="${APP_URL}" target="_blank" rel="noopener">앱에서 해몽 받기</a><a class="blog" href="#" id="toDream">올해의 꿈 보기</a></div>
+    </div>`;
+  $("toDream").addEventListener("click", e => { e.preventDefault(); showTab("t5"); });
 
-  const secs = [["총운",f.total],["재물운",f.money+" 노후 자금과 보험, 연금도 이번 기회에 점검해 보세요."],["애정운",f.love+(r.gd?" "+LOVE_G[r.gd][r.g]:"")],["직장·학업운",f.work],["건강운",f.health+" 40대 이후에는 혈압, 혈당, 관절, 눈 건강 정기검진을 올해 일정에 넣어 두세요."]];
+  const secs = [["총운",f.total+" "+DM_YEAR[r.ds]+" "+STR_TXT[r.strong?1:0][r.g]],["재물운",f.money+" "+SIP_MONEY[r.sip]+" 노후 자금과 보험, 연금도 이번 기회에 점검해 보세요."],["애정운",f.love+(r.gd?" "+LOVE_G[r.gd][r.g]:"")],["직장·학업운",f.work+" "+SIP_WORK[r.sip]],["건강운",f.health+" "+EL_HEALTH[r.dmEl]+" 40대 이후에는 혈압, 혈당, 관절, 눈 건강 정기검진을 올해 일정에 넣어 두세요."]];
   $("t2").innerHTML = `
     <div class="card">${secs.map((s,i)=>`<div class="sec"><div class="sec-h"><b>${s[0]}</b><span>${r.catScores[i]}점</span></div>${bar(r.catScores[i])}<p>${s[1]}</p></div>`).join("")}</div>
     <div class="card"><h3>분야별 좋은 시기</h3>
@@ -534,7 +610,17 @@ function render(r){
     <div class="card dream">
       <h3>2027년에 꾸면 좋은 꿈</h3>
       <p>올해 나의 흐름(${f.type})과 어울리는 꿈이에요. 이런 꿈을 꿨다면 기억해 두고 해몽을 찾아보세요.</p>
-      <div class="chips">${f.dream.map(t=>`<div>${t}</div>`).join("")}</div>
+      <div class="chips">${f.dream.map((t,i)=>{
+        const sl = DREAM_LINK[r.g][i];
+        return sl ? `<a href="${BLOG_URL}${sl}/" target="_blank" rel="noopener">${t}<span>해몽 글 보기 ›</span></a>` : `<div>${t}</div>`;
+      }).join("")}</div>
+      <h3 style="margin-top:6px">${ANIMALS[r.yb]}띠와 양의 해 꿈</h3>
+      <div class="chips">
+        <a href="${BLOG_URL}${ANIMAL_SLUG[r.yb]}-dream/" target="_blank" rel="noopener">내 띠인 ${ANIMALS[r.yb]} 꿈을 꿨다면<span>해몽 글 보기 ›</span></a>
+        <a href="${BLOG_URL}sheep-dream/" target="_blank" rel="noopener">2027년은 양의 해, 양 꿈의 의미<span>해몽 글 보기 ›</span></a>
+      </div>
+      <h3 style="margin-top:6px">많이 찾는 꿈</h3>
+      <div class="chips">${HOT_DREAMS.map(([n,sl])=>`<a href="${BLOG_URL}${sl}/" target="_blank" rel="noopener">${n}<span>해몽 글 보기 ›</span></a>`).join("")}</div>
       <div class="links">
         <a class="app" href="${APP_URL}" target="_blank" rel="noopener">꿈해몽 앱 열기</a>
         <a class="blog" href="${BLOG_URL}" target="_blank" rel="noopener">꿈해몽 블로그</a>
@@ -550,22 +636,53 @@ function showTab(id){
   window.scrollTo(0,0);
 }
 
+/* 음력 → 양력 변환 (브라우저 내장 중국력 사용) */
+function lunarToSolar(ly,lm,ld,leap){
+  const fmt = new Intl.DateTimeFormat("en-u-ca-chinese",{year:"numeric",month:"numeric",day:"numeric"});
+  const end = new Date(ly+1,2,1,12);
+  for (let t=new Date(ly,0,1,12); t<end; t.setDate(t.getDate()+1)){
+    const o = {};
+    fmt.formatToParts(t).forEach(p => o[p.type]=p.value);
+    if (+(o.relatedYear||o.year)===ly && parseInt(o.month,10)===lm && +o.day===ld && /bis/.test(o.month||"")===!!leap)
+      return [t.getFullYear(), t.getMonth()+1, t.getDate()];
+  }
+  return null;
+}
+
 /* 입력 화면 초기화 */
 (function(){
   const sel = $("h");
   sel.innerHTML = `<option value="-1">모름</option>` + HOURS.map((t,i)=>`<option value="${i}">${t}</option>`).join("");
 })();
 
+$("cal").addEventListener("change", () => {
+  const w = $("leapWrap"), on = $("cal").value==="L";
+  w.style.display = on ? "flex" : "none";
+  if (!on) $("leap").checked = false;
+});
 document.querySelectorAll("#tabs button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.t)));
 
 $("go").addEventListener("click", () => {
-  const y = +$("y").value, m = +$("m").value, d = +$("d").value, hb = +$("h").value, gd = $("gd").value;
+  let y = +$("y").value, m = +$("m").value, d = +$("d").value;
+  const hb = +$("h").value, gd = $("gd").value;
+  const isLunar = $("cal").value==="L";
+  let lunarNote = "";
+  if (isLunar){
+    if (!(y>=1900 && y<=2026 && m>=1 && m<=12 && d>=1 && d<=30)){ $("err").textContent = "음력 생년월일을 정확히 입력해 주세요."; return; }
+    const leap = $("leap").checked;
+    let conv = null;
+    try { conv = lunarToSolar(y,m,d,leap); } catch(e) {}
+    if (!conv || conv[0] > 2026){ $("err").textContent = "존재하지 않는 음력 날짜예요. 날짜와 '윤달' 체크를 다시 확인해 주세요."; return; }
+    lunarNote = `음력 ${y}.${m}.${d}${leap?"(윤달)":""} → 양력 ${conv[0]}.${conv[1]}.${conv[2]}`;
+    [y,m,d] = conv;
+  }
   const dt = new Date(y, m-1, d);
   const ok = y>=1900 && y<=2026 && m>=1 && m<=12 && d>=1 &&
              dt.getFullYear()===y && dt.getMonth()===m-1 && dt.getDate()===d;
   if(!ok){ $("err").textContent = "생년월일을 정확히 입력해 주세요."; return; }
   $("err").textContent = "";
   const r = analyze(y,m,d,hb,gd);
+  r.lunarNote = lunarNote;
   render(r);
   $("inputView").classList.add("hidden");
   $("loadView").classList.remove("hidden");
