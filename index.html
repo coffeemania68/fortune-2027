@@ -123,7 +123,7 @@
     <h1>2027 <span>정미년(丁未年)</span><br>신년 운세 정밀 풀이</h1>
     <p class="lead">생년월일로 사주 네 기둥을 세우고, 올해의 기운과 나의 관계를 풀어 드려요. 무료이고 입력한 정보는 저장되지 않아요.</p>
     <div class="features">
-      <span>사주 네 기둥</span><span>분야별 점수</span><span>12개월 흐름</span><span>삼재 확인</span><span>행운 포인트</span><span>올해의 꿈</span>
+      <span>사주 네 기둥</span><span>분야별 점수</span><span>12개월 흐름</span><span>10년 대운</span><span>삼재 확인</span><span>행운 포인트</span><span>올해의 꿈</span>
     </div>
     <div class="card">
       <label>생년월일 (숫자만 입력)</label>
@@ -144,6 +144,10 @@
       <button class="btn" id="go">2027년 운세 보기</button>
       <div class="err" id="err"></div>
     </div>
+    <div class="row" style="gap:10px">
+      <a class="btn ghost" href="tti/" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:0">12띠별 운세</a>
+      <a class="btn ghost" href="gunghap.html" style="display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:0">궁합 보기</a>
+    </div>
   </div>
 
   <div id="loadView" class="hidden loading">
@@ -156,6 +160,7 @@
       <button data-t="t1" class="on">종합</button>
       <button data-t="t2">분야별</button>
       <button data-t="t3">월별</button>
+      <button data-t="t6">10년 흐름</button>
       <button data-t="t4">행운</button>
       <button data-t="t5">올해의 꿈</button>
     </div>
@@ -165,6 +170,7 @@
     <div id="t3" class="hidden"></div>
     <div id="t4" class="hidden"></div>
     <div id="t5" class="hidden"></div>
+    <div id="t6" class="hidden"></div>
     <button class="btn ghost" id="saveImg">운세 카드 이미지로 저장</button>
     <button class="btn" id="share">결과 공유하기 (카카오톡 등)</button>
     <button class="btn ghost" id="again">다시 보기</button>
@@ -417,6 +423,18 @@ const DREAM_LINK = [
 ];
 const ANIMAL_SLUG = ["rat","cow","tiger","rabbit","dragon","snake","horse","sheep","monkey","chicken","dog","pig"];
 const HOT_DREAMS = [["죽음 꿈","death-dream"],["이빨 빠지는 꿈","teeth-falling-out-dream"],["쫓기는 꿈","chase-dream"],["떨어지는 꿈","falling-dream"],["돈 꿈","money-dream"],["돌아가신 분 꿈","deceased-dream"]];
+const DAEUN_TXT = [
+ "자립의 10년이에요. 내 일과 내 자리를 스스로 세우는 시기예요.",
+ "경쟁의 10년이에요. 사람과 돈이 함께 움직이니 지키는 원칙이 필요해요.",
+ "여유와 결실의 10년이에요. 기술과 생활의 즐거움이 쌓여요.",
+ "표현과 변화의 10년이에요. 새 길을 열지만 기존 틀과 부딪히기 쉬워요.",
+ "기회의 10년이에요. 활동 무대가 넓어지고 큰돈이 오가요.",
+ "안정된 재물의 10년이에요. 성실하게 모은 것이 자산이 돼요.",
+ "단련의 10년이에요. 책임과 압박 속에서 실력과 지위가 커져요.",
+ "명예의 10년이에요. 조직과 사회에서 인정받고 자리가 안정돼요.",
+ "몰입의 10년이에요. 공부, 연구, 마음을 돌보는 일에 좋아요.",
+ "도움의 10년이에요. 귀인과 문서, 배움이 따라 마음이 편해요."
+];
 const CATS = ["총운","재물운","애정운","직장·학업운","건강운"];
 const MONTHS = ["2월","3월","4월","5월","6월","7월","8월","9월","10월","11월","12월","1월(2028)"];
 
@@ -524,7 +542,31 @@ function analyze(y,m,d,hb,gd){
   // 행운 오행
   const luckEl = strong ? (dmEl+1)%5 : inEl;
 
-  return {gd,y,m,d,hasH,idx,ds,db,ys,yb,pillars,cnt,total,strong,sip,g,f,favorable,relDay,relYear,sanjae,
+  // 대운 (성별이 있어야 방향을 정할 수 있음). 양남음녀 순행, 음남양녀 역행
+  let daeun = null;
+  if (gd){
+    const fwd = (ys%2===0) === (gd==="M");
+    const bj = jdn(y,m,d);
+    let best = null;
+    for (let yr=y-1; yr<=y+1; yr++) for (const [tm,td] of TH){
+      const J = jdn(yr,tm,td);
+      if (fwd ? (J>bj && (best===null || J<best)) : (J<=bj && (best===null || J>best))) best = J;
+    }
+    const dnum = Math.max(1, Math.round(Math.abs(best-bj)/3));
+    let mi = 0; for (let k=0;k<60;k++) if (k%10===ms && k%12===mb){ mi = k; break; }
+    const age = 2027 - y;
+    const list = [];
+    for (let k=1;k<=9;k++){
+      const p = ((mi + (fwd?k:-k)) % 60 + 60) % 60;
+      const st = p%10, brn = p%12, sp = sipOf(ds, st), gg = Math.floor(sp/2);
+      const fav = strong ? (gg===1||gg===2||gg===3) : (gg===0||gg===4);
+      const start = dnum + 10*(k-1);
+      list.push({st, brn, sp, fav, start, hap:HAP[db]===brn, chung:((db+6)%12)===brn, cur: age>=start && age<start+10});
+    }
+    daeun = {fwd, dnum, list, age};
+  }
+
+  return {daeun,gd,y,m,d,hasH,idx,ds,db,ys,yb,pillars,cnt,total,strong,sip,g,f,favorable,relDay,relYear,sanjae,
           totalScore,catScores,months,timing,best:sorted.slice(0,2),worst:sorted.slice(-2).reverse(),helpers,luckEl,dmEl};
 }
 
@@ -646,6 +688,25 @@ function render(r){
       </div>
     </div>`;
 
+  if (!r.daeun){
+    $("t6").innerHTML = `<div class="card"><h3>10년 흐름(대운)</h3><p>대운은 성별에 따라 흐르는 방향이 달라서, 성별을 선택해야 볼 수 있어요.</p><button class="btn" id="toInput">성별 선택하러 가기</button></div>`;
+    $("toInput").addEventListener("click", () => $("again").click());
+  } else {
+    const D = r.daeun, cur = D.list.find(x=>x.cur), nxt = cur ? D.list[D.list.indexOf(cur)+1] : null;
+    const row = x => `<div class="month" style="${x.cur?'background:#fff1dc;border-radius:12px;padding:10px;border-top:0':''}">
+        <div class="mh"><b>만 ${x.start}~${x.start+9}세${x.cur?'<span class="flag">지금</span>':''}</b><span><b class="el${STEM_EL[x.st]}">${STEMS_H[x.st]}</b><b class="el${BR_EL[x.brn]}">${BR_H[x.brn]}</b> ${STEMS[x.st]}${BR[x.brn]} · ${SIP_KEY[x.sp]}</span></div>
+        <p>${DAEUN_TXT[x.sp]} ${x.fav?"나에게 잘 맞는 흐름이에요.":"조금 버거운 흐름이라 무리하지 않는 게 좋아요."}${x.hap?" 일지와 합이 들어 가까운 관계가 편안해요.":""}${x.chung?" 일지와 충이 들어 이사, 이직 같은 큰 변동이 생기기 쉬워요.":""}</p>
+      </div>`;
+    $("t6").innerHTML = `
+      <div class="card"><h3>지금 나의 대운</h3>
+        ${cur ? `<p style="font-size:20px"><b>${STEMS[cur.st]}${BR[cur.brn]} 대운 · ${SIP_KEY[cur.sp]}의 10년</b> (만 ${cur.start}~${cur.start+9}세)</p><p>${DAEUN_TXT[cur.sp]}</p>${nxt?`<p class="sub">${r.y + nxt.start}년 무렵 ${STEMS[nxt.st]}${BR[nxt.brn]} 대운(${SIP_KEY[nxt.sp]})으로 바뀌어요.</p>`:""}` : `<p>아직 첫 대운이 시작되기 전이에요.</p>`}
+        <p class="hint">대운은 10년마다 바뀌는 큰 흐름이에요. 시작 나이는 ${D.fwd?"다음":"이전"} 절기까지의 날수로 계산했어요(대운수 ${D.dnum}).</p>
+      </div>
+      <div class="card"><h3>평생 대운 흐름</h3>${D.list.map(row).join("")}
+        <p class="hint" style="margin-top:10px">절기 날짜를 근사해 계산해서 시작 나이가 1년 정도 차이 날 수 있어요.</p>
+      </div>`;
+  }
+
   $("shareText").value = `${ANIMALS[r.yb]}띠 ${STEMS[r.ds]}${BR[r.db]}일주 2027년 운세 ${r.totalScore}점 · ${f.title}`;
 }
 
@@ -669,7 +730,7 @@ function stopSpeak(){
 $("speak").addEventListener("click", () => {
   if (!("speechSynthesis" in window)){ alert("이 기기에서는 소리 읽기를 지원하지 않아요."); return; }
   if (speaking){ stopSpeak(); return; }
-  const vis = ["t1","t2","t3","t4","t5"].find(t => !$(t).classList.contains("hidden"));
+  const vis = ["t1","t2","t3","t4","t5","t6"].find(t => !$(t).classList.contains("hidden"));
   const text = $(vis).innerText.replace(/\s+/g," ").trim();
   const sents = text.match(/[^.!?]+[.!?]?/g) || [text];
   const chunks = []; let cur = "";
@@ -752,7 +813,7 @@ $("cardSave").addEventListener("click", async () => {
 
 function showTab(id){
   if (speaking) stopSpeak();
-  ["t1","t2","t3","t4","t5"].forEach(t => $(t).classList.toggle("hidden", t!==id));
+  ["t1","t2","t3","t4","t5","t6"].forEach(t => $(t).classList.toggle("hidden", t!==id));
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t===id));
   window.scrollTo(0,0);
 }
