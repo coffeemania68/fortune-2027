@@ -187,6 +187,15 @@ def page(title, desc, url, body):
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<meta name="naver-site-verification" content="f4b944f5f07596775b20e689d849569bab752394" />
+<meta name="google-site-verification" content="0PxtSHCO-kM_0oYDDI884vRgh5XCi8vpqftYBDtsMJY" />
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-E436CS20H8"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){{dataLayer.push(arguments);}}
+  gtag('js', new Date());
+  gtag('config', 'G-E436CS20H8');
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
