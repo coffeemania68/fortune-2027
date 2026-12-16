@@ -124,6 +124,8 @@
       </div>
       <label>태어난 시간 (선택)</label>
       <select id="h"></select>
+      <label>성별 (선택)</label>
+      <select id="gd"><option value="">선택 안 함</option><option value="M">남성</option><option value="F">여성</option></select>
       <div class="hint">음력 생일이면 양력으로 바꿔서 넣어 주세요. 시간을 모르면 '모름'으로 두세요.</div>
       <button class="btn" id="go">2027년 운세 보기</button>
       <div class="err" id="err"></div>
@@ -313,6 +315,18 @@ const FORT = [
    avoid:["도움에만 기대는 태도","서류를 읽지 않고 도장 찍기","과식과 늘어지는 생활"],
    dream:["어른이나 스승이 도움을 주는 꿈: 귀인이 나타날 암시예요","집이나 새 방을 얻는 꿈: 안정과 문서운의 길몽이에요","책을 읽거나 문서에 도장을 찍는 꿈: 합격과 계약 성사를 뜻해요","따뜻한 이불이나 옷을 받는 꿈: 보호와 후원을 받아요","깨끗한 우물이나 샘을 발견하는 꿈: 배움과 지혜가 채워져요"] }
 ];
+const LOVE_G = {
+ M:["남성은 동료나 친구 모임에서 이성 인연이 생기기 쉬워요. 다만 경쟁자가 나타날 수 있어요.",
+    "남성은 표현력이 좋아지고 활동 범위가 넓어져 이성에게 호감을 얻어요. 자녀나 집안일에서도 기쁨이 커요.",
+    "남성에게는 재성이 아내와 연인의 별이라 올해 인연운이 가장 활발해요. 결혼이나 재결합 이야기가 나오기도 해요. 돈과 사랑을 함께 챙기세요.",
+    "남성은 일과 책임이 커져 가정에 소홀해지기 쉬워요. 가족과 보내는 시간을 따로 정해 두세요.",
+    "남성은 포근하게 감싸 주는 인연이 도와요. 마음이 안정되어 부부 사이도 편안해져요."],
+ F:["여성은 친구, 동료와의 시간이 늘고 연인과는 자기주장이 부딪힐 수 있어요. 한 발 양보하면 풀려요.",
+    "여성에게 식상은 자녀와 표현의 별이에요. 자녀 일로 기쁨이 크고, 표현이 늘어 매력이 살아나요.",
+    "여성은 재물과 실속을 챙기는 해라 연애보다 현실 문제에 마음이 쏠려요. 가족 경제를 챙기면 관계도 단단해져요.",
+    "여성에게는 관성이 남편과 연인의 별이라 올해 인연운이 활발해요. 결혼이나 진지한 만남이 이어지기도 해요. 상대의 기대가 부담되면 대화로 풀어요.",
+    "여성은 주변 어른의 응원과 소개로 마음 편한 인연이 닿아요. 배우자와는 서로 챙기는 시기예요."]
+};
 const CATS = ["총운","재물운","애정운","직장·학업운","건강운"];
 const MONTHS = ["2월","3월","4월","5월","6월","7월","8월","9월","10월","11월","12월","1월(2028)"];
 
@@ -336,7 +350,8 @@ function sipOf(dm, t){
   return g*2 + ((dm%2)===(t%2) ? 0 : 1);
 }
 
-function analyze(y,m,d,hb){
+function analyze(y,m,d,hb,gd){
+  gd = gd || "";
   const sajuYear = (m < 2 || (m === 2 && d < 4)) ? y-1 : y;
   const ys = ((sajuYear-4)%10+10)%10, yb = ((sajuYear-4)%12+12)%12;
   const diff = jdn(y,m,d) - 2451545;                 // 2000-01-01 = 무오일
@@ -387,6 +402,9 @@ function analyze(y,m,d,hb){
     catScores.push(clamp(s, 50, 98));
   }
 
+  // 성별: 남성은 재성(아내·연인), 여성은 관성(남편·연인)이 인연의 별
+  if ((gd==="M" && g===2) || (gd==="F" && g===3)) catScores[2] = clamp(catScores[2]+4, 50, 98);
+
   // 월별
   const months = MONTHS.map((label,k) => {
     const mbr = (2+k)%12, mst = (8+k)%10;
@@ -403,7 +421,7 @@ function analyze(y,m,d,hb){
   const timing = {
     money: pickBest(mo => (mo.sip===4||mo.sip===5)?12:((mo.sip===2||mo.sip===3)?5:0)),
     job:   pickBest(mo => (mo.sip===7||mo.sip===9)?12:((mo.sip===6||mo.sip===8)?5:0)),
-    love:  pickBest(mo => (mo.hap?12:0) + ((mo.sip===2||mo.sip===3)?4:0)),
+    love:  pickBest(mo => (mo.hap?12:0) + ((mo.sip===2||mo.sip===3)?4:0) + (gd==='M'&&(mo.sip===4||mo.sip===5)?8:0) + (gd==='F'&&(mo.sip===6||mo.sip===7)?8:0)),
     start: pickBest(mo => (mo.sip>=2&&mo.sip<=4)?10:(mo.sip===0?5:0))
   };
   const sorted = months.slice().sort((a,b)=>b.score-a.score);
@@ -416,7 +434,7 @@ function analyze(y,m,d,hb){
   // 행운 오행
   const luckEl = strong ? (dmEl+1)%5 : inEl;
 
-  return {y,m,d,hasH,idx,ds,db,ys,yb,pillars,cnt,total,strong,sip,g,f,favorable,relDay,relYear,sanjae,
+  return {gd,y,m,d,hasH,idx,ds,db,ys,yb,pillars,cnt,total,strong,sip,g,f,favorable,relDay,relYear,sanjae,
           totalScore,catScores,months,timing,best:sorted.slice(0,2),worst:sorted.slice(-2).reverse(),helpers,luckEl,dmEl};
 }
 
@@ -440,7 +458,7 @@ function render(r){
 
   $("t1").innerHTML = `
     <div class="card hero">
-      <span class="badge">${ANIMALS[r.yb]}띠</span><span class="badge">${STEMS[r.ds]}${BR[r.db]}일주</span><span class="badge">${EL[r.dmEl]} 일간</span><span class="badge">${f.type}</span>
+      <span class="badge">${ANIMALS[r.yb]}띠</span>${r.gd?`<span class="badge">${r.gd==="M"?"남성":"여성"}</span>`:""}<span class="badge">${STEMS[r.ds]}${BR[r.db]}일주</span><span class="badge">${EL[r.dmEl]} 일간</span><span class="badge">${f.type}</span>
       <h2>${f.title}</h2>
       <div class="big">${r.totalScore}<small>점 / 100</small></div>
       ${bar(r.totalScore)}
@@ -458,7 +476,7 @@ function render(r){
     ${sanjaeTxt}
     <div class="card"><h3>올해의 한 줄 조언</h3><p style="font-size:18px;margin:0">${f.advice}</p></div>`;
 
-  const secs = [["총운",f.total],["재물운",f.money+" 노후 자금과 보험, 연금도 이번 기회에 점검해 보세요."],["애정운",f.love],["직장·학업운",f.work],["건강운",f.health+" 40대 이후에는 혈압, 혈당, 관절, 눈 건강 정기검진을 올해 일정에 넣어 두세요."]];
+  const secs = [["총운",f.total],["재물운",f.money+" 노후 자금과 보험, 연금도 이번 기회에 점검해 보세요."],["애정운",f.love+(r.gd?" "+LOVE_G[r.gd][r.g]:"")],["직장·학업운",f.work],["건강운",f.health+" 40대 이후에는 혈압, 혈당, 관절, 눈 건강 정기검진을 올해 일정에 넣어 두세요."]];
   $("t2").innerHTML = `
     <div class="card">${secs.map((s,i)=>`<div class="sec"><div class="sec-h"><b>${s[0]}</b><span>${r.catScores[i]}점</span></div>${bar(r.catScores[i])}<p>${s[1]}</p></div>`).join("")}</div>
     <div class="card"><h3>분야별 좋은 시기</h3>
@@ -541,13 +559,13 @@ function showTab(id){
 document.querySelectorAll("#tabs button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.t)));
 
 $("go").addEventListener("click", () => {
-  const y = +$("y").value, m = +$("m").value, d = +$("d").value, hb = +$("h").value;
+  const y = +$("y").value, m = +$("m").value, d = +$("d").value, hb = +$("h").value, gd = $("gd").value;
   const dt = new Date(y, m-1, d);
   const ok = y>=1900 && y<=2026 && m>=1 && m<=12 && d>=1 &&
              dt.getFullYear()===y && dt.getMonth()===m-1 && dt.getDate()===d;
   if(!ok){ $("err").textContent = "생년월일을 정확히 입력해 주세요."; return; }
   $("err").textContent = "";
-  const r = analyze(y,m,d,hb);
+  const r = analyze(y,m,d,hb,gd);
   render(r);
   $("inputView").classList.add("hidden");
   $("loadView").classList.remove("hidden");
