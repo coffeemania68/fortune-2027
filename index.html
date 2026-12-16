@@ -173,6 +173,14 @@
   <p class="note">※ 이 풀이는 사주의 기본 원리(일간과 오행, 십성, 합충)를 단순화해 만든 재미용 콘텐츠예요. 월주는 절기 날짜를 근사해 계산하고, 절기 당일 출생이나 자시(23:30 전후) 출생은 오차가 있을 수 있어요. 의학·법률·투자 판단의 근거로 쓸 수 없어요.</p>
 </div>
 
+<input type="hidden" id="shareText">
+<div id="imgModal" class="modal hidden"><div class="mbox">
+  <img id="cardImg" alt="2027 운세 카드">
+  <p class="hint">이미지를 길게 누르면 휴대폰에 저장할 수 있어요.</p>
+  <button class="btn" id="cardSave">저장·공유하기</button>
+  <button class="btn ghost" id="cardClose">닫기</button>
+</div></div>
+
 <script>
 /* ====== 여기만 바꾸면 됩니다 ====== */
 const APP_URL  = "https://dream.mypawstory.com";       // 꿈해몽 앱
@@ -825,12 +833,6 @@ $("share").addEventListener("click", async () => {
   }catch(e){}
 });
 </script>
-<input type="hidden" id="shareText">
-<div id="imgModal" class="modal hidden"><div class="mbox">
-  <img id="cardImg" alt="2027 운세 카드">
-  <p class="hint">이미지를 길게 누르면 휴대폰에 저장할 수 있어요.</p>
-  <button class="btn" id="cardSave">저장·공유하기</button>
-  <button class="btn ghost" id="cardClose">닫기</button>
-</div></div>
+
 </body>
 </html>
