@@ -21,7 +21,7 @@
 <link rel="canonical" href="https://saju.mypawstory.com/">
 <link rel="stylesheet" href="css/common.css">
 <style>
-  :root{--bg:#fff8ee;--card:#ffffff;--card2:#f7eddc;--text:#2b2220;--sub:#5d524c;--accent:#b4440f;--accent2:#d9822b;--line:#e3d2b8;--good:#1f8a55;--mid:#2f6fb8;--low:#c4452f}
+  :root{--bg:#fff8ee;--card:#ffffff;--card2:#f7eddc;--text:#2b2220;--sub:#3f3631;--accent:#b4440f;--accent2:#d9822b;--line:#e3d2b8;--good:#1f8a55;--mid:#2f6fb8;--low:#c4452f}
   *{box-sizing:border-box}
   body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;background:var(--bg);color:var(--text);line-height:1.8;font-size:18px}
   .wrap{max-width:540px;margin:0 auto;padding:28px 16px 60px}
@@ -37,9 +37,9 @@
   .btn.ghost{background:#fff;border:2px solid var(--accent);color:var(--accent);font-weight:700;margin-top:10px}
   .err{color:#c4262e;font-size:18px;font-weight:700;margin-top:10px;min-height:1em}
   .hidden{display:none}
-  .hint{font-size:15px;color:var(--sub);margin-top:8px}
+  .hint{font-size:17px;color:var(--sub);margin-top:8px}
   .features{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
-  .features span{font-size:15px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--sub)}
+  .features span{font-size:16px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--sub)}
 
   .loading{text-align:center;padding:90px 10px}
   .loading .orb{width:70px;height:70px;border-radius:50%;margin:0 auto 22px;background:conic-gradient(var(--accent),var(--accent2),#6b8bff,var(--accent));animation:spin 1.1s linear infinite;-webkit-mask:radial-gradient(circle 24px,transparent 98%,#000 100%);mask:radial-gradient(circle 24px,transparent 98%,#000 100%)}
@@ -59,9 +59,9 @@
 
   .pillars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 4px}
   .pil{background:var(--card2);border-radius:12px;padding:8px 2px;text-align:center}
-  .pil small{display:block;color:var(--sub);font-size:14px}
+  .pil small{display:block;color:var(--sub);font-size:16px}
   .pil b{display:block;font-size:28px;line-height:1.25}
-  .pil i{display:block;font-style:normal;font-size:14px;color:var(--sub)}
+  .pil i{display:block;font-style:normal;font-size:16px;color:var(--sub)}
   .el0{color:#1f8a55}.el1{color:#d2452d}.el2{color:#a87a10}.el3{color:#5b6573}.el4{color:#2f6fb8}
   .pil.na b{color:var(--sub)}
 
@@ -93,7 +93,7 @@
   .mh span{font-size:16px;color:var(--sub)}
   .mh em{font-style:normal;font-weight:700;color:var(--accent)}
   .month p{font-size:17px;margin:0}
-  .flag{display:inline-block;font-size:14px;border-radius:6px;padding:1px 6px;margin-left:6px;background:var(--card2);color:var(--accent)}
+  .flag{display:inline-block;font-size:16px;border-radius:6px;padding:1px 6px;margin-left:6px;background:var(--card2);color:var(--accent)}
   .flag.bad{color:var(--low)}
   .pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
   .pick div{background:var(--card2);border-radius:12px;padding:12px;font-size:16px}
@@ -106,7 +106,7 @@
   .el-row span:last-child{width:22px;text-align:right}
   .lucky{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .lucky div{background:var(--card2);border-radius:12px;padding:12px;text-align:center;font-size:18px}
-  .lucky small{display:block;color:var(--sub);font-size:15px}
+  .lucky small{display:block;color:var(--sub);font-size:17px}
 
   .dream{background:#fff1dc}
   .chips{display:flex;flex-direction:column;gap:8px;margin:8px 0 14px}
@@ -127,13 +127,13 @@
   .today .date{font-size:18px;color:var(--sub);margin-bottom:12px}
   .tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .tgrid button{min-height:76px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--text);font-size:21px;font-weight:700;line-height:1.3;padding:6px 2px}
-  .tgrid button small{display:block;font-size:14px;font-weight:400;color:var(--sub)}
+  .tgrid button small{display:block;font-size:16px;font-weight:400;color:var(--sub)}
   .tgrid button.last{border-color:var(--accent);background:#fff1dc}
   .dstars{font-size:34px;color:var(--accent);letter-spacing:4px;margin:4px 0}
   .dline{font-size:22px;font-weight:700;line-height:1.6;margin:10px 0 14px}
   .dbox{background:var(--card2);border-radius:12px;padding:12px 14px;margin-top:10px;font-size:19px}
   .dbox small{display:block;color:var(--sub);font-size:16px}
-  .note{font-size:15px;color:var(--sub);margin-top:18px}
+  .note{font-size:17px;color:var(--sub);margin-top:18px}
 
   /* ===== 화면 구조 (색·질감은 위 규칙 그대로, 배치만 추가) ===== */
   .wrap{padding:16px 16px 24px}
@@ -161,7 +161,7 @@
   .sheet .lab{font-size:19px;font-weight:700;margin:16px 0 8px}
   .hgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .hgrid button{min-height:66px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--text);font-size:19px;font-weight:700;line-height:1.25;padding:4px 2px;font-family:inherit;cursor:pointer}
-  .hgrid button small{display:block;font-size:14px;font-weight:400;color:var(--sub)}
+  .hgrid button small{display:block;font-size:16px;font-weight:400;color:var(--sub)}
   .hgrid button.wide{grid-column:1/-1;min-height:56px}
   .hgrid button.on{border-color:var(--accent);background:var(--accent);color:#fff}
   .hgrid button.on small{color:#fff}
@@ -170,24 +170,29 @@
   /* 결과 요약 + 7칸 */
   .sumline{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:18px;margin:2px 0 10px}
   .sumline b{color:var(--accent);font-size:22px}
-  .sumline a{font-size:15px;color:var(--sub);white-space:nowrap}
+  .sumline a{font-size:17px;color:var(--sub);white-space:nowrap}
   .tiles{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:10px}
-  .tile{display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 12px 10px;box-shadow:0 2px 8px rgba(120,80,20,.08);min-width:0}
+  .tile{display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px 8px;box-shadow:0 2px 8px rgba(120,80,20,.08);min-width:0}
   .tile.wide{grid-column:1/-1;background:#fff1dc}
-  .tile b{font-size:20px;color:var(--accent);line-height:1.3}
-  .tile p{font-size:16px;line-height:1.45;margin:4px 0;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .tile small{font-size:14px;color:var(--sub)}
+  .tile b{font-size:20px;color:var(--accent);line-height:1.25}
+  .tile p{font-size:17px;line-height:1.4;margin:3px 0;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .tile small{font-size:16px;line-height:1.3;color:var(--sub)}
 
   /* 답지 */
-  .anav{position:sticky;top:57px;z-index:20;background:var(--bg);margin:0 -16px 12px;padding:6px 12px 0}
-  .chips7{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
-  .chips7 a{flex:none;display:flex;align-items:center;min-height:46px;padding:4px 14px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--sub);font-size:17px;text-decoration:none;white-space:nowrap}
-  .chips7 a.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
-  .prog{height:6px;background:var(--card2);margin:0 -12px}
+  .chips7{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;margin:0 0 12px}
+  .chips7 a{grid-column:span 3;display:flex;align-items:center;justify-content:center;text-align:center;min-height:56px;padding:4px 4px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--text);font-size:18px;font-weight:700;line-height:1.25;text-decoration:none;word-break:keep-all}
+  .chips7 a:nth-child(n+5){grid-column:span 4}
+  .chips7 a.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .progwrap{position:sticky;top:60px;z-index:20;margin:0 -16px 12px}
+  .prog{height:10px;background:var(--card2);border-bottom:1px solid var(--line)}
   .prog i{display:block;height:100%;width:0;background:var(--accent)}
   .actbar{position:fixed;left:0;right:0;z-index:24;bottom:calc(64px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 12px;background:var(--bg);border-top:1px solid var(--line)}
   .actbar .btn{margin:0;min-height:56px;font-size:19px;padding:8px}
   body.has-act{padding-bottom:calc(146px + env(safe-area-inset-bottom))}
+  .sumline{font-size:20px;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0 0 8px}
+  .redo{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:4px 12px;border-radius:12px;border:2px solid var(--accent);background:#fff;color:var(--accent)!important;font-size:17px!important;font-weight:700;text-decoration:none!important;white-space:nowrap}
+  .goyear{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:60px;margin:0 0 14px;font-size:20px}
+  .ybtn{display:flex;align-items:center;justify-content:center;text-align:center;min-height:60px;margin:12px 0 0;padding:8px 12px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--text);font-size:19px;font-weight:700;text-decoration:none}
   .tj-code{font-size:16px;color:var(--sub)}
   .tj-flow{display:inline-block;border-radius:999px;padding:2px 12px;background:var(--card2);color:var(--accent);font-weight:700;font-size:16px;margin-left:6px}
 
@@ -200,12 +205,12 @@
   #dailyBox{scroll-margin-top:72px}
   .lucky3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
   .lucky3 div{background:var(--card2);border-radius:12px;padding:10px 6px;text-align:center;font-size:18px;line-height:1.4;word-break:keep-all}
-  .lucky3 small{display:block;color:var(--sub);font-size:15px}
+  .lucky3 small{display:block;color:var(--sub);font-size:17px}
   .balls{display:flex;justify-content:space-between;gap:4px;margin:10px 0 6px}
   .balls span{flex:1;max-width:52px;aspect-ratio:1;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--card2);border:2px solid var(--accent);color:var(--accent);font-size:21px;font-weight:800}
   .dstrip{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:60px;margin:0 0 16px;padding:10px 16px;border-radius:14px;background:#fff1dc;border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:18px}
   .dstrip b{color:var(--accent)}
-  .dstrip span{font-size:14px;color:var(--sub);white-space:nowrap}
+  .dstrip span{font-size:16px;color:var(--sub);white-space:nowrap}
 
   /* 꿈 검색 */
   .qrow{display:flex;gap:8px}
@@ -238,17 +243,21 @@
   <!-- 생년월일 -->
   <section class="view" id="v-birth">
     <h2 class="vt">생년월일을 알려 주세요</h2>
-    <div class="seg" id="calSeg" role="group" aria-label="양력 음력">
+    <span class="lab2" style="margin-top:6px">1. 양력인가요, 음력인가요?</span>
+    <div class="seg big" id="calSeg" role="group" aria-label="양력 음력">
       <button type="button" data-cal="S" class="on">양력</button><button type="button" data-cal="L">음력</button>
     </div>
+    <p class="gnote">주민등록증에 적힌 생일이면 <b>양력</b>, 옛날 달력으로 지내 온 생일이면 <b>음력</b>을 눌러 주세요. 음력으로 태어난 달이 <b>윤달</b>이었다면 음력을 누른 뒤 나오는 <b>윤달 스위치</b>를 켜 주세요. 잘 모르시면 꺼 두셔도 괜찮아요.</p>
     <div class="switchrow hidden" id="leapRow"><span>윤달이에요</span><button type="button" class="switch" id="leap" role="switch" aria-checked="false" aria-label="윤달"><i></i></button></div>
-    <input id="ymd" type="text" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="예: 1975.05.10" aria-label="생년월일 8자리">
+    <label class="lab2" for="ymd">2. 태어난 해·달·날을 숫자 8자리로 눌러 주세요</label>
+    <input id="ymd" type="text" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="예: 19750510" aria-label="생년월일 8자리">
+    <div class="ymdread" id="ymdRead" aria-hidden="true"><span><b id="rY">0000</b>년</span><span><b id="rM">00</b>월</span><span><b id="rD">00</b>일</span></div>
     <p class="confirm" id="ymdOk"></p>
     <div class="err" id="err"></div>
     <button class="btn" id="next" type="button">다음</button>
     <label class="remember"><input type="checkbox" id="remember"> 이 휴대폰에 생년월일 기억하기</label>
     <button class="linkbtn hidden" id="forget" type="button">기억한 생년월일 지우기</button>
-    <p class="hint">숫자 8자리만 누르면 점은 자동으로 찍혀요. 기억하기를 켜면 다음에 오늘 운세를 볼 때 다시 입력하지 않아도 돼요. 생년월일은 이 휴대폰에만 저장되고 서버로 보내지 않아요.</p>
+    <p class="hint">숫자 8자리만 누르면 점은 자동으로 찍혀요. 기억하기를 켜면 이 휴대폰에서 오늘의 행운 번호가 내 생년월일로 만들어져요. 생년월일은 이 휴대폰에만 저장되고 서버로 보내지 않아요.</p>
   </section>
 
   <!-- 계산 중 -->
@@ -259,13 +268,15 @@
 
   <!-- 결과 요약: 토정비결 1칸 + 신년운세 6칸 -->
   <section class="view" id="v-result">
-    <div class="sumline"><span id="sumText"></span><a href="#/birth">다시 입력</a></div>
+    <div class="sumline"><span id="sumText"></span><a class="redo" href="#/birth">처음부터 다시 입력하기</a></div>
     <div class="tiles" id="tiles"></div>
+    <a class="ybtn" id="ytBtn" href="https://www.youtube.com/channel/UCvUCBeLi0O4fSImwM7EGvpQ" target="_blank" rel="noopener">지혜샘 유튜브에서 건강 영상 보기</a>
   </section>
 
   <!-- 답지 -->
   <section class="view" id="v-answer">
-    <div class="anav"><nav class="chips7" id="chips7"></nav><div class="prog"><i id="progBar"></i></div></div>
+    <nav class="chips7" id="chips7" aria-label="다른 풀이 보기"></nav>
+    <div class="progwrap" id="progWrap"><div class="prog"><i id="progBar"></i></div></div>
     <div id="t0" class="hidden"></div>
     <div id="t1" class="hidden"></div>
     <div id="t2" class="hidden"></div>
@@ -278,6 +289,7 @@
 
   <!-- 오늘 운세 -->
   <section class="view" id="v-today">
+    <a class="btn ghost goyear" href="#/year">내 2027 신년운세·토정비결 보기 ›</a>
     <div class="card today">
       <h2>오늘의 운세</h2>
       <div class="date" id="todayDate"></div>
@@ -305,8 +317,8 @@
 
 <!-- 답지·오늘 운세 아래 고정 버튼 -->
 <div class="actbar hidden" id="actbar">
-  <button class="btn ghost" id="aSpeak" type="button">소리로 듣기</button>
-  <button class="btn" id="aShare" type="button">결과 공유하기</button>
+  <button class="btn" id="aSpeak" type="button">소리로 듣기</button>
+  <button class="btn ghost" id="aShare" type="button">결과 공유하기</button>
 </div>
 
 <!-- 아래 고정 메뉴 -->

@@ -24,7 +24,7 @@ YEAR_LINE = [
     "주관이 뚜렷해지는 해예요. 내 뜻대로 밀고 나가되 고집은 조심하세요.",
     "경쟁과 지출이 같이 늘어요. 돈 거래와 보증은 피하세요.",
     "먹을 복과 여유가 따라요. 취미와 건강한 생활 습관이 복을 불러요.",
-    "말과 재능이 빛나요. 윗사람과의 말다툼만 조심하세요.",
+    "말과 재능이 빛나요. 어른이나 상사와의 말다툼만 조심하세요.",
     "큰돈이 움직여요. 기회는 크지만 변동도 크니 여유 자금 안에서 움직이세요.",
     "꾸준한 수입과 저축이 쌓여요. 알뜰함이 그대로 재산이 돼요.",
     "책임과 압박이 커져요. 건강과 안전을 먼저 챙기세요.",
@@ -88,7 +88,7 @@ ANIMALS = [
          self="기상이 크고 자신감이 넘쳐요. 큰 그림을 그리는 능력이 있지만 자존심 때문에 도움을 청하지 못할 때가 있어요.",
          total="올해와 큰 충돌이 없는 무난한 해예요. 불의 기운이 용(土)을 따뜻하게 데워 주니 후원과 문서운이 따라요. 오래 계획한 일이 있다면 올해 첫발을 떼기 좋아요.",
          money="부동산, 계약, 투자처럼 문서가 오가는 재물운이 있어요. 큰돈이 오가는 결정은 전문가와 상의하세요.",
-         work="윗사람의 신임을 얻고 맡는 범위가 넓어져요. 혼자 다 하려 하지 말고 일을 나눠 맡기세요.",
+         work="어른과 상사의 신임을 얻고 맡는 범위가 넓어져요. 혼자 다 하려 하지 말고 일을 나눠 맡기세요.",
          home="집안의 큰일(이사, 혼사, 집수리)을 진행하기 좋아요. 가족 의견을 먼저 듣고 결정하세요.",
          health="위장, 피부, 체중 관리에 신경 쓰세요. 식사량을 조금 줄이고 걷는 시간을 늘리세요.",
          advice="큰 그림일수록 작은 도움을 받아들이세요."),
@@ -120,7 +120,7 @@ ANIMALS = [
          self="재치 있고 영리하며 손재주가 좋아요. 문제를 빨리 해결하지만 싫증을 잘 내고 말이 앞서기도 해요.",
          total="올해와 큰 충돌이 없는 평탄한 해예요. 불의 기운은 원숭이(金)를 단련하는 기운이라 책임과 평가가 늘어요. 힘들어도 해내면 자리와 신뢰가 올라가는 해예요.",
          money="꾸준한 수입이 안정적이에요. 세금, 보험, 계약서를 점검하면 새는 돈을 막을 수 있어요.",
-         work="승진, 평가, 자격 시험에 좋은 해예요. 윗사람의 요구가 많아도 기록을 남기며 차근차근 처리하세요.",
+         work="승진, 평가, 자격 시험에 좋은 해예요. 상사의 요구가 많아도 기록을 남기며 차근차근 처리하세요.",
          home="일이 바빠 가족과 대화가 줄 수 있어요. 주말 하루는 가족을 위해 비워 두세요.",
          health="폐, 기관지, 피부 건조를 조심하세요. 스트레스로 어깨와 목이 뭉치기 쉬워요.",
          advice="버티는 만큼 단단해지는 해예요."),
@@ -151,12 +151,12 @@ ANIMALS = [
 ]
 
 CSS = """
-:root{--bg:#fff8ee;--card:#fff;--card2:#f7eddc;--text:#2b2220;--sub:#5d524c;--accent:#b4440f;--line:#e3d2b8}
+:root{--bg:#fff8ee;--card:#fff;--card2:#f7eddc;--text:#2b2220;--sub:#3f3631;--accent:#b4440f;--line:#e3d2b8}
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;background:var(--bg);color:var(--text);line-height:1.8;font-size:18px}
 .wrap{max-width:540px;margin:0 auto;padding:24px 16px 60px}
 a{color:var(--accent)}
-.crumb{font-size:15px;color:var(--sub);margin-bottom:8px}
+.crumb{font-size:17px;color:var(--sub);margin-bottom:8px}
 .crumb a{text-decoration:none}
 h1{font-size:28px;line-height:1.35;margin:6px 0 10px}
 h2{font-size:22px;color:var(--accent);margin:0 0 10px}
@@ -173,12 +173,12 @@ p{margin:0 0 10px}
 table{width:100%;border-collapse:collapse;font-size:17px}
 th,td{border-top:1px solid var(--line);padding:10px 4px;text-align:left;vertical-align:top}
 th{white-space:nowrap;padding-right:10px}
-td small{display:block;color:var(--sub);font-size:15px}
+td small{display:block;color:var(--sub);font-size:17px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .grid a{display:block;text-align:center;text-decoration:none;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 4px;color:var(--text);font-size:18px}
 .grid a.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
-.grid a small{display:block;font-size:14px;color:var(--sub)}
-.note{font-size:15px;color:var(--sub);margin-top:18px}
+.grid a small{display:block;font-size:16px;color:var(--sub)}
+.note{font-size:17px;color:var(--sub);margin-top:18px}
 """
 
 
@@ -246,7 +246,7 @@ def build_animal(i):
     for y in sorted(years):
         s = (y - 4) % 10
         sip = sip_of(s, 3)
-        rows.append(f'<tr><th>{y}년생<small style="font-weight:400;color:var(--sub);display:block;font-size:15px">만 {2027 - y}세</small></th>'
+        rows.append(f'<tr><th>{y}년생<small style="font-weight:400;color:var(--sub);display:block;font-size:17px">만 {2027 - y}세</small></th>'
                     f'<td><b>{STEMS[s]}{BR[i]}년 · {COLOR[s]} {n}</b><small>{YEAR_LINE[sip]}</small></td></tr>')
     sanjae = (f'<div class="card"><h2>삼재 안내</h2><p>{n}띠는 2025년부터 2027년까지 삼재 구간이고, 2027년은 마지막 해인 날삼재예요. '
               f'삼재는 전통 민속의 관점이라 참고만 하시고, 무리한 확장보다 정리와 마무리에 집중하면 좋아요.</p></div>') if a["sanjae"] else ""

@@ -63,7 +63,7 @@ let Z = 1;
 function setZoom(z){
   Z = +z || 1;
   document.querySelectorAll("#wrap, .sheet-in").forEach(el => el.style.zoom = Z);
-  document.querySelectorAll(".fsbar button").forEach(b => b.classList.toggle("on", +b.dataset.z === Z));
+  document.querySelectorAll(".fsbar button").forEach(b => { const on = +b.dataset.z === Z; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
   try { localStorage.setItem("fz", String(Z)); } catch(e) {}
   layout();
 }
@@ -71,8 +71,8 @@ document.querySelectorAll(".fsbar button").forEach(b => b.addEventListener("clic
 
 function layout(){
   const hdr = document.querySelector(".top").getBoundingClientRect().height;
-  const anav = document.querySelector(".anav");
-  if (anav) anav.style.top = (hdr / Z) + "px";
+  const pw = $("progWrap");
+  if (pw) pw.style.top = (hdr / Z) + "px";
   fitTiles();
 }
 function fitTiles(){
@@ -81,7 +81,8 @@ function fitTiles(){
   t.style.minHeight = "";
   const top = t.getBoundingClientRect().top + window.scrollY;
   const nav = $("bnav").getBoundingClientRect().height;
-  const avail = window.innerHeight - top - nav - 12;
+  const yt = $("ytBtn").getBoundingClientRect().height + 12 * Z;
+  const avail = window.innerHeight - top - nav - yt - 12;
   t.style.minHeight = Math.max(0, avail / Z) + "px";
 }
 window.addEventListener("resize", layout);
@@ -170,7 +171,7 @@ function renderTiles(r){
     lucky: `행운의 색 ${L.color} · 숫자 ${L.num} · 방향 ${L.dir}`,
     dream: f.dream.slice(0,2).map(t => t.split(":")[0]).join(", ")
   };
-  $("sumText").innerHTML = `${ANIMALS[r.yb]}띠 · ${STEMS[r.ds]}${BR[r.db]}일주 · <b>${r.totalScore}점</b>`;
+  $("sumText").innerHTML = `${ANIMALS[r.yb]}띠 · <b>${r.totalScore}점</b>`;
   $("tiles").innerHTML = PAGES.map(([k,id,name],i) =>
     `<a class="tile${i===0?" wide":""}" href="#/r/${k}"><b>${name}</b><p>${prev[k]}</p><small>읽는 시간 약 ${readMin(id)}분</small></a>`).join("");
 }
@@ -211,11 +212,10 @@ function route(){
     if (!compute(inp)) return location.replace("#/birth");
     show("v-answer"); setNav(k === "tojeong" ? "tojeong" : "year");
     PAGES.forEach(p => $(p[1]).classList.toggle("hidden", p[0] !== k));
-    $("chips7").innerHTML = PAGES.map(p => `<a href="#/r/${p[0]}"${p[0]===k?' class="on" aria-current="page"':''}>${p[2]}</a>`).join("");
-    const on = $("chips7").querySelector(".on"); if (on && on.scrollIntoView) on.scrollIntoView({block:"nearest", inline:"center"});
+    $("chips7").innerHTML = PAGES.map(p => `<a href="#/r/${p[0]}"${p[0]===k?' class="on" aria-current="page"':''}>${p[0]==="tojeong"?"토정비결":p[2]}</a>`).join("");
     setAct(true); actMode = "answer";
   }
-  else if (h === "/today"){ show("v-today"); setNav("today"); renderToday(); }
+  else if (h === "/today"){ todaySel = null; show("v-today"); setNav("today"); renderToday(); }
   else if (h === "/dream"){ show("v-dream"); setNav("today"); renderDreamChips(); }
   else return location.replace("#/");
   window.scrollTo(0,0);
@@ -228,11 +228,17 @@ function fmtYmd(digits){
   const s = digits.slice(0,8);
   return s.length > 6 ? `${s.slice(0,4)}.${s.slice(4,6)}.${s.slice(6)}` : s.length > 4 ? `${s.slice(0,4)}.${s.slice(4)}` : s;
 }
+function paintRead(){
+  const d = S.ymd || "";
+  const set = (id, txt, ph) => { const el = $(id); el.textContent = txt || ph; el.classList.toggle("on", !!txt); };
+  set("rY", d.slice(0,4), "0000"); set("rM", d.slice(4,6), "00"); set("rD", d.slice(6,8), "00");
+}
 function fillBirth(){
   document.querySelectorAll("#calSeg button").forEach(b => b.classList.toggle("on", b.dataset.cal === S.cal));
   $("leapRow").classList.toggle("hidden", S.cal !== "L");
   $("leap").setAttribute("aria-checked", S.cal === "L" && S.leap ? "true" : "false");
   $("ymd").value = fmtYmd(S.ymd);
+  paintRead();
   $("remember").checked = !!ls.get("birth");
   refreshForget();
   checkYmd(false);
@@ -250,6 +256,7 @@ function checkYmd(showErr){
 $("ymd").addEventListener("input", () => {
   const digits = $("ymd").value.replace(/\D/g,"").slice(0,8);
   S.ymd = digits; $("ymd").value = fmtYmd(digits);
+  paintRead();
   checkYmd(true);
   if ($("remember").checked) saveRemember();
 });
@@ -315,12 +322,10 @@ function renderToday(){
   const t = new Date();
   $("todayDate").textContent = `${t.getFullYear()}년 ${t.getMonth()+1}월 ${t.getDate()}일 ${WEEK[t.getDay()]}요일 · 내 띠를 눌러 보세요`;
   const b = myBirth();
-  let sel = todaySel;
-  if (sel === null && b) sel = b.tti;
-  if (sel === null){ const last = ls.get("lastTti"); if (last !== null && last >= 0 && last < 12) sel = last; }
-  $("tgrid").innerHTML = ANIMALS.map((n,i) => `<button type="button" data-a="${i}"${i===sel?' class="last"':''}>${n}띠<small>${ttiYears(i)}년생</small></button>`).join("");
+  const sel = todaySel;          // 직접 누르기 전에는 아무 띠도 미리 고르지 않음
+  $("tgrid").innerHTML = ANIMALS.map((n,i) => `<button type="button" data-a="${i}"${i===sel?' class="last" aria-pressed="true"':''}>${n}띠<small>${ttiYears(i)} <span style="white-space:nowrap">년생</span></small></button>`).join("");
   $("tgrid").querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => {
-    todaySel = +btn.dataset.a; ls.set("lastTti", todaySel); renderToday();
+    todaySel = +btn.dataset.a; renderToday();
     $("dailyBox").scrollIntoView({block:"start"});
   }));
   if (sel === null){ $("dailyBox").classList.add("hidden"); setAct(false); return; }
@@ -452,6 +457,7 @@ function progress(){
 window.addEventListener("scroll", progress, {passive:true});
 
 /* ---------- 시작 ---------- */
+try { localStorage.removeItem("lastTti"); } catch(e) {}
 let z0 = "1"; try { z0 = localStorage.getItem("fz") || "1"; } catch(e) {}
 setZoom(z0);
 dreamsReady.then(route);
