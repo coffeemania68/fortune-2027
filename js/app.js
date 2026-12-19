@@ -417,7 +417,7 @@ let todaySel = null, lastDaily = null;
 function myBirth(){ const inp = currentInput(); if (!inp) return null; const v = resolve(inp); return v.err ? null : v; }
 function renderToday(){
   const t = new Date();
-  $("todayDate").textContent = `${t.getFullYear()}년 ${t.getMonth()+1}월 ${t.getDate()}일 ${WEEK[t.getDay()]}요일 · 내 띠를 눌러 보세요`;
+  $("todayDate").textContent = `${t.getFullYear()}년 ${t.getMonth()+1}월 ${t.getDate()}일`;
   const b = myBirth();
   const sel = todaySel;          // 직접 누르기 전에는 아무 띠도 미리 고르지 않음
   $("tgrid").innerHTML = ANIMALS.map((n,i) => { const yy = ttiYears(i); return `<button type="button" data-a="${i}" aria-label="${n}띠 출생연도 ${String(yy).replace(/[^0-9]+/g,", ")}"${i===sel?' class="last" aria-pressed="true"':''}><span class="zi" style="--c:${i%4};--r:${Math.floor(i/4)}" aria-hidden="true"></span>${n}띠<small>${yy}</small></button>`; }).join("");
