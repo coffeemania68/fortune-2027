@@ -493,8 +493,7 @@ function render(r){
       <h3 style="margin-top:6px">많이 찾는 꿈</h3>
       <div class="chips">${HOT_DREAMS.filter(([,q])=>dreamHref(q)).map(([n,q])=>`<a href="${dreamHref(q)}" target="_blank" rel="noopener">${n}<span>무슨 뜻일까요? ›</span></a>`).join("")}</div>
       <div class="links">
-        <a class="app" href="#/dream">어젯밤 그 꿈, 무슨 뜻일까요?</a>
-        <a class="blog" href="${blogUrl(BLOG_URL)}" target="_blank" rel="noopener">다른 꿈 풀이 더 보기 ›</a>
+        <a class="app" href="#/dream">어젯밤 꿈 해몽하기</a>
       </div>
     </div>`;
 
