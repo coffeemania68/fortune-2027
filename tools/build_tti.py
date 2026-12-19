@@ -204,6 +204,15 @@ def page(title, desc, url, body):
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:type" content="article">
 <meta property="og:url" content="{url}">
+<meta property="og:site_name" content="2027 토정비결 · 신년운세">
+<meta property="og:image" content="https://saju.mypawstory.com/img/og-share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="황금빛 양과 돼지 새끼들이 한옥 마당에서 금 동전 사이를 뛰노는 그림">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://saju.mypawstory.com/img/og-share.jpg">
 <style>{CSS}</style>
 <link rel="stylesheet" href="/css/common.css">
 </head>
