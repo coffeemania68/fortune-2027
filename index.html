@@ -308,9 +308,11 @@
   .qchips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 6px}
   .qchips button{min-height:48px;padding:4px 16px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--text);font-size:18px;font-family:inherit;cursor:pointer}
   .qchips button.on{border-color:var(--accent);color:var(--accent);font-weight:700}
-  .rlist a{display:block;padding:14px 4px;border-top:1px solid var(--line);color:var(--text);text-decoration:none;font-size:18px;line-height:1.5}
-  .rlist a:first-child{border-top:0}
-  .rlist a::after{content:" ›";color:var(--accent);font-weight:700}
+  .rlist{display:grid;gap:10px;margin-top:8px}
+  .rlist a{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border:2px solid var(--accent);border-radius:14px;background:#fff;color:var(--text);text-decoration:none;font-size:18px;font-weight:700;line-height:1.45;word-break:keep-all;box-shadow:0 2px 6px rgba(180,70,10,.15)}
+  .rlist a:active{background:#fff1dc}
+  .rlist a::after{content:"블로그 글 읽기 ›";align-self:flex-end;min-height:40px;display:flex;align-items:center;padding:0 16px;border-radius:20px;background:var(--accent);color:#fff;font-size:17px;font-weight:700}
+  .rlist+p .linkbtn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--accent);font-weight:700;text-decoration:none;text-align:center}
 </style>
 </head>
 <body class="has-bnav">
