@@ -1,0 +1,42 @@
+name: Update dream blog list (dreams.json)
+
+on:
+  schedule:
+    # 매주 월요일 06:00 (한국 시간) = 일요일 21:00 UTC
+    - cron: "0 21 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-dreams
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out dream blog (public deploy repo)
+        uses: actions/checkout@v4
+        with:
+          repository: coffeemania68/dream-talisman-pages
+          path: _dream_pages
+          fetch-depth: 1
+
+      - name: Build dreams.json
+        run: python3 tools/build_dreams.py --src _dream_pages
+
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- dreams.json; then
+            echo "No change."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dreams.json
+          git commit -m "Update dreams.json from dream blog"
+          git push

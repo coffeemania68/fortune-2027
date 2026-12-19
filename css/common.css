@@ -1,0 +1,32 @@
+/* 모든 페이지 공통: 위 머리줄(글자 크기), 아래 고정 메뉴, 붙은 버튼, 스위치, 알림
+   색은 각 페이지에 이미 있는 변수(--accent, --line, --card2, --sub, --bg)만 씁니다. */
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg);border-bottom:2px solid var(--line)}
+.top .logo{font-size:18px;font-weight:800;color:var(--accent);text-decoration:none;white-space:nowrap;padding:6px 2px}
+.top .fsbar{flex:1;display:flex;align-items:center;gap:6px;margin:0;font-size:16px;font-weight:700;color:var(--sub)}
+.top .fsbar span{white-space:nowrap}
+.top .fsbar button{flex:1;min-height:54px;padding:4px 6px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--text);font-size:18px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap}
+.top .fsbar button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+.bnav{box-shadow:0 -8px 14px -6px rgba(90,60,20,.22);position:fixed;left:0;right:0;bottom:0;z-index:24;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.bnav a{display:flex;align-items:center;justify-content:center;min-height:64px;padding:4px 2px;text-align:center;text-decoration:none;color:var(--sub);font-size:17px;font-weight:700;line-height:1.25}
+.bnav a.on{color:var(--accent);background:var(--card2)}
+body.has-bnav{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+
+.seg{display:flex;border:2px solid var(--accent);border-radius:14px;overflow:hidden}
+.seg button{flex:1;min-height:60px;border:0;border-left:2px solid var(--accent);background:#fff;color:var(--accent);font-size:20px;font-weight:700;font-family:inherit;cursor:pointer;padding:6px}
+.seg button:first-child{border-left:0}
+.seg button.on{background:var(--accent);color:#fff}
+
+.switchrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin-top:12px;font-size:19px;font-weight:700}
+.switch{position:relative;width:68px;height:38px;border-radius:999px;border:2px solid var(--line);background:var(--card2);cursor:pointer;flex:none;padding:0}
+.switch i{position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;border:1px solid var(--line)}
+.switch[aria-checked="true"]{background:var(--accent);border-color:var(--accent)}
+.switch[aria-checked="true"] i{left:33px}
+
+.toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:60;max-width:90%;background:var(--text,#2b2220);color:#fff;border-radius:999px;padding:12px 20px;font-size:17px;text-align:center}
+.hidden{display:none!important}
+
+/* 큰 토글 2개 (양력/음력) */
+.seg.big button{min-height:72px;font-size:24px}
+.gnote{background:#fff1dc;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0 0;font-size:18px;line-height:1.6;color:var(--text)}
+.lab{font-size:19px;font-weight:700;margin:16px 0 8px;color:var(--text)}
