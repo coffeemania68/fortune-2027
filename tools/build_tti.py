@@ -288,10 +288,10 @@ def build_animal(i):
 <p>띠 운세는 같은 띠 모두에게 같은 내용이에요. 생년월일과 태어난 시간을 넣으면 사주 네 기둥으로 나만의 점수, 월별 흐름, 10년 흐름까지 볼 수 있어요.</p>
 <a class="btn" href="/#/year">무료 정밀 풀이 받기</a></div>
 <div class="card"><h2>{n}띠와 꿈</h2>
-<p>꿈에 {n}가 나왔다면, 또는 양의 해인 올해 양 꿈을 꿨다면 해몽을 확인해 보세요.</p>
-<a class="btn ghost" href="{BLOG}{a['slug']}-dream/?from=saju" target="_blank" rel="noopener">{n} 꿈 해몽 보기</a>
-<a class="btn ghost" href="{BLOG}sheep-dream/?from=saju" target="_blank" rel="noopener">양 꿈 해몽 보기</a>
-<a class="btn" href="/#/dream">내 꿈 해몽 찾아보기</a></div>
+<p>꿈에 {n}가 나왔다면, 또는 양의 해인 올해 양 꿈을 꿨다면 무슨 뜻인지 눌러서 확인해 보세요.</p>
+<a class="btn ghost" href="{BLOG}{a['slug']}-dream/?from=saju" target="_blank" rel="noopener">{n} 꿈, 무슨 뜻일까요?</a>
+{"" if a['slug']=="sheep" else '<a class="btn ghost" href="'+BLOG+'sheep-dream/?from=saju" target="_blank" rel="noopener">양 꿈, 무슨 뜻일까요?</a>'}
+<a class="btn" href="/#/dream">어젯밤 그 꿈, 무슨 뜻일까요?</a></div>
 <div class="card"><h2>다른 띠 운세</h2>{grid(i)}</div>
 """
     return url, page(title, desc, url, body)

@@ -473,9 +473,9 @@ function doSearch(q){
   $("qchips").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.q === q));
   if (!q){ $("qres").classList.add("hidden"); return; }
   const res = dreamSearch(q).slice(0, 12);
-  const all = `<a class="linkbtn" href="${blogUrl(BLOG_URL)}" target="_blank" rel="noopener">꿈해몽 블로그 전체 보기</a>`;
+  const all = `<a class="linkbtn" href="${blogUrl(BLOG_URL)}" target="_blank" rel="noopener">다른 꿈 풀이 더 보기 ›</a>`;
   $("qres").innerHTML = res.length
-    ? `<h3>'${esc(q)}' 꿈 해몽 글</h3><div class="rlist">${res.map(x => `<a href="${blogUrl(x.p.url)}" target="_blank" rel="noopener">${esc(x.p.title)}</a>`).join("")}</div><p style="margin-top:10px">${all}</p>`
+    ? `<h3>'${esc(q)}' 꿈, 이런 뜻이에요</h3><div class="rlist">${res.map(x => `<a href="${blogUrl(x.p.url)}" target="_blank" rel="noopener">${esc(x.p.title)}</a>`).join("")}</div><p style="margin-top:10px">${all}</p>`
     : `<h3>'${esc(q)}' 꿈은 아직 글이 없어요</h3><p>다른 낱말로 찾아보거나 블로그 전체 목록에서 골라 보세요.</p><p>${all}</p>`;
   $("qres").classList.remove("hidden");
 }
