@@ -187,7 +187,7 @@ function syncBars(){
 function setAct(on, mode){
   $("actbar").classList.toggle("hidden", !on);
   $("actbar").classList.toggle("three", mode === "answer");
-  $("aMore").classList.toggle("hidden", mode !== "answer");
+  $("aHome").classList.toggle("hidden", mode !== "answer");
   $("aShare").textContent = mode === "answer" ? "공유하기" : "결과 공유하기";   // 버튼 3개가 한 줄에 들어가게 줄임
   syncBars();
 }
@@ -213,7 +213,7 @@ function route(){
   }
   else if (h === "/result"){
     if (!compute(inp)) return location.replace("#/birth");
-    show("v-result"); setNav("year");
+    show("v-result"); setNav("year"); curPage = "";
   }
   else if (h.indexOf("/r/") === 0){
     const k = h.slice(3), pg = PAGES.find(p => p[0] === k);
@@ -560,7 +560,8 @@ function openPages(){
   }).join("");
   $("pageSheet").classList.remove("hidden");
 }
-$("aMore").addEventListener("click", openPages);
+document.querySelectorAll(".endbtn").forEach(b => b.addEventListener("click", openPages));
+$("aHome").addEventListener("click", () => { location.hash = "#/"; });
 $("plist").addEventListener("click", e => { if (e.target.closest("a")) closeSheet("pageSheet"); });
 $("pClose").addEventListener("click", () => closeSheet("pageSheet"));
 $("pageSheet").addEventListener("click", e => { if (e.target.id === "pageSheet") closeSheet("pageSheet"); });
