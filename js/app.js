@@ -417,7 +417,7 @@ let todaySel = null, lastDaily = null;
 function myBirth(){ const inp = currentInput(); if (!inp) return null; const v = resolve(inp); return v.err ? null : v; }
 function renderToday(){
   const t = new Date();
-  $("todayDate").textContent = `${t.getFullYear()}년 ${t.getMonth()+1}월 ${t.getDate()}일 ${WEEK[t.getDay()]}요일 · 내 띠를 눌러 보세요`;
+  $("todayDate").textContent = `${t.getFullYear()}년 ${t.getMonth()+1}월 ${t.getDate()}일`;
   const b = myBirth();
   const sel = todaySel;          // 직접 누르기 전에는 아무 띠도 미리 고르지 않음
   $("tgrid").innerHTML = ANIMALS.map((n,i) => { const yy = ttiYears(i); return `<button type="button" data-a="${i}" aria-label="${n}띠 출생연도 ${String(yy).replace(/[^0-9]+/g,", ")}"${i===sel?' class="last" aria-pressed="true"':''}><span class="zi" style="--c:${i%4};--r:${Math.floor(i/4)}" aria-hidden="true"></span>${n}띠<small>${yy}</small></button>`; }).join("");
@@ -473,9 +473,9 @@ function doSearch(q){
   $("qchips").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.q === q));
   if (!q){ $("qres").classList.add("hidden"); return; }
   const res = dreamSearch(q).slice(0, 12);
-  const all = `<a class="linkbtn" href="${blogUrl(BLOG_URL)}" target="_blank" rel="noopener">꿈해몽 블로그 전체 보기</a>`;
+  const all = `<a class="linkbtn" href="${blogUrl(BLOG_URL)}" target="_blank" rel="noopener">다른 꿈 풀이 더 보기 ›</a>`;
   $("qres").innerHTML = res.length
-    ? `<h3>'${esc(q)}' 꿈 해몽 글</h3><div class="rlist">${res.map(x => `<a href="${blogUrl(x.p.url)}" target="_blank" rel="noopener">${esc(x.p.title)}</a>`).join("")}</div><p style="margin-top:10px">${all}</p>`
+    ? `<h3>'${esc(q)}' 꿈, 이런 뜻이에요</h3><div class="rlist">${res.map(x => `<a href="${blogUrl(x.p.url)}" target="_blank" rel="noopener">${esc(x.p.title)}</a>`).join("")}</div><p style="margin-top:10px">${all}</p>`
     : `<h3>'${esc(q)}' 꿈은 아직 글이 없어요</h3><p>다른 낱말로 찾아보거나 블로그 전체 목록에서 골라 보세요.</p><p>${all}</p>`;
   $("qres").classList.remove("hidden");
 }
@@ -521,13 +521,19 @@ $("sImg").addEventListener("click", () => {
   $("cardImg").src = makeCard(lastR).toDataURL("image/png");
   $("imgModal").classList.remove("hidden");
 });
+/* 이미지를 보낼 때 링크도 같이: 글에 주소를 넣고, 일부 앱이 글을 빼도 붙여 넣을 수 있게 주소를 복사해 둠 */
+async function shareImageWithLink(file, title, text){
+  try { await navigator.clipboard.writeText(SITE_URL); } catch(e) {}
+  await navigator.share({files:[file], title, text:(text ? text + "\n" : "") + SITE_URL});
+  toast("링크도 복사했어요. 받는 앱에 링크가 안 보이면 붙여 넣어 주세요.");
+}
 $("sMore").addEventListener("click", async () => {
   const s = shareInfo(); closeSheet("shareSheet");
   if (actMode !== "today" && lastR && navigator.canShare){
     try {
       const blob = await (await fetch(makeCard(lastR).toDataURL("image/png"))).blob();
       const file = new File([blob], "fortune-2027.png", {type:"image/png"});
-      if (navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:s.title, text:s.text + " " + SITE_URL}); return; }
+      if (navigator.canShare({files:[file]})){ await shareImageWithLink(file, s.title, s.text); return; }
     } catch(e){ if (e && e.name === "AbortError") return; }
   }
   shareResult(s.title, s.text);
@@ -537,7 +543,7 @@ $("cardSave").addEventListener("click", async () => {
   const blob = await (await fetch($("cardImg").src)).blob();
   const file = new File([blob], "fortune-2027.png", {type:"image/png"});
   if (navigator.canShare && navigator.canShare({files:[file]})){
-    try { await navigator.share({files:[file], title:"2027 신년 운세"}); return; }
+    try { await shareImageWithLink(file, "2027 신년 운세", "2027 신년 운세 결과예요."); return; }
     catch(e){ if (e.name === "AbortError") return; }
   }
   const a = document.createElement("a");

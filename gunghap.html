@@ -79,8 +79,8 @@
   <div id="inputView">
     <h1>무료 사주 궁합</h1>
     <p class="lead">두 사람의 생년월일로 띠, 성향, 속마음, 오행이 얼마나 잘 맞는지 풀어 드려요. 부부, 연인, 가족 누구와도 볼 수 있어요. 입력한 정보는 저장되지 않아요.</p>
-    <div class="card" id="pA"><h2>나</h2></div>
-    <div class="card" id="pB"><h2>상대</h2></div>
+    <div class="card" id="pA"><h2>남자</h2></div>
+    <div class="card" id="pB"><h2>여자</h2></div>
     <button class="btn" id="go">궁합 보기</button>
     <div class="err" id="err"></div>
   </div>
@@ -171,13 +171,13 @@ function analyze(A,B){
   let tv = TTI[tr][0];
 
   let sv, st;
-  const aL = `나의 ${EL_S[A.el]}`, bL = `상대의 ${EL_S[B.el]}`;
+  const aL = `남자의 ${EL_S[A.el]}`, bL = `여자의 ${EL_S[B.el]}`;
   if (Math.abs(A.ds-B.ds)===5){ sv = 14; st = `두 사람의 일간(${STEMS[A.ds]}·${STEMS[B.ds]})은 천간합이에요. 처음부터 묘하게 끌리고, 서로에게 맞춰 가는 힘이 강해요.`; }
-  else if (B.el===(A.el+1)%5){ sv = 9; st = `${aL} 기운이 ${bL} 기운을 살려 주는 상생 관계예요. 내가 챙겨 주고 상대가 힘을 얻는 흐름이라, 가끔은 나도 기대어 보세요.`; }
-  else if (A.el===(B.el+1)%5){ sv = 9; st = `${bL} 기운이 ${aL} 기운을 살려 주는 상생 관계예요. 상대가 나를 받쳐 주는 흐름이니 고마움을 자주 표현하세요.`; }
+  else if (B.el===(A.el+1)%5){ sv = 9; st = `${aL} 기운이 ${bL} 기운을 살려 주는 상생 관계예요. 남자가 챙겨 주고 여자가 힘을 얻는 흐름이라, 가끔은 남자도 기대어 보세요.`; }
+  else if (A.el===(B.el+1)%5){ sv = 9; st = `${bL} 기운이 ${aL} 기운을 살려 주는 상생 관계예요. 여자가 남자를 받쳐 주는 흐름이니 고마움을 자주 표현하세요.`; }
   else if (A.el===B.el){ sv = 3; st = `두 사람 모두 ${EL_S[A.el]} 기운이라 성향이 닮았어요. 말이 잘 통하지만 같은 곳에서 고집을 부릴 수 있어요.`; }
-  else if (B.el===(A.el+2)%5){ sv = -4; st = `${aL} 기운이 ${bL} 기운을 누르는 상극 관계예요. 내가 주도하기 쉬우니 상대의 의견을 먼저 들어 주세요.`; }
-  else { sv = -4; st = `${bL} 기운이 ${aL} 기운을 누르는 상극 관계예요. 상대가 주도하기 쉬우니 내 생각을 분명하고 부드럽게 말하세요.`; }
+  else if (B.el===(A.el+2)%5){ sv = -4; st = `${aL} 기운이 ${bL} 기운을 누르는 상극 관계예요. 남자가 주도하기 쉬우니 여자의 의견을 먼저 들어 주세요.`; }
+  else { sv = -4; st = `${bL} 기운이 ${aL} 기운을 누르는 상극 관계예요. 여자가 주도하기 쉬우니 남자의 생각도 분명하고 부드럽게 말하세요.`; }
 
   let iv, it;
   if (HAP[A.db]===B.db){ iv = 10; it = "속마음 자리(일지)가 합이라 함께 사는 생활이 편안하고 정이 깊어져요."; }
@@ -189,8 +189,8 @@ function analyze(A,B){
   const fillA = A.cnt.map((c,i)=>[c,i]).filter(([c,i]) => c===minA && B.cnt[i]===maxB && maxB>=2).map(([,i])=>i);
   const fillB = B.cnt.map((c,i)=>[c,i]).filter(([c,i]) => c===minB && A.cnt[i]===maxA && maxA>=2).map(([,i])=>i);
   let ev = 0, et = [];
-  if (fillA.length){ ev += 6; et.push(`상대가 나에게 부족한 ${fillA.map(i=>EL_S[i]).join(", ")} 기운을 채워 줘요.`); }
-  if (fillB.length){ ev += 6; et.push(`내가 상대에게 부족한 ${fillB.map(i=>EL_S[i]).join(", ")} 기운을 채워 줘요.`); }
+  if (fillA.length){ ev += 6; et.push(`여자가 남자에게 부족한 ${fillA.map(i=>EL_S[i]).join(", ")} 기운을 채워 줘요.`); }
+  if (fillB.length){ ev += 6; et.push(`남자가 여자에게 부족한 ${fillB.map(i=>EL_S[i]).join(", ")} 기운을 채워 줘요.`); }
   if (!et.length) et.push("두 사람의 오행은 서로 크게 채워 주지도 겹치지도 않아요. 부족한 기운은 함께하는 생활 습관(산책, 식사, 취미)으로 보충하세요.");
 
   const total = clamp(72 + Math.round((tv + sv + iv + ev) * 0.8), 45, 99);
@@ -199,7 +199,7 @@ function analyze(A,B){
             : total>=80?"편안함 속에서 서로를 키워 주는 사이예요. 작은 서운함을 미루지 않고 풀면 더 단단해져요."
             : total>=70?"큰 걸림돌은 없어요. 대화와 공통 취미를 늘릴수록 좋아지는 궁합이에요."
             : total>=60?"다른 점이 있어 부딪힐 때도 있지만, 다르기 때문에 배울 점도 많아요. 역할을 나누고 규칙을 정해 보세요."
-            : "성향 차이가 큰 편이에요. 상대를 바꾸려 하기보다 서로의 방식을 인정할 때 관계가 편해져요.";
+            : "성향 차이가 큰 편이에요. 서로를 바꾸려 하기보다 서로의 방식을 인정할 때 관계가 편해져요.";
   return {tr,total,grade,adv,secs:[
     ["띠 궁합 (" + ANIMALS[A.yb] + "띠 · " + ANIMALS[B.yb] + "띠)", toScore(tv/2), TTI[tr][1]],
     ["성향 궁합 (일간)", toScore(sv/2), st],
@@ -247,15 +247,15 @@ function readPerson(p, who){
 
 $("go").addEventListener("click", () => {
   let A, B;
-  try { A = readPerson("a","나"); B = readPerson("b","상대"); }
+  try { A = readPerson("a","남자"); B = readPerson("b","여자"); }
   catch(msg){ $("err").textContent = msg; return; }
   $("err").textContent = "";
   const r = analyze(A,B);
   $("out").innerHTML = `
     <div class="card hero">
-      <div class="pair"><span>나 · ${ANIMALS[A.yb]}띠 ${STEMS[A.ds]}${BR[A.db]}일</span></div>
+      <div class="pair"><span>남자 · ${ANIMALS[A.yb]}띠 ${STEMS[A.ds]}${BR[A.db]}일</span></div>
       <div style="font-size:26px;color:var(--accent);margin:4px 0">♥</div>
-      <div class="pair"><span>상대 · ${ANIMALS[B.yb]}띠 ${STEMS[B.ds]}${BR[B.db]}일</span></div>
+      <div class="pair"><span>여자 · ${ANIMALS[B.yb]}띠 ${STEMS[B.ds]}${BR[B.db]}일</span></div>
       <div class="big">${r.total}<small>점 / 100</small></div>
       <div class="grade">${r.grade}</div>
       ${bar(r.total)}
@@ -263,17 +263,17 @@ $("go").addEventListener("click", () => {
     </div>
     <div class="card">${r.secs.map(([t,s,x]) => `<div class="sec"><div class="sec-h"><h3>${t}</h3><span>${s}점</span></div>${bar(s)}<p>${x}</p></div>`).join("")}</div>
     <div class="card"><h2>2027년 두 사람의 띠 운세</h2>
-      <a class="btn ghost" href="tti/${SLUG[A.yb]}/">나 · ${ANIMALS[A.yb]}띠 운세 보기</a>
-      ${A.yb!==B.yb?`<a class="btn ghost" href="tti/${SLUG[B.yb]}/">상대 · ${ANIMALS[B.yb]}띠 운세 보기</a>`:""}
+      <a class="btn ghost" href="tti/${SLUG[A.yb]}/">남자 · ${ANIMALS[A.yb]}띠 운세 보기</a>
+      ${A.yb!==B.yb?`<a class="btn ghost" href="tti/${SLUG[B.yb]}/">여자 · ${ANIMALS[B.yb]}띠 운세 보기</a>`:""}
       <a class="btn" href="/#/year">내 사주로 2027년 정밀 풀이</a>
     </div>
     <div class="card"><h2>두 사람과 관련된 꿈</h2>
-      <p>결혼, 옛 연인, 가족이 나오는 꿈을 꿨다면 해몽을 확인해 보세요.</p>
+      <p>결혼, 옛 연인, 가족이 나오는 꿈을 꿨다면 무슨 뜻인지 눌러서 확인해 보세요.</p>
       <div class="links">
-        <a class="btn ghost" href="${BLOG_URL}wedding-dream/?from=saju" target="_blank" rel="noopener">결혼 꿈 해몽</a>
-        <a class="btn ghost" href="${BLOG_URL}ex-lover-dream/?from=saju" target="_blank" rel="noopener">옛 연인 꿈 해몽</a>
-        <a class="btn ghost" href="${BLOG_URL}family-dream/?from=saju" target="_blank" rel="noopener">가족 꿈 해몽</a>
-        <a class="btn" href="/#/dream">내 꿈 해몽 찾아보기</a>
+        <a class="btn ghost" href="${BLOG_URL}wedding-dream/?from=saju" target="_blank" rel="noopener">결혼 꿈, 무슨 뜻일까요?</a>
+        <a class="btn ghost" href="${BLOG_URL}ex-lover-dream/?from=saju" target="_blank" rel="noopener">옛 연인 꿈, 무슨 뜻일까요?</a>
+        <a class="btn ghost" href="${BLOG_URL}family-dream/?from=saju" target="_blank" rel="noopener">가족 꿈, 무슨 뜻일까요?</a>
+        <a class="btn" href="/#/dream">어젯밤 그 꿈, 무슨 뜻일까요?</a>
       </div>
     </div>`;
   $("inputView").classList.add("hidden");

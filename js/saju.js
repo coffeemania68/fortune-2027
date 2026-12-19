@@ -235,7 +235,7 @@ const DREAM_Q = [
  ["상사","새 집","시험","옷","물"]
 ];
 const HOT_DREAMS = [["죽는 꿈","죽는"],["이빨 빠지는 꿈","이빨"],["쫓기는 꿈","쫓기는"],["떨어지는 꿈","떨어지는"],["돈 꿈","돈"],["돌아가신 분 꿈","죽은 사람"]];
-const DREAM_STRIP = `<a class="dstrip" href="#/dream"><b>어젯밤 꿈, 1분 해몽 받기</b><span>dream.mypawstory.com ›</span></a>`;
+const DREAM_STRIP = `<a class="dstrip" href="#/dream"><b>어젯밤 그 꿈, 무슨 뜻일까요?</b><em>혹시 좋은 징조일지도 몰라요</em><span>내 꿈 풀이 보러 가기 ›</span></a>`;
 const DAEUN_TXT = [
  "자립의 10년이에요. 내 일과 내 자리를 스스로 세우는 시기예요.",
  "경쟁의 10년이에요. 사람과 돈이 함께 움직이니 지키는 원칙이 필요해요.",
@@ -480,21 +480,21 @@ function render(r){
   $("t5").innerHTML = `
     <div class="card dream">
       <h3>2027년에 꾸면 좋은 꿈</h3>
-      <p>올해 나의 흐름(${f.type})과 어울리는 꿈이에요. 이런 꿈을 꿨다면 기억해 두고 해몽을 찾아보세요.</p>
+      <p>올해 나의 흐름(${f.type})과 어울리는 꿈이에요. 이런 꿈을 꿨다면 눌러서 무슨 뜻인지 확인해 보세요.</p>
       <div class="chips">${f.dream.map((t,i)=>{
         const u = dreamHref(DREAM_Q[r.g][i]);
-        return u ? `<a href="${u}" target="_blank" rel="noopener">${t}<span>해몽 글 보기 ›</span></a>` : `<div>${t}</div>`;
+        return u ? `<a href="${u}" target="_blank" rel="noopener">${t}<span>무슨 뜻일까요? ›</span></a>` : `<div>${t}</div>`;
       }).join("")}</div>
       <h3 style="margin-top:6px">${ANIMALS[r.yb]}띠와 양의 해 꿈</h3>
       <div class="chips">
-        ${dreamHref(ANIMALS[r.yb]) ? `<a href="${dreamHref(ANIMALS[r.yb])}" target="_blank" rel="noopener">내 띠인 ${ANIMALS[r.yb]} 꿈을 꿨다면<span>해몽 글 보기 ›</span></a>` : ""}
-        ${dreamHref("양") ? `<a href="${dreamHref("양")}" target="_blank" rel="noopener">2027년은 양의 해, 양 꿈의 의미<span>해몽 글 보기 ›</span></a>` : ""}
+        ${dreamHref(ANIMALS[r.yb]) ? `<a href="${dreamHref(ANIMALS[r.yb])}" target="_blank" rel="noopener">내 띠인 ${ANIMALS[r.yb]} 꿈을 꿨다면<span>무슨 뜻일까요? ›</span></a>` : ""}
+        ${dreamHref("양") ? `<a href="${dreamHref("양")}" target="_blank" rel="noopener">2027년은 양의 해, 양 꿈을 꿨다면<span>무슨 뜻일까요? ›</span></a>` : ""}
       </div>
       <h3 style="margin-top:6px">많이 찾는 꿈</h3>
-      <div class="chips">${HOT_DREAMS.filter(([,q])=>dreamHref(q)).map(([n,q])=>`<a href="${dreamHref(q)}" target="_blank" rel="noopener">${n}<span>해몽 글 보기 ›</span></a>`).join("")}</div>
+      <div class="chips">${HOT_DREAMS.filter(([,q])=>dreamHref(q)).map(([n,q])=>`<a href="${dreamHref(q)}" target="_blank" rel="noopener">${n}<span>무슨 뜻일까요? ›</span></a>`).join("")}</div>
       <div class="links">
-        <a class="app" href="#/dream">다른 꿈 찾아보기</a>
-        <a class="blog" href="${blogUrl(BLOG_URL)}" target="_blank" rel="noopener">꿈해몽 블로그 전체 보기</a>
+        <a class="app" href="#/dream">어젯밤 그 꿈, 무슨 뜻일까요?</a>
+        <a class="blog" href="${blogUrl(BLOG_URL)}" target="_blank" rel="noopener">다른 꿈 풀이 더 보기 ›</a>
       </div>
     </div>`;
 
@@ -587,7 +587,7 @@ function makeCard(r){
   });
   x.textAlign = "center"; x.fillStyle = "#b4440f"; x.font = `bold 42px ${F}`;
   x.fillText(r.f.tags.join("  "), W/2, y + 4*84 + 50);
-  x.fillStyle = "#8a7a6c"; x.font = `32px ${F}`;
+  x.fillStyle = "#b4440f"; x.font = `bold 38px ${F}`;
   x.fillText("saju.mypawstory.com", W/2, H-50);
   return c;
 }
