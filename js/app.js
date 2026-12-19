@@ -398,7 +398,6 @@ document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
   if (!$("shareSheet").classList.contains("hidden")) closeSheet("shareSheet");
   else if (!$("pageSheet").classList.contains("hidden")) closeSheet("pageSheet");
-  else if (!$("imgModal").classList.contains("hidden")) $("imgModal").classList.add("hidden");
   else closePick();
 });
 function startLoading(){
@@ -504,7 +503,6 @@ $("aSpeak").addEventListener("click", () => {
   }
 });
 $("aShare").addEventListener("click", () => {
-  $("sImg").classList.toggle("hidden", actMode === "today");
   $("shareSheet").classList.remove("hidden");
 });
 $("shareSheet").addEventListener("click", e => { if (e.target.id === "shareSheet") closeSheet("shareSheet"); });
@@ -515,41 +513,7 @@ $("sCopy").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(SITE_URL); toast("링크를 복사했어요"); }
   catch(e){ toast("복사하지 못했어요. 주소창의 주소를 길게 눌러 복사해 주세요."); }
 });
-$("sImg").addEventListener("click", () => {
-  closeSheet("shareSheet");
-  if (!lastR) return;
-  $("cardImg").src = makeCard(lastR).toDataURL("image/png");
-  $("imgModal").classList.remove("hidden");
-});
-/* 이미지를 보낼 때 링크도 같이: 글에 주소를 넣고, 일부 앱이 글을 빼도 붙여 넣을 수 있게 주소를 복사해 둠 */
-async function shareImageWithLink(file, title, text){
-  try { await navigator.clipboard.writeText(SITE_URL); } catch(e) {}
-  await navigator.share({files:[file], title, text:(text ? text + "\n" : "") + SITE_URL});
-  toast("링크도 복사했어요. 받는 앱에 링크가 안 보이면 붙여 넣어 주세요.");
-}
-$("sMore").addEventListener("click", async () => {
-  const s = shareInfo(); closeSheet("shareSheet");
-  if (actMode !== "today" && lastR && navigator.canShare){
-    try {
-      const blob = await (await fetch(makeCard(lastR).toDataURL("image/png"))).blob();
-      const file = new File([blob], "fortune-2027.png", {type:"image/png"});
-      if (navigator.canShare({files:[file]})){ await shareImageWithLink(file, s.title, s.text); return; }
-    } catch(e){ if (e && e.name === "AbortError") return; }
-  }
-  shareResult(s.title, s.text);
-});
-$("cardClose").addEventListener("click", () => $("imgModal").classList.add("hidden"));
-$("cardSave").addEventListener("click", async () => {
-  const blob = await (await fetch($("cardImg").src)).blob();
-  const file = new File([blob], "fortune-2027.png", {type:"image/png"});
-  if (navigator.canShare && navigator.canShare({files:[file]})){
-    try { await shareImageWithLink(file, "2027 신년 운세", "2027 신년 운세 결과예요."); return; }
-    catch(e){ if (e.name === "AbortError") return; }
-  }
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob); a.download = "fortune-2027.png";
-  document.body.appendChild(a); a.click(); a.remove();
-});
+$("sMore").addEventListener("click", () => { const s = shareInfo(); closeSheet("shareSheet"); shareResult(s.title, s.text); });
 
 /* ---------- 다른 풀이 보기 (아래 고정 줄 버튼 → 목록) ---------- */
 const PAGE_DESC = {

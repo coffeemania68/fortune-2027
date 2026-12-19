@@ -547,50 +547,6 @@ function speakText(raw, btn){
 }
 /* 운세 카드 이미지 */
 let lastR = null;
-function wrapText(ctx,text,x,y,maxW,lh,maxLines){
-  let line = "", n = 0;
-  for (const ch of text){
-    if (ctx.measureText(line+ch).width > maxW && line){
-      n++;
-      if (n >= maxLines){ ctx.fillText(line.slice(0,-1)+"…", x, y); return y+lh; }
-      ctx.fillText(line, x, y); y += lh; line = ch.trim() ? ch : "";
-    } else line += ch;
-  }
-  ctx.fillText(line, x, y); return y+lh;
-}
-function makeCard(r){
-  const W = 1080, H = 1350, c = document.createElement("canvas");
-  c.width = W; c.height = H;
-  const x = c.getContext("2d"), F = '"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
-  const g = x.createLinearGradient(0,0,0,H); g.addColorStop(0,"#fff6e8"); g.addColorStop(1,"#ffe2bd");
-  x.fillStyle = g; x.fillRect(0,0,W,H);
-  x.fillStyle = "#b4440f"; x.fillRect(0,0,W,200);
-  x.fillStyle = "#fff"; x.textAlign = "center"; x.font = `bold 66px ${F}`;
-  x.fillText("2027 정미년 신년 운세", W/2, 124);
-  x.fillStyle = "#2b2220"; x.font = `bold 46px ${F}`;
-  x.fillText(`${ANIMALS[r.yb]}띠 · ${STEMS[r.ds]}${BR[r.db]}일주${r.gd?(r.gd==="M"?" · 남성":" · 여성"):""}`, W/2, 290);
-  x.fillStyle = "#b4440f"; x.font = `bold 230px ${F}`;
-  x.fillText(String(r.totalScore), W/2-50, 520);
-  x.font = `bold 60px ${F}`; x.fillText("점", W/2+190, 520);
-  x.fillStyle = "#2b2220"; x.font = `bold 56px ${F}`;
-  x.fillText(r.f.title, W/2, 620);
-  x.fillStyle = "#5d524c"; x.font = `38px ${F}`; x.textAlign = "left";
-  let y = wrapText(x, r.f.summary, 90, 700, W-180, 56, 3);
-  y += 20;
-  const names = ["재물운","애정운","직장·학업운","건강운"];
-  names.forEach((n,i) => {
-    const sc = r.catScores[i+1], yy = y + i*84;
-    x.fillStyle = "#2b2220"; x.font = `bold 38px ${F}`; x.textAlign = "left"; x.fillText(n, 90, yy+34);
-    x.fillStyle = "#ead9bd"; x.fillRect(360, yy+8, 520, 28);
-    x.fillStyle = sc>=85?"#d9822b":(sc>=72?"#1f8a55":(sc>=60?"#2f6fb8":"#c4452f")); x.fillRect(360, yy+8, 520*sc/100, 28);
-    x.fillStyle = "#2b2220"; x.textAlign = "right"; x.fillText(String(sc), W-90, yy+34);
-  });
-  x.textAlign = "center"; x.fillStyle = "#b4440f"; x.font = `bold 42px ${F}`;
-  x.fillText(r.f.tags.join("  "), W/2, y + 4*84 + 50);
-  x.fillStyle = "#b4440f"; x.font = `bold 38px ${F}`;
-  x.fillText("saju.mypawstory.com", W/2, H-50);
-  return c;
-}
 /* 음력 → 양력 변환 (브라우저 내장 중국력 사용) */
 function lunarToSolar(ly,lm,ld,leap){
   const fmt = new Intl.DateTimeFormat("en-u-ca-chinese",{year:"numeric",month:"numeric",day:"numeric"});
