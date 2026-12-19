@@ -143,9 +143,35 @@
   .linkbtn{display:inline-block;background:none;border:0;padding:8px 0;color:var(--accent);font-size:17px;text-decoration:underline;font-family:inherit;cursor:pointer}
 
   /* 대문 */
-  #v-gate.on{display:flex;flex-direction:column;justify-content:center;min-height:calc(100dvh - 150px);text-align:center}
-  .media-slot{width:100%;aspect-ratio:16/10;border-radius:18px;border:2px dashed var(--line);margin:0 0 24px}
-  #v-gate h1{font-size:36px;margin:0 0 24px}
+  /* 대문: 그림은 가로에 맞춰 통째로(잘림 없음), 남는 세로는 같은 그림을 흐리게 이어 채움 */
+  body.is-gate{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  #v-gate{position:relative;margin:-16px -16px -24px;overflow:hidden;background:#8a6a3a url(img/gate-blur.jpg) center/cover no-repeat;text-align:center}
+  #v-gate.on{display:flex;flex-direction:column;min-height:calc((100dvh - 136px - env(safe-area-inset-bottom)) / var(--zoom,1))}
+  .gate-art{display:block;width:100%;height:auto;aspect-ratio:819/1024;-webkit-mask-image:linear-gradient(#000 93%,transparent);mask-image:linear-gradient(#000 93%,transparent)}
+  .gate-text{position:relative;z-index:2;margin-top:auto;padding:30px 20px 28px;background:linear-gradient(to bottom,rgba(45,28,10,0),rgba(45,28,10,.58) 38%,rgba(45,28,10,.72))}
+  #v-gate h1{font-size:38px;line-height:1.3;margin:0 0 20px;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+  .gate-btn{display:flex;align-items:center;justify-content:center;text-decoration:none;margin:0;min-height:66px;font-size:23px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+  /* 금가루·금 동전이 꽃잎처럼 떨어지는 효과 (transform/opacity만 사용, 약 16개) */
+  .gate-fx{position:absolute;left:0;right:0;top:0;bottom:0;z-index:1;overflow:hidden;pointer-events:none;contain:layout paint}
+  .gate-fx .p{position:absolute;top:0;left:var(--x);width:0;height:0;animation:gfall var(--d) linear var(--dl) infinite,gsway var(--s) ease-in-out var(--dl) infinite alternate}
+  .gate-fx.paused .p,.gate-fx.paused .p u{animation-play-state:paused}
+  .gate-fx .dust{width:var(--z);height:var(--z);margin:calc(var(--z)/-2) 0 0 calc(var(--z)/-2);border-radius:50%;background:radial-gradient(circle,#fffbe0 0,#ffe27a 28%,#ffc93c 52%,rgba(255,200,50,0) 74%)}
+  .gate-fx .coin{width:var(--z);height:var(--z);margin:calc(var(--z)/-2) 0 0 calc(var(--z)/-2)}
+  .gate-fx .coin u{display:block;position:relative;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff3b8 0,#f6c844 42%,#c48a14 100%);box-shadow:inset 0 0 0 1.5px rgba(122,80,8,.65);animation:gflip var(--f) ease-in-out infinite alternate}
+  .gate-fx .coin u::after{content:"";position:absolute;left:50%;top:50%;width:28%;height:28%;margin:-14% 0 0 -14%;background:rgba(80,50,5,.5);border:1.5px solid rgba(255,236,160,.7)}
+  @keyframes gfall{0%{translate:0 -6vh;opacity:0}8%{opacity:1}92%{opacity:1}100%{translate:0 100vh;opacity:0}}
+  @keyframes gsway{from{transform:translateX(calc(var(--a) * -1)) rotate(-14deg)}to{transform:translateX(var(--a)) rotate(14deg)}}
+  @keyframes gflip{from{scale:1 1}to{scale:.2 1}}
+  @media (max-height:780px){ .gate-art{margin-bottom:-22px} body[data-z="1.4"] .gate-art{margin-bottom:-34px} }
+  /* 키가 작은 화면이거나 글자를 크게 켠 경우: 제목·버튼 영역을 조금 촘촘하게 */
+  @media (max-height:780px){
+    .gate-text{padding:14px 20px 16px} #v-gate h1{font-size:32px;margin-bottom:12px} .gate-btn{min-height:60px;font-size:22px}
+  }
+  body[data-z="1.2"] .gate-text,body[data-z="1.4"] .gate-text{padding:14px 20px 16px}
+  body[data-z="1.2"] #v-gate h1,body[data-z="1.4"] #v-gate h1{font-size:32px;margin-bottom:12px}
+  body[data-z="1.2"] .gate-btn,body[data-z="1.4"] .gate-btn{min-height:60px;font-size:22px}
+  @supports not (translate:0 0){.gate-fx{display:none}}
+  @media (prefers-reduced-motion:reduce){.gate-fx{display:none}}
 
   /* 생년월일 */
   #ymd{font-size:30px;letter-spacing:2px;text-align:center;min-height:68px;margin-top:14px}
@@ -281,10 +307,12 @@
 
   <!-- 대문 -->
   <section class="view" id="v-gate">
-    <div class="media-slot" id="gateMedia" aria-hidden="true"><!-- 배경 영상 자리 (디자인 단계에서 채움) --></div>
-    <h1>2027 토정비결</h1>
-    <a class="btn" href="#/birth" style="display:flex;align-items:center;justify-content:center;text-decoration:none">내 운세 보기</a>
-    <p class="hint" style="margin-top:14px">생년월일 한 번으로 토정비결과 2027 신년운세를 함께 보여 드려요. 무료이고 회원가입이 없어요.</p>
+    <img class="gate-art" src="img/gate-art.webp" width="819" height="1024" alt="" loading="lazy" decoding="async">
+    <div class="gate-fx" id="gateFx" aria-hidden="true"></div>
+    <div class="gate-text">
+      <h1>2027 토정비결</h1>
+      <a class="btn gate-btn" href="#/birth">무료 운세 보기</a>
+    </div>
   </section>
 
   <!-- 생년월일 -->

@@ -63,6 +63,7 @@ let Z = 1;
 function setZoom(z){
   Z = +z || 1;
   document.body.dataset.z = String(Z);
+  document.documentElement.style.setProperty("--zoom", String(Z));
   document.querySelectorAll("#wrap, .sheet-in").forEach(el => el.style.zoom = Z);
   document.querySelectorAll(".fsbar button").forEach(b => { const on = +b.dataset.z === Z; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
   try { localStorage.setItem("fz", String(Z)); } catch(e) {}
@@ -198,6 +199,7 @@ let curPage = "";
 
 function route(){
   stopSpeak();
+  document.body.classList.toggle("is-gate", (location.hash.replace(/^#/,"") || "/").split("?")[0] === "/");
   closeSheet("shareSheet"); closeSheet("pageSheet");
   const h = (location.hash.replace(/^#/,"") || "/").split("?")[0];
   const inp = currentInput();
@@ -578,6 +580,27 @@ window.addEventListener("scroll", progress, {passive:true});
 const DATE_IDS = ["fy","fm","fd"];
 document.addEventListener("focusin", e => { if (DATE_IDS.includes(e.target.id)) document.body.classList.add("kb"); });
 document.addEventListener("focusout", e => { if (DATE_IDS.includes(e.target.id)) setTimeout(() => { if (!DATE_IDS.includes(document.activeElement && document.activeElement.id)) document.body.classList.remove("kb"); }, 120); });
+
+/* ---------- 대문: 금가루·금 동전이 꽃잎처럼 살랑살랑 떨어짐 (가볍게: 16개, 움직임 줄이기 설정이면 안 만듦) ---------- */
+(function initGateFx(){
+  const box = $("gateFx");
+  if (!box || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+  const R = (a, b) => a + Math.random() * (b - a);
+  const frag = document.createDocumentFragment();
+  const add = (kind, n) => {
+    for (let k = 0; k < n; k++){
+      const i = document.createElement("i");
+      const d = kind === "coin" ? R(11, 16) : R(8, 14);        // 떨어지는 데 걸리는 시간(초)
+      i.className = "p " + kind;
+      i.style.cssText = `--x:${R(3,97).toFixed(1)}%;--d:${d.toFixed(1)}s;--dl:-${R(0,d).toFixed(1)}s;--s:${R(2.4,4.2).toFixed(1)}s;--a:${R(10,28).toFixed(0)}px;--z:${(kind === "coin" ? R(15,24) : R(5,10)).toFixed(0)}px;--f:${R(1.1,2).toFixed(1)}s`;
+      if (kind === "coin") i.appendChild(document.createElement("u"));
+      frag.appendChild(i);
+    }
+  };
+  add("dust", 10); add("coin", 6);
+  box.appendChild(frag);
+  document.addEventListener("visibilitychange", () => box.classList.toggle("paused", document.hidden));
+})();
 
 /* ---------- 시작 ---------- */
 try { localStorage.removeItem("lastTti"); } catch(e) {}
