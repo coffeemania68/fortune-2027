@@ -587,7 +587,7 @@ function makeCard(r){
   });
   x.textAlign = "center"; x.fillStyle = "#b4440f"; x.font = `bold 42px ${F}`;
   x.fillText(r.f.tags.join("  "), W/2, y + 4*84 + 50);
-  x.fillStyle = "#8a7a6c"; x.font = `32px ${F}`;
+  x.fillStyle = "#b4440f"; x.font = `bold 38px ${F}`;
   x.fillText("saju.mypawstory.com", W/2, H-50);
   return c;
 }

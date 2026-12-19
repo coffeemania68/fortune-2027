@@ -521,13 +521,19 @@ $("sImg").addEventListener("click", () => {
   $("cardImg").src = makeCard(lastR).toDataURL("image/png");
   $("imgModal").classList.remove("hidden");
 });
+/* 이미지를 보낼 때 링크도 같이: 글에 주소를 넣고, 일부 앱이 글을 빼도 붙여 넣을 수 있게 주소를 복사해 둠 */
+async function shareImageWithLink(file, title, text){
+  try { await navigator.clipboard.writeText(SITE_URL); } catch(e) {}
+  await navigator.share({files:[file], title, text:(text ? text + "\n" : "") + SITE_URL});
+  toast("링크도 복사했어요. 받는 앱에 링크가 안 보이면 붙여 넣어 주세요.");
+}
 $("sMore").addEventListener("click", async () => {
   const s = shareInfo(); closeSheet("shareSheet");
   if (actMode !== "today" && lastR && navigator.canShare){
     try {
       const blob = await (await fetch(makeCard(lastR).toDataURL("image/png"))).blob();
       const file = new File([blob], "fortune-2027.png", {type:"image/png"});
-      if (navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:s.title, text:s.text + " " + SITE_URL}); return; }
+      if (navigator.canShare({files:[file]})){ await shareImageWithLink(file, s.title, s.text); return; }
     } catch(e){ if (e && e.name === "AbortError") return; }
   }
   shareResult(s.title, s.text);
@@ -537,7 +543,7 @@ $("cardSave").addEventListener("click", async () => {
   const blob = await (await fetch($("cardImg").src)).blob();
   const file = new File([blob], "fortune-2027.png", {type:"image/png"});
   if (navigator.canShare && navigator.canShare({files:[file]})){
-    try { await navigator.share({files:[file], title:"2027 신년 운세"}); return; }
+    try { await shareImageWithLink(file, "2027 신년 운세", "2027 신년 운세 결과예요."); return; }
     catch(e){ if (e.name === "AbortError") return; }
   }
   const a = document.createElement("a");
