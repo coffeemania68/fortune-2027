@@ -90,7 +90,7 @@ window.addEventListener("resize", layout);
 
 /* ---------- 입력 상태 ---------- */
 // cal: S 양력 / L 음력, leap: 윤달, ymd: 8자리, hb: 시(-1 모름), gd: ""|M|F
-const S = Object.assign({cal:"S", leap:false, ymd:"", hb:-1, gd:""}, ls.get("birth") || {}, ss.get("input") || {});
+const S = Object.assign({cal:"", leap:false, ymd:"", hb:-1, gd:""}, ls.get("birth") || {}, ss.get("input") || {});
 function currentInput(){ return S.ymd ? S : null; }
 function saveSession(){ ss.set("input", {cal:S.cal, leap:S.leap, ymd:S.ymd, hb:S.hb, gd:S.gd}); }
 function saveRemember(){ if ($("remember").checked && resolve(S).y) { ls.set("birth", {cal:S.cal, leap:S.leap, ymd:S.ymd}); } refreshForget(); }
@@ -181,12 +181,11 @@ function renderTiles(r){
 const VIEWS = ["v-gate","v-birth","v-load","v-result","v-answer","v-today","v-dream"];
 function show(id){ VIEWS.forEach(v => $(v).classList.toggle("on", v === id)); }
 function setNav(k){ document.querySelectorAll("#bnav a").forEach(a => a.classList.toggle("on", a.dataset.nav === k)); }
-function setAct(on, birth){
-  $("actbar").classList.toggle("hidden", !on);
-  $("birthBar").classList.toggle("hidden", !birth);
-  document.body.classList.toggle("has-act", !!(on || birth));
-  document.body.classList.toggle("has-birth", !!birth);
+function syncBars(){
+  document.body.classList.toggle("has-act", !$("actbar").classList.contains("hidden") || !$("birthBar").classList.contains("hidden"));
 }
+function setAct(on){ $("actbar").classList.toggle("hidden", !on); syncBars(); }
+function setBirthBar(on){ $("birthBar").classList.toggle("hidden", !on); document.body.classList.toggle("has-birth", !!on); syncBars(); }
 function closeSheet(id){ $(id).classList.add("hidden"); }
 let actMode = "";   // "answer" | "today"
 
@@ -197,16 +196,13 @@ function route(){
   const inp = currentInput();
   if (h === "/tojeong") return location.replace(compute(inp) ? "#/r/tojeong" : "#/");
   if (h === "/year")    return location.replace(compute(inp) ? "#/result" : "#/birth");
-  if (h !== "/birth/more") closeSheet("moreSheet");
-  setAct(false); actMode = "";
+  closePick();
+  setAct(false); setBirthBar(false); actMode = "";
 
   if (h === "/" ){ show("v-gate"); setNav("tojeong"); }
   else if (h === "/birth" || h === "/birth/more"){
-    show("v-birth"); fillBirth(); setAct(false, true);
-    if (h === "/birth/more"){
-      if (resolve(S).err) return location.replace("#/birth");
-      openMore();
-    }
+    show("v-birth"); fillBirth();
+    if (h === "/birth/more" && resolve(S).err) return location.replace("#/birth");
   }
   else if (h === "/result"){
     if (!compute(inp)) return location.replace("#/birth");
@@ -225,55 +221,139 @@ function route(){
   else if (h === "/dream"){ show("v-dream"); setNav("today"); renderDreamChips(); }
   else return location.replace("#/");
   window.scrollTo(0,0);
+  if (h === "/birth/more") $("st3").scrollIntoView({block:"start"});
   layout(); progress();
 }
 window.addEventListener("hashchange", route);
 
-/* ---------- 생년월일 ---------- */
-function fmtYmd(digits){
-  const s = digits.slice(0,8);
-  return s.length > 6 ? `${s.slice(0,4)}.${s.slice(4,6)}.${s.slice(6)}` : s.length > 4 ? `${s.slice(0,4)}.${s.slice(4)}` : s;
-}
-function paintRead(){
+/* ---------- 생년월일: 1단계(양력/음력) → 2단계(해·달·날) → 3단계(시간·성별, 선택) ---------- */
+const F = {y:"", m:"", d:""};      // 입력칸에 적힌 글자
+const B = {m:false, d:false};      // 칸을 벗어났는지 (한 자리 달·날을 확정할 때 씀)
+const inRange = (v, a, b) => v !== "" && +v >= a && +v <= b;
+const yDone = () => F.y.length === 4;
+const mDone = () => inRange(F.m,1,12) && (F.m.length === 2 || +F.m >= 2 || B.m);
+const dDone = () => inRange(F.d,1,31) && (F.d.length === 2 || +F.d >= 4 || B.d);
+let st3Open = false;
+
+function fromYmd(){
   const d = S.ymd || "";
-  const set = (id, txt, ph) => { const el = $(id); el.textContent = txt || ph; el.classList.toggle("on", !!txt); };
-  set("rY", d.slice(0,4), "0000"); set("rM", d.slice(4,6), "00"); set("rD", d.slice(6,8), "00");
+  if (/^\d{8}$/.test(d)){ F.y = d.slice(0,4); F.m = String(+d.slice(4,6)); F.d = String(+d.slice(6,8)); B.m = B.d = true; }
 }
 function fillBirth(){
-  document.querySelectorAll("#calSeg button").forEach(b => b.classList.toggle("on", b.dataset.cal === S.cal));
-  $("leapRow").classList.toggle("hidden", S.cal !== "L");
-  $("leap").setAttribute("aria-checked", S.cal === "L" && S.leap ? "true" : "false");
-  $("ymd").value = fmtYmd(S.ymd);
-  paintRead();
+  if (!F.y && !F.m && !F.d) fromYmd();
+  $("fy").value = F.y; $("fm").value = F.m; $("fd").value = F.d;
   $("remember").checked = !!ls.get("birth");
   refreshForget();
-  checkYmd(false);
+  paintMore();
+  refreshBirth({scroll:false});
 }
-function checkYmd(showErr){
-  $("err").textContent = "";
-  if (S.ymd.length < 8){ $("ymdOk").textContent = ""; return false; }
-  const v = resolve(S);
-  if (v.err){ $("ymdOk").textContent = ""; if (showErr !== false) $("err").textContent = v.err; return false; }
-  $("ymdOk").textContent = S.cal === "L"
-    ? `음력 ${v.ly}년 ${v.lm}월 ${v.ld}일${S.leap?"(윤달)":""}, 양력 ${v.y}년 ${v.m}월 ${v.d}일 · ${ANIMALS[v.tti]}띠 · 맞나요?`
-    : `${v.y}년 ${v.m}월 ${v.d}일 · ${ANIMALS[v.tti]}띠 · 맞나요?`;
-  return true;
+function refreshBirth(o){
+  o = o || {};
+  const chosen = !!S.cal;
+  document.querySelectorAll("#calSeg button").forEach(b => { const on = b.dataset.cal === S.cal; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+  $("leapRow").classList.toggle("hidden", S.cal !== "L");
+  $("leap").setAttribute("aria-checked", S.cal === "L" && S.leap ? "true" : "false");
+  const st2Was = !$("st2").classList.contains("hidden");
+  $("st2").classList.toggle("hidden", !chosen);
+  if (chosen && !st2Was && o.scroll) $("st2").scrollIntoView({block:"nearest"});
+
+  let err = "", msg = "", ok = false;
+  S.ymd = "";
+  if (chosen){
+    if (F.m.length === 2 && !inRange(F.m,1,12)) err = "달은 1부터 12까지 눌러 주세요.";
+    else if (F.d.length === 2 && !inRange(F.d,1,31)) err = "날은 1부터 31까지 눌러 주세요.";
+    else if (yDone() && (+F.y < 1900 || +F.y > 2026)) err = "해는 1900년부터 2026년까지예요.";
+    else if (yDone() && mDone() && dDone()){
+      S.ymd = F.y + String(+F.m).padStart(2,"0") + String(+F.d).padStart(2,"0");
+      const v = resolve(S);
+      if (v.err){ err = v.err; S.ymd = ""; }
+      else {
+        ok = true;
+        msg = S.cal === "L"
+          ? `음력 ${v.ly}년 ${v.lm}월 ${v.ld}일${S.leap?"(윤달)":""}, 양력 ${v.y}년 ${v.m}월 ${v.d}일 · ${ANIMALS[v.tti]}띠 · 맞나요?`
+          : `${v.y}년 ${v.m}월 ${v.d}일 · ${ANIMALS[v.tti]}띠 · 맞나요?`;
+      }
+    }
+  }
+  $("ymdOk").textContent = msg;
+  $("err").textContent = err;
+  $("go").classList.toggle("hidden", !ok);
+  setBirthBar(ok || !!err);
+  $("st3").classList.toggle("hidden", !ok);
+  if (ok && !st3Open && o.scroll) { closePick(); $("st3").scrollIntoView({block:"start"}); }
+  st3Open = ok;
+  if (ok){ saveSession(); if ($("remember").checked) saveRemember(); }
+  return ok;
 }
-$("ymd").addEventListener("input", () => {
-  const digits = $("ymd").value.replace(/\D/g,"").slice(0,8);
-  S.ymd = digits; $("ymd").value = fmtYmd(digits);
-  paintRead();
-  checkYmd(true);
-  if ($("remember").checked) saveRemember();
+
+/* 해·달·날 직접 입력 */
+["y","m","d"].forEach(k => {
+  const el = $("f"+k), max = k === "y" ? 4 : 2;
+  el.addEventListener("input", () => {
+    const v = el.value.replace(/\D/g,"").slice(0,max);
+    el.value = v; F[k] = v; if (k !== "y") B[k] = false;
+    refreshBirth({scroll:true});
+    if (k === "y" && yDone()) $("fm").focus();
+    else if (k === "m" && inRange(F.m,1,12) && (F.m.length === 2 || +F.m >= 2)) $("fd").focus();
+    else if (k === "d" && dDone()) el.blur();
+  });
+  el.addEventListener("blur", () => { if (k !== "y"){ B[k] = true; refreshBirth({scroll:true}); } });
+  el.addEventListener("focus", () => closePick());
+  el.addEventListener("keydown", e => { if (e.key === "Backspace" && el.value === "" && k !== "y"){ e.preventDefault(); $(k === "m" ? "fy" : "fm").focus(); } });
 });
+
+/* 화살표 → 숫자 목록 */
+let pickKind = "";
+const PICK_TITLE = {y:"태어난 해를 눌러 주세요", m:"태어난 달을 눌러 주세요", d:"태어난 날을 눌러 주세요"};
+function closePick(){
+  pickKind = "";
+  $("pick").classList.add("hidden");
+  document.querySelectorAll(".arrow").forEach(b => b.setAttribute("aria-expanded","false"));
+}
+function openPick(k){
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  pickKind = k;
+  const sel = +F[k] || 0;
+  const btn = n => `<button type="button" data-v="${n}"${n === sel ? ' class="on" aria-pressed="true"' : ''}>${n}</button>`;
+  const rng = (a, b) => { let h = ""; for (let n = a; n <= b; n++) h += btn(n); return h; };
+  let html;
+  if (k === "y") html = `<div class="ph">자주 쓰는 해 · 1950~1989년</div>${rng(1950,1989)}<div class="ph">1990~2026년</div>${rng(1990,2026)}<div class="ph">1900~1949년</div>${rng(1900,1949)}`;
+  else if (k === "m") html = rng(1,12);
+  else html = rng(1,31);
+  $("pickTitle").textContent = PICK_TITLE[k];
+  $("pickGrid").className = "pgrid" + (k === "d" ? " dd" : "");
+  $("pickGrid").innerHTML = html;
+  $("pick").classList.remove("hidden");
+  document.querySelectorAll(".arrow").forEach(b => b.setAttribute("aria-expanded", b.dataset.pick === k ? "true" : "false"));
+  const on = $("pickGrid").querySelector(".on");
+  $("pickBody").scrollTop = on ? Math.max(0, on.offsetTop - 70) : 0;
+  $("pick").scrollIntoView({block:"nearest"});
+}
+document.querySelectorAll(".arrow").forEach(b => b.addEventListener("click", () => {
+  const k = b.dataset.pick;
+  if (pickKind === k) closePick(); else openPick(k);
+}));
+$("pickClose").addEventListener("click", closePick);
+$("pickGrid").addEventListener("click", e => {
+  const b = e.target.closest("button[data-v]");
+  if (!b || !pickKind) return;
+  const k = pickKind;
+  F[k] = b.dataset.v; $("f"+k).value = F[k];
+  if (k !== "y") B[k] = true;
+  const next = ["y","m","d"].find(x => !F[x]);      // 비어 있는 다음 칸 목록을 이어서 펼침
+  refreshBirth({scroll:true});
+  if (next) openPick(next); else closePick();
+});
+
+/* 1단계 */
 document.querySelectorAll("#calSeg button").forEach(b => b.addEventListener("click", () => {
   S.cal = b.dataset.cal; if (S.cal !== "L") S.leap = false;
-  fillBirth(); checkYmd(true);
+  refreshBirth({scroll:true});
   if ($("remember").checked) saveRemember();
 }));
 $("leap").addEventListener("click", () => {
-  S.leap = !S.leap; $("leap").setAttribute("aria-checked", S.leap ? "true" : "false");
-  checkYmd(true);
+  S.leap = !S.leap;
+  refreshBirth({scroll:true});
   if ($("remember").checked) saveRemember();
 });
 $("remember").addEventListener("change", () => {
@@ -283,13 +363,16 @@ $("forget").addEventListener("click", () => {
   ls.del("birth"); $("remember").checked = false; refreshForget();
   toast("이 휴대폰에 기억한 생년월일을 지웠어요.");
 });
-$("next").addEventListener("click", () => {
-  if (!checkYmd(true)){ if (!$("err").textContent) $("err").textContent = "생년월일 8자리를 눌러 주세요. 예: 19750510"; return; }
-  saveSession(); saveRemember();
-  location.hash = "#/birth/more";
+
+/* "처음부터 다시 입력하기": 1단계부터 비우고 다시 시작 (기억해 둔 생년월일은 그대로) */
+document.querySelector(".redo").addEventListener("click", () => {
+  F.y = F.m = F.d = ""; B.m = B.d = false; st3Open = false;
+  S.cal = ""; S.leap = false; S.ymd = ""; S.hb = -1; S.gd = "";
+  ss.set("input", {cal:"", leap:false, ymd:"", hb:-1, gd:""});
+  R = null; RKEY = "";
 });
 
-/* ---------- 시간·성별 시트 ---------- */
+/* 3단계: 시간·성별 */
 (function(){
   const names = HOURS.map(t => { const [n, time] = t.split(" "); return [n, time.replace(/[()]/g,"")]; });
   $("hgrid").innerHTML = `<button type="button" class="wide" data-h="-1">모름</button>` +
@@ -301,25 +384,22 @@ function paintMore(){
   $("hgrid").querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.h === S.hb));
   document.querySelectorAll("#gdSeg button").forEach(b => b.classList.toggle("on", b.dataset.gd === S.gd));
 }
-function openMore(){ paintMore(); $("moreSheet").classList.remove("hidden"); }
-$("moreSheet").addEventListener("click", e => { if (e.target.id === "moreSheet") history.back(); });
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
   if (!$("shareSheet").classList.contains("hidden")) closeSheet("shareSheet");
-  else if (!$("moreSheet").classList.contains("hidden")) history.back();
   else if (!$("imgModal").classList.contains("hidden")) $("imgModal").classList.add("hidden");
+  else closePick();
 });
 function startLoading(){
   saveSession();
-  closeSheet("moreSheet");
   show("v-load");
+  setBirthBar(false);
   const msgs = ["사주 네 기둥을 세우는 중…","토정비결 괘를 뽑는 중…","2027년 정미년의 기운과 맞춰 보는 중…"];
   let i = 0; $("loadMsg").textContent = msgs[0];
   const timer = setInterval(() => { i++; if (i < msgs.length) $("loadMsg").textContent = msgs[i]; }, 600);
   setTimeout(() => { clearInterval(timer); compute(S); location.replace("#/result"); }, 1800);
 }
 $("go").addEventListener("click", startLoading);
-$("skip").addEventListener("click", () => { S.hb = -1; S.gd = ""; startLoading(); });
 
 /* ---------- 오늘 운세 + 오늘의 행운 번호 ---------- */
 let todaySel = null, lastDaily = null;
@@ -463,8 +543,9 @@ function progress(){
 window.addEventListener("scroll", progress, {passive:true});
 
 /* 숫자 입력 중에는 하단 메뉴를 숨겨 '다음' 버튼이 키보드 바로 위에 보이게 */
-document.addEventListener("focusin", e => { if (e.target.id === "ymd") document.body.classList.add("kb"); });
-document.addEventListener("focusout", e => { if (e.target.id === "ymd") setTimeout(() => document.body.classList.remove("kb"), 120); });
+const DATE_IDS = ["fy","fm","fd"];
+document.addEventListener("focusin", e => { if (DATE_IDS.includes(e.target.id)) document.body.classList.add("kb"); });
+document.addEventListener("focusout", e => { if (DATE_IDS.includes(e.target.id)) setTimeout(() => { if (!DATE_IDS.includes(document.activeElement && document.activeElement.id)) document.body.classList.remove("kb"); }, 120); });
 
 /* ---------- 시작 ---------- */
 try { localStorage.removeItem("lastTti"); } catch(e) {}

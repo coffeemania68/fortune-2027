@@ -193,6 +193,31 @@
   .redo{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:4px 12px;border-radius:12px;border:2px solid var(--accent);background:#fff;color:var(--accent)!important;font-size:17px!important;font-weight:700;text-decoration:none!important;white-space:nowrap}
   .goyear{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:60px;margin:0 0 14px;font-size:20px}
   .ybtn{display:flex;align-items:center;justify-content:center;text-align:center;min-height:60px;margin:12px 0 0;padding:8px 12px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--text);font-size:19px;font-weight:700;text-decoration:none}
+  /* ===== 생년월일 단계 ===== */
+  .step{border:2px solid var(--line);border-radius:16px;padding:14px;margin:0 0 14px;background:#fff;scroll-margin-top:84px}
+  .sthead{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:21px}
+  .stn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;flex:none;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;font-size:20px}
+  .opt{margin-left:auto;font-size:16px;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+  .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .dfield{display:flex;align-items:center;gap:6px;min-width:0}
+  .dfield.dyear{grid-column:1/-1}
+  .dfield input{flex:1;min-width:0;min-height:62px;padding:6px;font-size:28px;text-align:center}
+  .unit{flex:none;font-size:22px;font-weight:700}
+  .dfield input::placeholder{font-size:19px;font-weight:400;color:#8a7d70;opacity:1}
+  .arrow{flex:none;position:relative;width:50px;height:62px;border:2px solid #cdb893;border-radius:12px;background:#fff;cursor:pointer;padding:0}
+  .arrow::after{content:"";position:absolute;left:50%;top:50%;margin:-4px 0 0 -10px;border-left:10px solid transparent;border-right:10px solid transparent;border-top:12px solid var(--accent)}
+  .arrow[aria-expanded="true"]{background:#fff1dc;border-color:var(--accent)}
+  .arrow[aria-expanded="true"]::after{margin-top:-8px;border-top:0;border-bottom:12px solid var(--accent)}
+  .pkp{display:block;border:2px solid var(--accent);border-radius:14px;background:#fff;margin:12px 0 0;overflow:hidden}
+  .pickhd{display:flex;justify-content:space-between;align-items:center;padding:4px 12px;background:#fff1dc;font-weight:700;font-size:19px}
+  .pickhd .linkbtn{font-size:18px;min-height:44px;padding:0 6px}
+  .pbody{position:relative;max-height:min(46vh,360px);overflow:auto;padding:10px;-webkit-overflow-scrolling:touch}
+  .pgrid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(66px,1fr))}
+  .pgrid.dd{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}
+  .pgrid button{min-height:54px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--text);font-size:21px;font-weight:700;font-family:inherit;cursor:pointer;padding:0}
+  .pgrid button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .pgrid .ph{grid-column:1/-1;font-size:17px;font-weight:700;color:var(--sub);margin:8px 0 0}
+  .pgrid .ph:first-child{margin-top:0}
   .actbar.one{display:block}
   .bmsg{text-align:center}
   .bmsg p,.bmsg div{margin:0 0 6px;min-height:0;font-size:18px;line-height:1.4}
@@ -253,18 +278,46 @@
   <!-- 생년월일 -->
   <section class="view" id="v-birth">
     <h2 class="vt">생년월일을 알려 주세요</h2>
-    <span class="lab2" style="margin-top:6px">1. 양력인가요, 음력인가요?</span>
-    <div class="seg big" id="calSeg" role="group" aria-label="양력 음력">
-      <button type="button" data-cal="S" class="on">양력</button><button type="button" data-cal="L">음력</button>
+
+    <!-- 1단계 -->
+    <div class="step" id="st1">
+      <div class="sthead"><span class="stn">1</span><b>양력인가요, 음력인가요?</b></div>
+      <div class="seg big" id="calSeg" role="group" aria-label="양력 음력">
+        <button type="button" data-cal="S">양력</button><button type="button" data-cal="L">음력</button>
+      </div>
+      <p class="gnote">주민등록증 생일은 <b>양력</b>, 옛 달력 생일은 <b>음력</b>이에요. 윤달이면 스위치를 켜 주세요.</p>
+      <div class="switchrow hidden" id="leapRow"><span>윤달이에요</span><button type="button" class="switch" id="leap" role="switch" aria-checked="false" aria-label="윤달"><i></i></button></div>
     </div>
-    <p class="gnote">주민등록증 생일은 <b>양력</b>, 옛 달력 생일은 <b>음력</b>이에요. <b>윤달</b>에 태어나셨다면 음력을 누른 뒤 나오는 <b>윤달 스위치</b>를 켜 주세요. 모르시면 꺼 두세요.</p>
-    <div class="switchrow hidden" id="leapRow"><span>윤달이에요</span><button type="button" class="switch" id="leap" role="switch" aria-checked="false" aria-label="윤달"><i></i></button></div>
-    <label class="lab2" for="ymd">2. 태어난 해·달·날을 숫자 8자리로 눌러 주세요</label>
-    <input id="ymd" type="text" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="예: 19750510" aria-label="생년월일 8자리">
-    <div class="ymdread" id="ymdRead" aria-hidden="true"><span><b id="rY">0000</b>년</span><span><b id="rM">00</b>월</span><span><b id="rD">00</b>일</span></div>
-    <label class="remember"><input type="checkbox" id="remember"> 이 휴대폰에 생년월일 기억하기</label>
-    <button class="linkbtn hidden" id="forget" type="button">기억한 생년월일 지우기</button>
-    <p class="hint">숫자 8자리만 누르면 점은 자동으로 찍혀요. 기억하기를 켜면 이 휴대폰에서 오늘의 행운 번호가 내 생년월일로 만들어져요. 생년월일은 이 휴대폰에만 저장되고 서버로 보내지 않아요.</p>
+
+    <!-- 2단계 (1단계를 고르면 펼쳐짐) -->
+    <div class="step hidden" id="st2">
+      <div class="sthead"><span class="stn">2</span><b>태어난 해·달·날</b></div>
+      <p class="sub" style="margin:0 0 10px">숫자를 직접 누르거나, 화살표를 눌러 목록에서 골라 주세요.</p>
+      <div class="dgrid">
+        <div class="dfield dyear"><input id="fy" type="text" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="예 1975" aria-label="태어난 해 네 자리"><span class="unit">년</span><button type="button" class="arrow" data-pick="y" aria-expanded="false" aria-controls="pick" aria-label="해 목록 열기"></button></div>
+        <div class="dfield"><input id="fm" type="text" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="예 5" aria-label="태어난 달"><span class="unit">월</span><button type="button" class="arrow" data-pick="m" aria-expanded="false" aria-controls="pick" aria-label="달 목록 열기"></button></div>
+        <div class="dfield"><input id="fd" type="text" inputmode="numeric" autocomplete="off" maxlength="2" placeholder="예 15" aria-label="태어난 날"><span class="unit">일</span><button type="button" class="arrow" data-pick="d" aria-expanded="false" aria-controls="pick" aria-label="날 목록 열기"></button></div>
+      </div>
+      <div class="pkp hidden" id="pick">
+        <div class="pickhd"><span id="pickTitle"></span><button type="button" class="linkbtn" id="pickClose">닫기</button></div>
+        <div class="pbody" id="pickBody"><div class="pgrid" id="pickGrid"></div></div>
+      </div>
+      <label class="remember"><input type="checkbox" id="remember"> 이 휴대폰에 생년월일 기억하기</label>
+      <button class="linkbtn hidden" id="forget" type="button">기억한 생년월일 지우기</button>
+      <p class="hint">기억하기를 켜면 이 휴대폰에서 오늘의 행운 번호가 내 생년월일로 만들어져요. 서버로 보내지 않아요.</p>
+    </div>
+
+    <!-- 3단계 (날짜를 다 넣으면 펼쳐짐) -->
+    <div class="step hidden" id="st3">
+      <div class="sthead"><span class="stn">3</span><b>태어난 시간과 성별</b><span class="opt">선택</span></div>
+      <p class="sub" style="margin:0">몰라도 괜찮아요. 아래 '2027년 운세 보기'를 바로 눌러도 돼요.</p>
+      <div class="lab">태어난 시간</div>
+      <div class="hgrid" id="hgrid"></div>
+      <div class="lab">성별</div>
+      <div class="seg" id="gdSeg" role="group" aria-label="성별">
+        <button type="button" data-gd="" class="on">선택 안 함</button><button type="button" data-gd="M">남성</button><button type="button" data-gd="F">여성</button>
+      </div>
+    </div>
   </section>
 
   <!-- 계산 중 -->
@@ -328,8 +381,8 @@
   <button class="btn ghost" id="aShare" type="button">결과 공유하기</button>
 </div>
 
-<!-- 생년월일 화면: 다음 버튼 (항상 보이게 아래 고정) -->
-<div class="actbar one hidden" id="birthBar"><div class="bmsg"><p class="confirm" id="ymdOk"></p><div class="err" id="err"></div></div><button class="btn" id="next" type="button">다음</button></div>
+<!-- 생년월일 화면: 날짜가 맞으면 '운세 보기' (아래 고정) -->
+<div class="actbar one hidden" id="birthBar"><div class="bmsg"><p class="confirm" id="ymdOk"></p><div class="err" id="err"></div></div><button class="btn hidden" id="go" type="button">2027년 운세 보기</button></div>
 
 <!-- 아래 고정 메뉴 -->
 <nav class="bnav" id="bnav" aria-label="메뉴">
@@ -338,22 +391,6 @@
   <a href="#/today" data-nav="today">오늘 운세</a>
   <a href="gunghap.html" data-nav="gunghap">궁합</a>
 </nav>
-
-<!-- 시간·성별 시트 -->
-<div class="sheet hidden" id="moreSheet" role="dialog" aria-modal="true" aria-labelledby="moreTitle">
-  <div class="sheet-p"><div class="sheet-in" id="moreIn">
-    <h3 id="moreTitle">조금 더 정확하게 볼까요?</h3>
-    <p class="sub" style="margin:0">몰라도 괜찮아요. 건너뛰면 바로 결과가 나와요.</p>
-    <div class="lab">태어난 시간</div>
-    <div class="hgrid" id="hgrid"></div>
-    <div class="lab">성별</div>
-    <div class="seg" id="gdSeg" role="group" aria-label="성별">
-      <button type="button" data-gd="" class="on">선택 안 함</button><button type="button" data-gd="M">남성</button><button type="button" data-gd="F">여성</button>
-    </div>
-    <button class="btn" id="go" type="button">2027년 운세 보기</button>
-    <button class="linkbtn skip" id="skip" type="button">건너뛰기</button>
-  </div></div>
-</div>
 
 <!-- 공유 시트 -->
 <div class="sheet hidden" id="shareSheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle">

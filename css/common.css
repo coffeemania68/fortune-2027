@@ -28,11 +28,5 @@ body.has-bnav{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 
 /* 큰 토글 2개 (양력/음력) */
 .seg.big button{min-height:72px;font-size:24px}
-/* 생년월일 이름표 (입력해도 사라지지 않음) */
-.lab2{display:block;font-size:20px;font-weight:700;margin:20px 0 8px;color:var(--text)}
 .gnote{background:#fff1dc;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0 0;font-size:18px;line-height:1.6;color:var(--text)}
-.ymdread{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px 2px;margin:12px 0 0;font-size:19px;font-weight:700;color:var(--text)}
-.ymdread span{display:inline-flex;align-items:baseline;gap:2px;margin:0 3px}
-.ymdread b{display:inline-block;min-width:1.7em;text-align:center;font-size:26px;letter-spacing:0;color:var(--sub);border-bottom:3px solid var(--line);padding:0 2px}
-.ymdread b.on{color:var(--accent);border-bottom-color:var(--accent)}
-.ymdread span:first-child b{min-width:2.7em}
+.lab{font-size:19px;font-weight:700;margin:16px 0 8px;color:var(--text)}
