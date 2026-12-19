@@ -220,6 +220,15 @@
   .pgrid button.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .pgrid .ph{grid-column:1/-1;font-size:17px;font-weight:700;color:var(--sub);margin:8px 0 0}
   .pgrid .ph:first-child{margin-top:0}
+  .actbar.three{grid-template-columns:1fr 1.3fr 1fr;gap:6px}
+  .actbar.three .btn{font-size:17px;padding:6px 4px;line-height:1.25}
+  .actbar.three #aSpeak{background:#fff;border:2px solid var(--accent);color:var(--accent)}
+  .plist{display:grid;gap:8px;margin:10px 0 4px}
+  .plist a{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:66px;padding:8px 14px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--text);text-decoration:none}
+  .plist a b{font-size:21px;line-height:1.3}
+  .plist a span{font-size:17px;line-height:1.35;color:var(--sub)}
+  .plist a.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .plist a.on span{color:#fff}
   .actbar.one{display:block}
   .bmsg{text-align:center}
   .bmsg p,.bmsg div{margin:0 0 6px;min-height:0;font-size:18px;line-height:1.4}
@@ -230,6 +239,7 @@
   .actbar,.bnav{box-shadow:0 -8px 14px -6px rgba(90,60,20,.22)}
   body.kb .bnav{display:none}
   body.kb .actbar{bottom:0}
+  .homebtn{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:68px;margin:16px 0 0;font-size:22px}
   .tj-code{font-size:16px;color:var(--sub)}
   .tj-flow{display:inline-block;border-radius:999px;padding:2px 12px;background:var(--card2);color:var(--accent);font-weight:700;font-size:16px;margin-left:6px}
 
@@ -333,6 +343,7 @@
     <div class="sumline"><span id="sumText"></span><a class="redo" href="#/birth">처음부터 다시 입력하기</a></div>
     <div class="tiles" id="tiles"></div>
     <a class="ybtn" id="ytBtn" href="https://www.youtube.com/channel/UCvUCBeLi0O4fSImwM7EGvpQ" target="_blank" rel="noopener">지혜샘 유튜브에서 건강 영상 보기</a>
+    <a class="btn homebtn" href="#/">처음으로 가기</a>
   </section>
 
   <!-- 답지 -->
@@ -347,6 +358,7 @@
     <div id="t4" class="hidden"></div>
     <div id="t5" class="hidden"></div>
     <p class="note">※ 이 풀이는 사주의 기본 원리(일간과 오행, 십성, 합충)와 토정비결 작괘법을 단순화해 만든 재미용 콘텐츠예요. 월주는 절기 날짜를 근사해 계산하고, 절기 당일 출생이나 자시(23:30 전후) 출생은 오차가 있을 수 있어요. 의학·법률·투자 판단의 근거로 쓸 수 없어요.</p>
+    <a class="btn homebtn" href="#/">처음으로 가기</a>
   </section>
 
   <!-- 오늘 운세 -->
@@ -380,6 +392,7 @@
 <!-- 답지·오늘 운세 아래 고정 버튼 -->
 <div class="actbar hidden" id="actbar">
   <button class="btn" id="aSpeak" type="button">소리로 듣기</button>
+  <button class="btn hidden" id="aMore" type="button">다른 풀이 보기</button>
   <button class="btn ghost" id="aShare" type="button">결과 공유하기</button>
 </div>
 
@@ -393,6 +406,15 @@
   <a href="#/today" data-nav="today">오늘 운세</a>
   <a href="gunghap.html" data-nav="gunghap">궁합</a>
 </nav>
+
+<!-- 다른 풀이 보기 시트 -->
+<div class="sheet hidden" id="pageSheet" role="dialog" aria-modal="true" aria-labelledby="pageTitle">
+  <div class="sheet-p"><div class="sheet-in">
+    <h3 id="pageTitle">어떤 풀이를 볼까요?</h3>
+    <nav class="plist" id="plist" aria-label="풀이 목록"></nav>
+    <button class="btn ghost" id="pClose" type="button">닫기</button>
+  </div></div>
+</div>
 
 <!-- 공유 시트 -->
 <div class="sheet hidden" id="shareSheet" role="dialog" aria-modal="true" aria-labelledby="shareTitle">

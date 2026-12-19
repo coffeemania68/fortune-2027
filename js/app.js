@@ -184,14 +184,21 @@ function setNav(k){ document.querySelectorAll("#bnav a").forEach(a => a.classLis
 function syncBars(){
   document.body.classList.toggle("has-act", !$("actbar").classList.contains("hidden") || !$("birthBar").classList.contains("hidden"));
 }
-function setAct(on){ $("actbar").classList.toggle("hidden", !on); syncBars(); }
+function setAct(on, mode){
+  $("actbar").classList.toggle("hidden", !on);
+  $("actbar").classList.toggle("three", mode === "answer");
+  $("aMore").classList.toggle("hidden", mode !== "answer");
+  $("aShare").textContent = mode === "answer" ? "공유하기" : "결과 공유하기";   // 버튼 3개가 한 줄에 들어가게 줄임
+  syncBars();
+}
 function setBirthBar(on){ $("birthBar").classList.toggle("hidden", !on); document.body.classList.toggle("has-birth", !!on); syncBars(); }
 function closeSheet(id){ $(id).classList.add("hidden"); }
 let actMode = "";   // "answer" | "today"
+let curPage = "";
 
 function route(){
   stopSpeak();
-  closeSheet("shareSheet");
+  closeSheet("shareSheet"); closeSheet("pageSheet");
   const h = (location.hash.replace(/^#/,"") || "/").split("?")[0];
   const inp = currentInput();
   if (h === "/tojeong") return location.replace(compute(inp) ? "#/r/tojeong" : "#/");
@@ -215,7 +222,7 @@ function route(){
     show("v-answer"); setNav(k === "tojeong" ? "tojeong" : "year");
     PAGES.forEach(p => $(p[1]).classList.toggle("hidden", p[0] !== k));
     $("chips7").innerHTML = PAGES.map(p => `<a href="#/r/${p[0]}"${p[0]===k?' class="on" aria-current="page"':''}>${p[0]==="tojeong"?"토정비결":p[2]}</a>`).join("");
-    setAct(true); actMode = "answer";
+    setAct(true, "answer"); actMode = "answer"; curPage = k;
   }
   else if (h === "/today"){ todaySel = null; show("v-today"); setNav("today"); renderToday(); }
   else if (h === "/dream"){ show("v-dream"); setNav("today"); renderDreamChips(); }
@@ -387,6 +394,7 @@ function paintMore(){
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
   if (!$("shareSheet").classList.contains("hidden")) closeSheet("shareSheet");
+  else if (!$("pageSheet").classList.contains("hidden")) closeSheet("pageSheet");
   else if (!$("imgModal").classList.contains("hidden")) $("imgModal").classList.add("hidden");
   else closePick();
 });
@@ -446,7 +454,7 @@ function showDaily(a, b){
     <p style="margin:8px 0 0">재미로 보는 번호예요.</p>
     <p class="hint" style="margin-top:2px">${useBirth ? "생년월일" : ANIMALS[a]+"띠"} 기준이고, 오늘 하루 동안 같은 번호가 나와요.</p>`;
   $("dailyBox").classList.remove("hidden");
-  setAct(true); actMode = "today";
+  setAct(true, "today"); actMode = "today";
 }
 
 /* ---------- 꿈 검색 ---------- */
@@ -533,6 +541,29 @@ $("cardSave").addEventListener("click", async () => {
   a.href = URL.createObjectURL(blob); a.download = "fortune-2027.png";
   document.body.appendChild(a); a.click(); a.remove();
 });
+
+/* ---------- 다른 풀이 보기 (아래 고정 줄 버튼 → 목록) ---------- */
+const PAGE_DESC = {
+  tojeong:"옛 방식으로 풀어 보는 올해 운",
+  total:"올해 전체 운을 한눈에",
+  fields:"돈·사랑·일·건강은 어떤지",
+  monthly:"달마다 어떤지 (2월부터)",
+  daeun:"앞으로 10년의 큰 흐름",
+  lucky:"행운의 색·숫자·방향",
+  dream:"올해 꾸면 좋은 꿈"
+};
+function openPages(){
+  stopSpeak();
+  $("plist").innerHTML = PAGES.map(p => {
+    const on = p[0] === curPage;
+    return `<a href="#/r/${p[0]}"${on ? ' class="on" aria-current="page"' : ''}><b>${p[0]==="tojeong"?"토정비결":p[2]}${on ? " · 지금 보는 풀이" : ""}</b><span>${PAGE_DESC[p[0]]}</span></a>`;
+  }).join("");
+  $("pageSheet").classList.remove("hidden");
+}
+$("aMore").addEventListener("click", openPages);
+$("plist").addEventListener("click", e => { if (e.target.closest("a")) closeSheet("pageSheet"); });
+$("pClose").addEventListener("click", () => closeSheet("pageSheet"));
+$("pageSheet").addEventListener("click", e => { if (e.target.id === "pageSheet") closeSheet("pageSheet"); });
 
 /* ---------- 읽은 만큼 차는 막대 ---------- */
 function progress(){
