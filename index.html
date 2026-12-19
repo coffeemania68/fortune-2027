@@ -195,9 +195,10 @@
   .ybtn{display:flex;align-items:center;justify-content:center;text-align:center;min-height:60px;margin:12px 0 0;padding:8px 12px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--text);font-size:19px;font-weight:700;text-decoration:none}
   /* ===== 생년월일 단계 ===== */
   .step{border:2px solid var(--line);border-radius:16px;padding:14px;margin:0 0 14px;background:#fff;scroll-margin-top:84px}
-  .sthead{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:21px}
+  .sthead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 10px;font-size:21px}
+  .sthead b{flex:1 1 140px;min-width:0}
   .stn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;flex:none;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;font-size:20px}
-  .opt{margin-left:auto;font-size:16px;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+  .opt{margin-left:auto;flex:none;white-space:nowrap;font-size:16px;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
   .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .dfield{display:flex;align-items:center;gap:6px;min-width:0}
   .dfield.dyear{grid-column:1/-1}
@@ -209,8 +210,9 @@
   .arrow[aria-expanded="true"]{background:#fff1dc;border-color:var(--accent)}
   .arrow[aria-expanded="true"]::after{margin-top:-8px;border-top:0;border-bottom:12px solid var(--accent)}
   .pkp{display:block;border:2px solid var(--accent);border-radius:14px;background:#fff;margin:12px 0 0;overflow:hidden}
-  .pickhd{display:flex;justify-content:space-between;align-items:center;padding:4px 12px;background:#fff1dc;font-weight:700;font-size:19px}
-  .pickhd .linkbtn{font-size:18px;min-height:44px;padding:0 6px}
+  .pickhd{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 12px;background:#fff1dc;font-weight:700;font-size:19px}
+  .pickhd span{flex:1;min-width:0}
+  .pickhd .linkbtn{flex:none;white-space:nowrap;font-size:18px;min-height:44px;padding:0 6px}
   .pbody{position:relative;max-height:min(46vh,360px);overflow:auto;padding:10px;-webkit-overflow-scrolling:touch}
   .pgrid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(66px,1fr))}
   .pgrid.dd{grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}
