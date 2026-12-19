@@ -11,7 +11,7 @@
   gtag('js', new Date());
   gtag('config', 'G-E436CS20H8');
 </script>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title>2027 토정비결 · 신년운세 무료 풀이 | 생년월일로 보는 정미년 운세</title>
 <meta name="description" content="생년월일 한 번으로 2027 토정비결과 정미년 신년운세(총운, 분야별, 월별, 10년 흐름, 행운, 올해의 꿈)를 무료로 풀이해 드려요. 오늘의 운세와 꿈해몽 찾기도 함께.">
 <meta property="og:title" content="2027 토정비결 · 신년운세">
@@ -125,7 +125,7 @@
   .mbox img{width:100%;border-radius:12px;display:block}
   .today h2{font-size:26px;margin:0 0 2px;color:var(--accent)}
   .today .date{font-size:18px;color:var(--sub);margin-bottom:12px}
-  .tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
   .tgrid button{min-height:76px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--text);font-size:21px;font-weight:700;line-height:1.3;padding:6px 2px}
   .tgrid button small{display:block;font-size:16px;font-weight:400;color:var(--sub)}
   .tgrid button.last{border-color:var(--accent);background:#fff1dc}
@@ -159,7 +159,8 @@
   .sheet-in{padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
   .sheet h3{color:var(--text);font-size:23px;margin:0 0 4px}
   .sheet .lab{font-size:19px;font-weight:700;margin:16px 0 8px}
-  .hgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .hgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  body[data-z="1.2"] .hgrid,body[data-z="1.4"] .hgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .hgrid button{min-height:66px;border-radius:12px;border:2px solid var(--line);background:#fff;color:var(--text);font-size:19px;font-weight:700;line-height:1.25;padding:4px 2px;font-family:inherit;cursor:pointer}
   .hgrid button small{display:block;font-size:16px;font-weight:400;color:var(--sub)}
   .hgrid button.wide{grid-column:1/-1;min-height:56px}
@@ -188,11 +189,20 @@
   .prog i{display:block;height:100%;width:0;background:var(--accent)}
   .actbar{position:fixed;left:0;right:0;z-index:24;bottom:calc(64px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 12px;background:var(--bg);border-top:1px solid var(--line)}
   .actbar .btn{margin:0;min-height:56px;font-size:19px;padding:8px}
-  body.has-act{padding-bottom:calc(146px + env(safe-area-inset-bottom))}
   .sumline{font-size:20px;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0 0 8px}
   .redo{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:4px 12px;border-radius:12px;border:2px solid var(--accent);background:#fff;color:var(--accent)!important;font-size:17px!important;font-weight:700;text-decoration:none!important;white-space:nowrap}
   .goyear{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:60px;margin:0 0 14px;font-size:20px}
   .ybtn{display:flex;align-items:center;justify-content:center;text-align:center;min-height:60px;margin:12px 0 0;padding:8px 12px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--text);font-size:19px;font-weight:700;text-decoration:none}
+  .actbar.one{display:block}
+  .bmsg{text-align:center}
+  .bmsg p,.bmsg div{margin:0 0 6px;min-height:0;font-size:18px;line-height:1.4}
+  .bmsg p:empty,.bmsg div:empty{display:none}
+  body.has-birth{padding-bottom:calc(270px + env(safe-area-inset-bottom))}
+  body.has-act{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
+  html{scroll-padding-bottom:200px}
+  .actbar,.bnav{box-shadow:0 -8px 14px -6px rgba(90,60,20,.22)}
+  body.kb .bnav{display:none}
+  body.kb .actbar{bottom:0}
   .tj-code{font-size:16px;color:var(--sub)}
   .tj-flow{display:inline-block;border-radius:999px;padding:2px 12px;background:var(--card2);color:var(--accent);font-weight:700;font-size:16px;margin-left:6px}
 
@@ -247,14 +257,11 @@
     <div class="seg big" id="calSeg" role="group" aria-label="양력 음력">
       <button type="button" data-cal="S" class="on">양력</button><button type="button" data-cal="L">음력</button>
     </div>
-    <p class="gnote">주민등록증에 적힌 생일이면 <b>양력</b>, 옛날 달력으로 지내 온 생일이면 <b>음력</b>을 눌러 주세요. 음력으로 태어난 달이 <b>윤달</b>이었다면 음력을 누른 뒤 나오는 <b>윤달 스위치</b>를 켜 주세요. 잘 모르시면 꺼 두셔도 괜찮아요.</p>
+    <p class="gnote">주민등록증 생일은 <b>양력</b>, 옛 달력 생일은 <b>음력</b>이에요. <b>윤달</b>에 태어나셨다면 음력을 누른 뒤 나오는 <b>윤달 스위치</b>를 켜 주세요. 모르시면 꺼 두세요.</p>
     <div class="switchrow hidden" id="leapRow"><span>윤달이에요</span><button type="button" class="switch" id="leap" role="switch" aria-checked="false" aria-label="윤달"><i></i></button></div>
     <label class="lab2" for="ymd">2. 태어난 해·달·날을 숫자 8자리로 눌러 주세요</label>
     <input id="ymd" type="text" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="예: 19750510" aria-label="생년월일 8자리">
     <div class="ymdread" id="ymdRead" aria-hidden="true"><span><b id="rY">0000</b>년</span><span><b id="rM">00</b>월</span><span><b id="rD">00</b>일</span></div>
-    <p class="confirm" id="ymdOk"></p>
-    <div class="err" id="err"></div>
-    <button class="btn" id="next" type="button">다음</button>
     <label class="remember"><input type="checkbox" id="remember"> 이 휴대폰에 생년월일 기억하기</label>
     <button class="linkbtn hidden" id="forget" type="button">기억한 생년월일 지우기</button>
     <p class="hint">숫자 8자리만 누르면 점은 자동으로 찍혀요. 기억하기를 켜면 이 휴대폰에서 오늘의 행운 번호가 내 생년월일로 만들어져요. 생년월일은 이 휴대폰에만 저장되고 서버로 보내지 않아요.</p>
@@ -320,6 +327,9 @@
   <button class="btn" id="aSpeak" type="button">소리로 듣기</button>
   <button class="btn ghost" id="aShare" type="button">결과 공유하기</button>
 </div>
+
+<!-- 생년월일 화면: 다음 버튼 (항상 보이게 아래 고정) -->
+<div class="actbar one hidden" id="birthBar"><div class="bmsg"><p class="confirm" id="ymdOk"></p><div class="err" id="err"></div></div><button class="btn" id="next" type="button">다음</button></div>
 
 <!-- 아래 고정 메뉴 -->
 <nav class="bnav" id="bnav" aria-label="메뉴">

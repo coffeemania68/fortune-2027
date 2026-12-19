@@ -62,6 +62,7 @@ window.dreamHref = q => {
 let Z = 1;
 function setZoom(z){
   Z = +z || 1;
+  document.body.dataset.z = String(Z);
   document.querySelectorAll("#wrap, .sheet-in").forEach(el => el.style.zoom = Z);
   document.querySelectorAll(".fsbar button").forEach(b => { const on = +b.dataset.z === Z; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
   try { localStorage.setItem("fz", String(Z)); } catch(e) {}
@@ -180,7 +181,12 @@ function renderTiles(r){
 const VIEWS = ["v-gate","v-birth","v-load","v-result","v-answer","v-today","v-dream"];
 function show(id){ VIEWS.forEach(v => $(v).classList.toggle("on", v === id)); }
 function setNav(k){ document.querySelectorAll("#bnav a").forEach(a => a.classList.toggle("on", a.dataset.nav === k)); }
-function setAct(on){ $("actbar").classList.toggle("hidden", !on); document.body.classList.toggle("has-act", on); }
+function setAct(on, birth){
+  $("actbar").classList.toggle("hidden", !on);
+  $("birthBar").classList.toggle("hidden", !birth);
+  document.body.classList.toggle("has-act", !!(on || birth));
+  document.body.classList.toggle("has-birth", !!birth);
+}
 function closeSheet(id){ $(id).classList.add("hidden"); }
 let actMode = "";   // "answer" | "today"
 
@@ -196,7 +202,7 @@ function route(){
 
   if (h === "/" ){ show("v-gate"); setNav("tojeong"); }
   else if (h === "/birth" || h === "/birth/more"){
-    show("v-birth"); fillBirth();
+    show("v-birth"); fillBirth(); setAct(false, true);
     if (h === "/birth/more"){
       if (resolve(S).err) return location.replace("#/birth");
       openMore();
@@ -249,8 +255,8 @@ function checkYmd(showErr){
   const v = resolve(S);
   if (v.err){ $("ymdOk").textContent = ""; if (showErr !== false) $("err").textContent = v.err; return false; }
   $("ymdOk").textContent = S.cal === "L"
-    ? `✓ 음력 ${v.ly}년 ${v.lm}월 ${v.ld}일${S.leap?"(윤달)":""}, 양력 ${v.y}년 ${v.m}월 ${v.d}일 · ${ANIMALS[v.tti]}띠 · 맞나요?`
-    : `✓ ${v.y}년 ${v.m}월 ${v.d}일 · ${ANIMALS[v.tti]}띠 · 맞나요?`;
+    ? `음력 ${v.ly}년 ${v.lm}월 ${v.ld}일${S.leap?"(윤달)":""}, 양력 ${v.y}년 ${v.m}월 ${v.d}일 · ${ANIMALS[v.tti]}띠 · 맞나요?`
+    : `${v.y}년 ${v.m}월 ${v.d}일 · ${ANIMALS[v.tti]}띠 · 맞나요?`;
   return true;
 }
 $("ymd").addEventListener("input", () => {
@@ -323,7 +329,7 @@ function renderToday(){
   $("todayDate").textContent = `${t.getFullYear()}년 ${t.getMonth()+1}월 ${t.getDate()}일 ${WEEK[t.getDay()]}요일 · 내 띠를 눌러 보세요`;
   const b = myBirth();
   const sel = todaySel;          // 직접 누르기 전에는 아무 띠도 미리 고르지 않음
-  $("tgrid").innerHTML = ANIMALS.map((n,i) => `<button type="button" data-a="${i}"${i===sel?' class="last" aria-pressed="true"':''}>${n}띠<small>${ttiYears(i)} <span style="white-space:nowrap">년생</span></small></button>`).join("");
+  $("tgrid").innerHTML = ANIMALS.map((n,i) => `<button type="button" data-a="${i}"${i===sel?' class="last" aria-pressed="true"':''}>${n}띠<small><span style="white-space:nowrap">${ttiYears(i)}</span><br>년생</small></button>`).join("");
   $("tgrid").querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => {
     todaySel = +btn.dataset.a; renderToday();
     $("dailyBox").scrollIntoView({block:"start"});
@@ -455,6 +461,10 @@ function progress(){
   $("progBar").style.width = (max > 0 ? Math.min(100, window.scrollY / max * 100) : 100) + "%";
 }
 window.addEventListener("scroll", progress, {passive:true});
+
+/* 숫자 입력 중에는 하단 메뉴를 숨겨 '다음' 버튼이 키보드 바로 위에 보이게 */
+document.addEventListener("focusin", e => { if (e.target.id === "ymd") document.body.classList.add("kb"); });
+document.addEventListener("focusout", e => { if (e.target.id === "ymd") setTimeout(() => document.body.classList.remove("kb"), 120); });
 
 /* ---------- 시작 ---------- */
 try { localStorage.removeItem("lastTti"); } catch(e) {}
