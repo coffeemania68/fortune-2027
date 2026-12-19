@@ -199,6 +199,7 @@ let curPage = "";
 
 function route(){
   stopSpeak();
+  if (window.GateFx) GateFx.setActive((location.hash.replace(/^#/,"") || "/").split("?")[0] === "/");
   document.body.classList.toggle("is-gate", (location.hash.replace(/^#/,"") || "/").split("?")[0] === "/");
   closeSheet("shareSheet"); closeSheet("pageSheet");
   const h = (location.hash.replace(/^#/,"") || "/").split("?")[0];
@@ -419,7 +420,7 @@ function renderToday(){
   $("todayDate").textContent = `${t.getFullYear()}년 ${t.getMonth()+1}월 ${t.getDate()}일 ${WEEK[t.getDay()]}요일 · 내 띠를 눌러 보세요`;
   const b = myBirth();
   const sel = todaySel;          // 직접 누르기 전에는 아무 띠도 미리 고르지 않음
-  $("tgrid").innerHTML = ANIMALS.map((n,i) => `<button type="button" data-a="${i}"${i===sel?' class="last" aria-pressed="true"':''}>${n}띠<small><span style="white-space:nowrap">${ttiYears(i)}</span><br>년생</small></button>`).join("");
+  $("tgrid").innerHTML = ANIMALS.map((n,i) => { const yy = ttiYears(i); return `<button type="button" data-a="${i}" aria-label="${n}띠 출생연도 ${String(yy).replace(/[^0-9]+/g,", ")}"${i===sel?' class="last" aria-pressed="true"':''}><span class="zi" style="--c:${i%4};--r:${Math.floor(i/4)}" aria-hidden="true"></span>${n}띠<small>${yy}</small></button>`; }).join("");
   $("tgrid").querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => {
     todaySel = +btn.dataset.a; renderToday();
     $("dailyBox").scrollIntoView({block:"start"});
@@ -597,7 +598,7 @@ document.addEventListener("focusout", e => { if (DATE_IDS.includes(e.target.id))
       frag.appendChild(i);
     }
   };
-  add("dust", 10); add("coin", 6);
+  add("dust", 10);
   box.appendChild(frag);
   document.addEventListener("visibilitychange", () => box.classList.toggle("paused", document.hidden));
 })();
