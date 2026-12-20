@@ -442,7 +442,7 @@ function showDaily(a, b){
   $("dailyOut").innerHTML = `
     <h2>${ANIMALS[a]}띠 오늘의 운세</h2>
     <div class="date">${f.m}월 ${f.d}일 ${f.w}요일 · ${f.ilj}일</div>
-    <div class="dstars">${"★".repeat(f.stars)}${"☆".repeat(5-f.stars)}</div>
+    <div class="dgauge" role="img" aria-label="오늘의 기운 5점 만점에 ${f.stars}점"><span class="dg-t">오늘의 기운</span><span class="dg-b">${[1,2,3,4,5].map(i => `<i${i<=f.stars?' class="on"':''}></i>`).join("")}</span><span class="dg-n"><b>${f.stars}</b>/5</span></div>
     <p class="hint" style="margin:0">${f.relTxt}</p>
     <p class="dline">${f.line}</p>
     <div class="lucky3">
@@ -485,7 +485,7 @@ function visibleAnswer(){ const p = PAGES.find(p => !$(p[1]).classList.contains(
 function shareInfo(){
   if (actMode === "today" && lastDaily){
     const {a, f, nums} = lastDaily;
-    return {title:"오늘의 운세", text:`[${f.m}월 ${f.d}일 ${ANIMALS[a]}띠 오늘의 운세] ${"★".repeat(f.stars)} ${f.line} 행운의 숫자 ${f.nums.join(", ")} · 행운의 색 ${f.color} · 조심할 것: ${f.care} · 오늘의 행운 번호 ${nums.join(" ")}`};
+    return {title:"오늘의 운세", text:`[${f.m}월 ${f.d}일 ${ANIMALS[a]}띠 오늘의 운세] 오늘의 기운 ${f.stars}/5 · ${f.line} 행운의 숫자 ${f.nums.join(", ")} · 행운의 색 ${f.color} · 조심할 것: ${f.care} · 오늘의 행운 번호 ${nums.join(" ")}`};
   }
   const p = visibleAnswer();
   if (p && p[0] === "tojeong" && R){
