@@ -227,7 +227,12 @@ function route(){
     $("chips7").innerHTML = PAGES.map(p => `<a href="#/r/${p[0]}"${p[0]===k?' class="on" aria-current="page"':''}>${p[0]==="tojeong"?"토정비결":p[2]}</a>`).join("");
     setAct(true, "answer"); actMode = "answer"; curPage = k;
   }
-  else if (h === "/today"){ todaySel = null; show("v-today"); setNav("today"); renderToday(); }
+  else if (h === "/today"){
+    const q = new URLSearchParams(location.hash.split("?")[1] || ""), a = TTI_SLUG.indexOf(q.get("tti"));
+    todaySel = a >= 0 ? a : null;   // 공유받은 링크(#/today?tti=rat)면 그 띠를 바로 보여 줌
+    show("v-today"); setNav("today"); renderToday();
+    if (todaySel !== null) setTimeout(() => $("dailyBox").scrollIntoView({block:"start"}), 0);
+  }
   else if (h === "/dream"){ show("v-dream"); setNav("today"); renderDreamChips(); }
   else return location.replace("#/");
   window.scrollTo(0,0);
@@ -485,15 +490,17 @@ function visibleAnswer(){ const p = PAGES.find(p => !$(p[1]).classList.contains(
 function shareInfo(){
   if (actMode === "today" && lastDaily){
     const {a, f, nums} = lastDaily;
-    return {title:"오늘의 운세", text:`[${f.m}월 ${f.d}일 ${ANIMALS[a]}띠 오늘의 운세] 오늘의 기운 ${f.stars}/5 · ${f.line} 행운의 숫자 ${f.nums.join(", ")} · 행운의 색 ${f.color} · 조심할 것: ${f.care} · 오늘의 행운 번호 ${nums.join(" ")}`};
+    return {title:"오늘의 운세", url:`${SITE_URL}?from=share#/today?tti=${TTI_SLUG[a]}`, text:`[${f.m}월 ${f.d}일 ${ANIMALS[a]}띠 오늘의 운세] 오늘의 기운 ${f.stars}/5 · ${f.line} 행운의 숫자 ${f.nums.join(", ")} · 행운의 색 ${f.color} · 조심할 것: ${f.care} · 오늘의 행운 번호 ${nums.join(" ")}`};
   }
   const p = visibleAnswer();
   if (p && p[0] === "tojeong" && R){
     const G = (window.TOJEONG || {})[R.tj.code];
-    return {title:"2027 토정비결", text:`[2027 토정비결] ${ANIMALS[R.yb]}띠 ${R.tj.code}괘${G ? " · " + G.t : ""}`};
+    return {title:"2027 토정비결", url:ttiShareUrl(R.yb), text:`[2027 토정비결] ${ANIMALS[R.yb]}띠 ${R.tj.code}괘${G ? " · " + G.t : ""}`};
   }
-  return {title:"2027 정미년 신년 운세", text:$("shareText").value};
+  return {title:"2027 정미년 신년 운세", url:R ? ttiShareUrl(R.yb) : SITE_URL, text:$("shareText").value};
 }
+/* 신년운세·토정비결 공유 → 받은 사람은 같은 띠의 2027년 운세 페이지를 바로 봄 (생년월일은 주소에 넣지 않음) */
+function ttiShareUrl(yb){ return `${SITE_URL}tti/${TTI_SLUG[yb]}/?from=share`; }
 $("aSpeak").addEventListener("click", () => {
   if (actMode === "today"){
     const {a, f, nums} = lastDaily;
@@ -507,13 +514,13 @@ $("aShare").addEventListener("click", () => {
 });
 $("shareSheet").addEventListener("click", e => { if (e.target.id === "shareSheet") closeSheet("shareSheet"); });
 $("sClose").addEventListener("click", () => closeSheet("shareSheet"));
-$("sKakao").addEventListener("click", () => { const s = shareInfo(); closeSheet("shareSheet"); shareResult(s.title, s.text); });
+$("sKakao").addEventListener("click", () => { const s = shareInfo(); closeSheet("shareSheet"); shareResult(s.title, s.text, s.url); });
 $("sCopy").addEventListener("click", async () => {
   closeSheet("shareSheet");
-  try { await navigator.clipboard.writeText(SITE_URL); toast("링크를 복사했어요"); }
+  try { await navigator.clipboard.writeText(shareInfo().url || SITE_URL); toast("링크를 복사했어요"); }
   catch(e){ toast("복사하지 못했어요. 주소창의 주소를 길게 눌러 복사해 주세요."); }
 });
-$("sMore").addEventListener("click", () => { const s = shareInfo(); closeSheet("shareSheet"); shareResult(s.title, s.text); });
+$("sMore").addEventListener("click", () => { const s = shareInfo(); closeSheet("shareSheet"); shareResult(s.title, s.text, s.url); });
 
 /* ---------- 다른 풀이 보기 (아래 고정 줄 버튼 → 목록) ---------- */
 const PAGE_DESC = {

@@ -2,14 +2,17 @@
 """12띠별 2027년 운세 정적 페이지 생성기.
 
 실행: python3 tools/build_tti.py  (저장소 루트에서)
-결과: tti/index.html, tti/{slug}/index.html, sitemap.xml
+결과: tti/index.html, tti/{slug}/index.html, 2027-samjae/, 2027-jeongmi/, sitemap.xml
 문구를 고치려면 아래 ANIMALS 데이터만 수정하고 다시 실행하세요.
 """
-import html, os
+import html, json, os
 
 BASE = "https://saju.mypawstory.com/"
 BLOG = "https://dream.mypawstory.com/blog/"
 APP = "https://dream.mypawstory.com"
+UPDATED = "2026-12-20"   # 문구를 고치면 이 날짜도 바꿔 주세요 (sitemap lastmod, 구조화 데이터 dateModified)
+SITE_NAME = "2027 토정비결 · 신년운세"
+OG_IMG = "https://saju.mypawstory.com/img/og-share.jpg"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 STEMS = "갑을병정무기경신임계"
@@ -182,7 +185,8 @@ td small{display:block;color:var(--sub);font-size:17px}
 """
 
 
-def page(title, desc, url, body):
+def page(title, desc, url, body, ld=None):
+    ld_html = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in (ld or []))
     return f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -213,7 +217,7 @@ def page(title, desc, url, body):
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://saju.mypawstory.com/img/og-share.jpg">
-<style>{CSS}</style>
+{ld_html}<style>{CSS}</style>
 <link rel="stylesheet" href="/css/common.css">
 </head>
 <body class="has-bnav">
@@ -237,6 +241,27 @@ def page(title, desc, url, body):
 """
 
 
+def ld_crumbs(*items):
+    """빵부스러기 구조화 데이터. items = (이름, 주소) 순서대로."""
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList",
+            "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u}
+                                for i, (n, u) in enumerate(items)]}
+
+
+def ld_article(title, desc, url, published="2026-12-16"):
+    return {"@context": "https://schema.org", "@type": "Article", "headline": title, "description": desc,
+            "url": url, "mainEntityOfPage": url, "image": OG_IMG, "inLanguage": "ko-KR",
+            "datePublished": published, "dateModified": UPDATED,
+            "author": {"@type": "Organization", "name": SITE_NAME, "url": BASE},
+            "publisher": {"@type": "Organization", "name": SITE_NAME, "url": BASE}}
+
+
+def ld_faq(qas):
+    return {"@context": "https://schema.org", "@type": "FAQPage",
+            "mainEntity": [{"@type": "Question", "name": q,
+                            "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qas]}
+
+
 def grid(cur):
     items = []
     for i, a in enumerate(ANIMALS):
@@ -258,7 +283,8 @@ def build_animal(i):
         rows.append(f'<tr><th>{y}년생<small style="font-weight:400;color:var(--sub);display:block;font-size:17px">만 {2027 - y}세</small></th>'
                     f'<td><b>{STEMS[s]}{BR[i]}년 · {COLOR[s]} {n}</b><small>{YEAR_LINE[sip]}</small></td></tr>')
     sanjae = (f'<div class="card"><h2>삼재 안내</h2><p>{n}띠는 2025년부터 2027년까지 삼재 구간이고, 2027년은 마지막 해인 날삼재예요. '
-              f'삼재는 전통 민속의 관점이라 참고만 하시고, 무리한 확장보다 정리와 마무리에 집중하면 좋아요.</p></div>') if a["sanjae"] else ""
+              f'삼재는 전통 민속의 관점이라 참고만 하시고, 무리한 확장보다 정리와 마무리에 집중하면 좋아요.</p>'
+              f'<a class="btn ghost" href="/2027-samjae/">2027년 삼재띠 자세히 보기</a></div>') if a["sanjae"] else ""
     year_list = ", ".join(f"{y}년생" for y in sorted(years) if 2027 - y >= 40)
     title = f"2027년 {n}띠 운세 | 정미년 {n}띠 신년운세와 나이별 풀이"
     desc = f"2027년 정미년 {n}띠 운세. {a['rel']} 관계로 보는 총운, 재물운, 직장운, 가정운, 건강운과 {year_list} 나이별 풀이."
@@ -294,7 +320,9 @@ def build_animal(i):
 <a class="btn" href="/#/dream">어젯밤 그 꿈, 무슨 뜻일까요?</a></div>
 <div class="card"><h2>다른 띠 운세</h2>{grid(i)}</div>
 """
-    return url, page(title, desc, url, body)
+    ld = [ld_article(title, desc, url),
+          ld_crumbs((SITE_NAME, BASE), ("띠별 운세", BASE + "tti/"), (f"{n}띠", url))]
+    return url, page(title, desc, url, body, ld)
 
 
 def build_hub():
@@ -312,10 +340,123 @@ def build_hub():
 <div class="card"><h2>내 생년월일로 정밀 풀이</h2><p>생년월일과 태어난 시간을 넣으면 사주 네 기둥으로 나만의 점수와 월별 흐름, 10년 흐름까지 볼 수 있어요.</p>
 <a class="btn" href="/#/year">무료 정밀 풀이 받기</a>
 <a class="btn ghost" href="/gunghap.html">두 사람 궁합 보기</a></div>
+<div class="card"><h2>2027년 더 알아보기</h2>
+<a class="btn ghost" href="/2027-samjae/">2027년 삼재띠 총정리</a>
+<a class="btn ghost" href="/2027-jeongmi/">2027 정미년은 어떤 해일까요</a></div>
 """
-    return url, page("2027년 띠별 운세 | 정미년 12띠 신년운세 총정리",
-                     "2027년 정미년 쥐띠부터 돼지띠까지 12띠별 신년운세. 띠별 총운, 재물운, 건강운, 삼재와 나이별 풀이를 한눈에 확인하세요.",
-                     url, body)
+    title = "2027년 띠별 운세 | 정미년 12띠 신년운세 총정리"
+    desc = "2027년 정미년 쥐띠부터 돼지띠까지 12띠별 신년운세. 띠별 총운, 재물운, 건강운, 삼재와 나이별 풀이를 한눈에 확인하세요."
+    ld = [ld_crumbs((SITE_NAME, BASE), ("띠별 운세", url)),
+          {"@context": "https://schema.org", "@type": "ItemList", "name": title,
+           "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": f"2027년 {a['name']}띠 운세",
+                                "url": f"{url}{a['slug']}/"} for i, a in enumerate(ANIMALS)]}]
+    return url, page(title, desc, url, body, ld)
+
+
+def birth_years(i):
+    return sorted(y for y in range(1900, 2027) if (y - 4) % 12 == i and 4 <= 2027 - y <= 90)
+
+
+def faq_card(qas):
+    return '<div class="card"><h2>자주 묻는 질문</h2>' + "".join(
+        f'<div class="sec"><h3>{html.escape(q)}</h3><p>{html.escape(a)}</p></div>' for q, a in qas) + "</div>"
+
+
+def build_samjae():
+    url = BASE + "2027-samjae/"
+    sam = [i for i, a in enumerate(ANIMALS) if a["sanjae"]]          # 돼지·토끼·양 순서로 보여 줌
+    sam.sort(key=lambda i: [11, 3, 7].index(i))
+    rows = "".join(
+        f'<tr><th><a href="/tti/{ANIMALS[i]["slug"]}/">{ANIMALS[i]["name"]}띠</a></th>'
+        f'<td>{", ".join(f"{y}년생" for y in birth_years(i))}<small>2027년은 날삼재(삼재의 마지막 해)</small></td></tr>'
+        for i in sam)
+    cycle = [("2025~2027년", "돼지띠, 토끼띠, 양띠", "2027년 날삼재"),
+             ("2028~2030년", "호랑이띠, 말띠, 개띠", "2028년 들삼재 시작"),
+             ("2031~2033년", "뱀띠, 닭띠, 소띠", ""),
+             ("2034~2036년", "원숭이띠, 쥐띠, 용띠", "")]
+    crow = "".join(f'<tr><th>{y}</th><td>{t}{f"<small>{n}</small>" if n else ""}</td></tr>' for y, t, n in cycle)
+    qas = [("2027년 삼재띠는 무슨 띠인가요?",
+            "돼지띠, 토끼띠, 양띠예요. 세 띠는 2025년부터 삼재가 이어졌고, 2027년이 마지막 해인 날삼재예요."),
+           ("날삼재는 무슨 뜻인가요?",
+            "삼재 3년 중 마지막 해를 날삼재라고 해요. 첫해는 들삼재, 둘째 해는 눌삼재라고 불러요. 삼재가 나가는 해라 정리와 마무리에 좋은 때로 봐요."),
+           ("2028년 삼재띠는 무슨 띠인가요?",
+            "호랑이띠, 말띠, 개띠예요. 2028년부터 2030년까지 3년 동안 삼재 구간이에요."),
+           ("1월이나 2월 초에 태어나면 띠가 어떻게 되나요?",
+            "띠는 양력 2월 4일경 입춘을 기준으로 바뀌어요. 입춘 전에 태어났다면 전년도 띠로 보는 경우가 많아요.")]
+    body = f"""
+<div class="crumb"><a href="/">2027 토정비결·신년운세</a> › <a href="/tti/">띠별 운세</a> › 2027 삼재띠</div>
+<h1>2027년 삼재띠 총정리</h1>
+<p class="lead">2027년 정미년의 삼재띠는 돼지띠, 토끼띠, 양띠예요. 세 띠 모두 2025년부터 이어진 삼재의 마지막 해, 날삼재를 맞아요.</p>
+<div class="card" style="text-align:center">
+  <span class="badge">돼지띠</span><span class="badge">토끼띠</span><span class="badge">양띠</span>
+  <p style="margin-top:10px">2027년은 세 띠 모두 <b>날삼재</b></p>
+</div>
+<div class="card"><h2>삼재란 무엇일까요</h2>
+<p>삼재(三災)는 9년마다 찾아와 3년 동안 머문다는 세 가지 어려움에 대한 전통 민속 신앙이에요. 첫해를 들삼재, 둘째 해를 눌삼재, 셋째 해를 날삼재라고 불러요.</p>
+<p>서로 잘 맞는 삼합 띠 세 개가 함께 삼재를 맞아요. 돼지띠, 토끼띠, 양띠는 뱀·말·양의 해(2025~2027년)에 삼재가 들어요.</p></div>
+<div class="card"><h2>2027년 삼재띠 출생연도</h2><table>{rows}</table></div>
+<div class="card"><h2>날삼재, 이렇게 보내세요</h2>
+<div class="sec"><h3>정리와 마무리</h3><p>새로 크게 벌이기보다 2025년부터 이어 온 일을 마무리하기 좋은 해예요. 미뤄 둔 서류, 빚, 집안 정리를 끝내 보세요.</p></div>
+<div class="sec"><h3>돈은 지키는 쪽으로</h3><p>보증, 무리한 대출, 큰 투자는 한 번 더 생각해 보세요.</p></div>
+<div class="sec"><h3>건강 챙기기</h3><p>건강검진을 미루지 말고, 이동이 많을 때는 안전에 신경 쓰세요.</p></div>
+<p style="color:var(--sub);font-size:16px">삼재는 민속의 관점이라 참고로만 보시고, 너무 걱정하지 않으셔도 돼요.</p></div>
+<div class="card"><h2>연도별 삼재띠</h2><table>{crow}</table></div>
+{faq_card(qas)}
+<div class="card"><h2>내 생년월일로 정밀 풀이</h2>
+<p>같은 삼재띠라도 태어난 날과 시간에 따라 올해 흐름이 달라요. 사주 네 기둥으로 나만의 점수와 월별 흐름을 확인해 보세요.</p>
+<a class="btn" href="/#/year">무료 정밀 풀이 받기</a>
+<a class="btn ghost" href="/tti/">12띠별 2027년 운세 보기</a></div>
+"""
+    title = "2027년 삼재띠 총정리 | 돼지띠·토끼띠·양띠 날삼재와 출생연도"
+    desc = "2027년 정미년 삼재띠는 돼지띠, 토끼띠, 양띠(날삼재)예요. 삼재띠 출생연도, 들삼재·눌삼재·날삼재 뜻, 2028년 삼재띠까지 정리했어요."
+    ld = [ld_article(title, desc, url, UPDATED), ld_crumbs((SITE_NAME, BASE), ("띠별 운세", BASE + "tti/"), ("2027 삼재띠", url)), ld_faq(qas)]
+    return url, page(title, desc, url, body, ld)
+
+
+def build_jeongmi():
+    url = BASE + "2027-jeongmi/"
+    rows = "".join(
+        f'<tr><th><a href="/tti/{a["slug"]}/">{a["name"]}띠</a></th><td>{"★" * a["stars"]}{"☆" * (5 - a["stars"])}<small>{a["advice"]}</small></td></tr>'
+        for a in ANIMALS)
+    qas = [("2027년은 무슨 띠의 해인가요?",
+            "2027년은 정미년(丁未年), 붉은 양의 해예요. 정(丁)은 붉은 불, 미(未)는 양을 뜻해요."),
+           ("2027년 설날은 언제인가요?",
+            "2027년 설날(음력 1월 1일)은 2월 7일 일요일이에요. 설 연휴는 2월 6일부터 2월 9일(대체공휴일)까지예요."),
+           ("2027년에 태어난 아기는 무슨 띠인가요?",
+            "띠와 사주는 입춘(2027년 2월 4일)을 기준으로 바뀌어요. 입춘 이후에 태어나면 양띠, 그 전에 태어나면 2026년 병오년의 말띠로 봐요."),
+           ("지난 정미년은 언제였나요?",
+            "60년 전인 1967년이 정미년이었어요. 다음 정미년은 2087년이에요.")]
+    body = f"""
+<div class="crumb"><a href="/">2027 토정비결·신년운세</a> › 2027 정미년</div>
+<h1>2027 정미년은 어떤 해일까요</h1>
+<p class="lead">2027년은 정미년(丁未年), 붉은 양의 해예요. 정미년의 뜻과 시작 날짜, 띠별 운세를 한눈에 정리했어요.</p>
+<div class="card" style="text-align:center">
+  <span class="badge">정(丁) · 붉은 불</span><span class="badge">미(未) · 양</span>
+  <div class="stars" style="letter-spacing:0">붉은 양의 해</div>
+</div>
+<div class="card"><h2>정미(丁未)의 뜻</h2>
+<div class="sec"><h3>정(丁) · 붉은 불</h3><p>하늘의 기운인 천간 정(丁)은 촛불이나 등불 같은 따뜻한 불이에요. 색으로는 붉은색이라 정미년을 '붉은 양의 해'라고 불러요.</p></div>
+<div class="sec"><h3>미(未) · 양</h3><p>땅의 기운인 지지 미(未)는 양이고, 오행으로는 한여름 끝의 따뜻한 흙(土)이에요.</p></div>
+<div class="sec"><h3>60년 만의 정미년</h3><p>정미는 60갑자의 44번째예요. 지난 정미년은 1967년, 다음 정미년은 2087년이에요.</p></div></div>
+<div class="card"><h2>2027년 정미년은 언제 시작될까요</h2>
+<table>
+<tr><th>입춘</th><td>2027년 2월 4일(목)<small>띠와 사주는 보통 입춘을 기준으로 바뀌어요.</small></td></tr>
+<tr><th>설날</th><td>2027년 2월 7일(일)<small>설 연휴 2월 6일~9일(9일은 대체공휴일)</small></td></tr>
+</table></div>
+<div class="card"><h2>올해의 기운</h2>
+<p>불(火)과 흙(土)이 만나는 해예요. 불이 흙을 데워 단단하게 만들듯, 한 번에 크게 바꾸기보다 차근차근 다지는 일이 결실을 맺기 좋아요. 다만 불의 기운이 강해 서두르거나 감정이 앞서기 쉬우니 한 템포 쉬어 가는 여유가 필요해요.</p>
+<p style="color:var(--sub);font-size:16px">돼지띠, 토끼띠, 양띠는 2027년이 삼재의 마지막 해(날삼재)예요. <a href="/2027-samjae/">삼재띠 자세히 보기</a></p></div>
+<div class="card"><h2>2027년 띠별 운세 한눈에</h2><table>{rows}</table></div>
+{faq_card(qas)}
+<div class="card"><h2>내 생년월일로 정밀 풀이</h2>
+<p>정미년의 기운이 나에게 어떻게 닿는지는 사주 네 기둥으로 볼 수 있어요. 나만의 점수와 월별 흐름, 토정비결까지 무료로 확인해 보세요.</p>
+<a class="btn" href="/#/year">2027년 신년운세 보기</a>
+<a class="btn ghost" href="/#/tojeong">2027 토정비결 보기</a></div>
+"""
+    title = "2027 정미년 운세 | 붉은 양의 해 뜻, 설날·입춘 날짜, 띠별 운세"
+    desc = "2027년 정미년(丁未年)은 붉은 양의 해예요. 정미년의 뜻, 입춘(2월 4일)과 설날(2월 7일) 날짜, 12띠별 2027년 운세를 한눈에 정리했어요."
+    ld = [ld_article(title, desc, url, UPDATED), ld_crumbs((SITE_NAME, BASE), ("2027 정미년", url)), ld_faq(qas)]
+    return url, page(title, desc, url, body, ld)
 
 
 def main():
@@ -330,10 +471,16 @@ def main():
         u, h = build_animal(i)
         open(os.path.join(d, "index.html"), "w", encoding="utf8").write(h)
         urls.append(u)
+    for slug, build in (("2027-samjae", build_samjae), ("2027-jeongmi", build_jeongmi)):
+        d = os.path.join(ROOT, slug)
+        os.makedirs(d, exist_ok=True)
+        u, h = build()
+        open(os.path.join(d, "index.html"), "w", encoding="utf8").write(h)
+        urls.append(u)
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    sm += "".join(f"  <url><loc>{x}</loc></url>\n" for x in urls) + "</urlset>\n"
+    sm += "".join(f"  <url><loc>{x}</loc><lastmod>{UPDATED}</lastmod></url>\n" for x in urls) + "</urlset>\n"
     open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf8").write(sm)
-    print(f"built {len(urls) - 2} tti pages + sitemap ({len(urls)} urls)")
+    print(f"built {len(urls) - 2} pages + sitemap ({len(urls)} urls)")
 
 
 if __name__ == "__main__":
