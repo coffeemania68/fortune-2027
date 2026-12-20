@@ -13,6 +13,7 @@ const STEM_EL = [0,0,1,1,2,2,3,3,4,4];             // 0목 1화 2토 3금 4수
 const BR_EL   = [4,2,0,0,2,1,1,2,3,3,2,4];
 const EL = ["목(木)","화(火)","토(土)","금(金)","수(水)"];
 const EL_S = ["목","화","토","금","수"];
+const TTI_SLUG = ["rat","cow","tiger","rabbit","dragon","snake","horse","sheep","monkey","chicken","dog","pig"];  // 띠별 페이지 주소 (tti/<slug>/)
 const ANIMALS = ["쥐","소","호랑이","토끼","용","뱀","말","양","원숭이","닭","개","돼지"];
 const HOURS = ["자시 (23:30~01:29)","축시 (01:30~03:29)","인시 (03:30~05:29)","묘시 (05:30~07:29)","진시 (07:30~09:29)","사시 (09:30~11:29)","오시 (11:30~13:29)","미시 (13:30~15:29)","신시 (15:30~17:29)","유시 (17:30~19:29)","술시 (19:30~21:29)","해시 (21:30~23:29)"];
 
@@ -559,8 +560,8 @@ function lunarToSolar(ly,lm,ld,leap){
   return null;
 }
 
-async function shareResult(title, text){
-  const url = SITE_URL;
+async function shareResult(title, text, url){
+  url = url || SITE_URL;   // 받은 사람이 바로 같은 내용을 보도록 내용별 주소를 넘겨 받음
   try{
     if(navigator.share) await navigator.share({title, text, url});
     else { await navigator.clipboard.writeText(text + " " + url); toast("결과와 링크를 복사했어요. 카카오톡 대화창에 붙여 넣어 주세요."); }
