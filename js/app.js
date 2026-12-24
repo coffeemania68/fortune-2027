@@ -197,8 +197,18 @@ function closeSheet(id){ $(id).classList.add("hidden"); }
 let actMode = "";   // "answer" | "today"
 let curPage = "";
 
+/* 쿠팡 링크가 화면에 보일 때만 맨 위 공정위 문구 띠를 켜고, 그 높이만큼 아래 고정 줄의 위치를 맞춰요 */
+function syncCpBar(){
+  const top = document.querySelector(".top");
+  const has = [...document.querySelectorAll("a[data-cp]")].some(a => a.offsetParent);
+  top.classList.toggle("has-cp", has);
+  document.documentElement.style.setProperty("--hdrH", top.offsetHeight + "px");
+}
+window.addEventListener("resize", syncCpBar);
 function route(){
   stopSpeak();
+  document.querySelector(".top").classList.remove("has-cp");
+  document.documentElement.style.setProperty("--hdrH", document.querySelector(".top").offsetHeight + "px");
   if (window.GateFx) GateFx.setActive((location.hash.replace(/^#/,"") || "/").split("?")[0] === "/");
   document.body.classList.toggle("is-gate", (location.hash.replace(/^#/,"") || "/").split("?")[0] === "/");
   closeSheet("shareSheet"); closeSheet("pageSheet");
@@ -226,7 +236,7 @@ function route(){
     PAGES.forEach(p => $(p[1]).classList.toggle("hidden", p[0] !== k));
     $("chips7").innerHTML = PAGES.map(p => `<a href="#/r/${p[0]}"${p[0]===k?' class="on" aria-current="page"':''}>${p[0]==="tojeong"?"토정비결":p[2]}</a>`).join("");
     setAct(true, "answer"); actMode = "answer"; curPage = k;
-    fillAds();
+    fillAds(); syncCpBar();
   }
   else if (h === "/today"){
     const q = new URLSearchParams(location.hash.split("?")[1] || ""), a = TTI_SLUG.indexOf(q.get("tti"));

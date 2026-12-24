@@ -229,7 +229,7 @@
   .chips7 a{grid-column:span 3;display:flex;align-items:center;justify-content:center;text-align:center;min-height:56px;padding:4px 4px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--text);font-size:18px;font-weight:700;line-height:1.25;text-decoration:none;word-break:keep-all}
   .chips7 a:nth-child(n+5){grid-column:span 4}
   .chips7 a.on{background:var(--accent);border-color:var(--accent);color:#fff}
-  .progwrap{position:sticky;top:60px;z-index:20;margin:0 -16px 12px}
+  .progwrap{position:sticky;top:var(--hdrH,60px);z-index:20;margin:0 -16px 12px}
   .prog{height:10px;background:var(--card2);border-bottom:1px solid var(--line)}
   .prog i{display:block;height:100%;width:0;background:var(--accent)}
   .actbar{position:fixed;left:0;right:0;z-index:24;bottom:calc(64px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 12px;background:var(--bg);border-top:1px solid var(--line)}
@@ -327,6 +327,7 @@
 </head>
 <body class="has-bnav">
 <header class="top">
+  <p class="cpnotice" id="cpNotice" role="note">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
   <a class="logo" href="#/">2027 운세</a>
   <div class="fsbar"><span>글자</span><button data-z="1">보통</button><button data-z="1.2">크게</button><button data-z="1.4">아주 크게</button></div>
 </header>

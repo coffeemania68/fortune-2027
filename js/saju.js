@@ -249,7 +249,6 @@ const AD_BLOCK = `
       <b>음력까지 크게 보이는 2027 벽걸이 달력</b>
       <p>좋은 날, 제사 날, 병원 가는 날까지 한눈에 적어두세요</p>
       <a class="cpbtn" id="cpLink" href="${COUPANG_LINK}" target="_blank" rel="sponsored noopener" data-cp="calendar2027">달력 보러 가기</a>
-      <small>이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</small>
     </div>`;
 document.addEventListener("click", e => {
   const a = e.target.closest && e.target.closest("a[data-cp]");
