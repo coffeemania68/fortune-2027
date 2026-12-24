@@ -185,7 +185,9 @@ td small{display:block;color:var(--sub);font-size:17px}
 """
 
 
-def page(title, desc, url, body, ld=None):
+def page(title, desc, url, body, ld=None, note=True):
+    note_html = ('<p class="note">※ 띠는 양력 2월 4일경(입춘)을 기준으로 바뀌어요. 1월이나 2월 초에 태어났다면 전년도 띠일 수 있어요. '
+                 '이 풀이는 띠와 2027년 정미년의 관계를 바탕으로 한 재미용 콘텐츠이고, 의학·법률·투자 판단의 근거로 쓸 수 없어요.</p>') if note else ""
     ld_html = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in (ld or []))
     return f"""<!DOCTYPE html>
 <html lang="ko">
@@ -200,6 +202,7 @@ def page(title, desc, url, body, ld=None):
   gtag('js', new Date());
   gtag('config', 'G-E436CS20H8');
 </script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7488656479974609" crossorigin="anonymous"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
@@ -227,8 +230,9 @@ def page(title, desc, url, body, ld=None):
 </header>
 <div class="wrap">
 {body}
-<p class="note">※ 띠는 양력 2월 4일경(입춘)을 기준으로 바뀌어요. 1월이나 2월 초에 태어났다면 전년도 띠일 수 있어요. 이 풀이는 띠와 2027년 정미년의 관계를 바탕으로 한 재미용 콘텐츠이고, 의학·법률·투자 판단의 근거로 쓸 수 없어요.</p>
+{note_html}
 </div>
+<footer class="pfoot"><a href="/privacy.html">개인정보처리방침</a></footer>
 <nav class="bnav" aria-label="메뉴">
   <a href="/#/tojeong">토정비결</a>
   <a href="/#/year">신년운세</a>
@@ -459,6 +463,31 @@ def build_jeongmi():
     return url, page(title, desc, url, body, ld)
 
 
+def build_privacy():
+    url = BASE + "privacy.html"
+    body = """
+<div class="crumb"><a href="/">2027 토정비결·신년운세</a> › 개인정보처리방침</div>
+<h1>개인정보처리방침</h1>
+<p class="lead">이 사이트는 회원가입이나 결제가 없고, 이름·전화번호 같은 개인정보를 받지 않아요. 시행일: 2026년 12월 20일</p>
+<div class="card"><h2>생년월일은 저장하지 않아요</h2>
+<p>입력한 생년월일과 태어난 시간은 사용 중인 휴대폰·컴퓨터의 브라우저 안에서만 계산해요. 우리 서버로 보내지 않고, 서버에 저장하지도 않아요.</p>
+<p>'기억하기'를 켠 경우에만 그 기기의 브라우저에 생년월일이 저장돼요. 다른 사람이나 서버에는 전달되지 않고, 기억한 정보 지우기 버튼이나 브라우저 데이터 삭제로 언제든 지울 수 있어요.</p></div>
+<div class="card"><h2>방문 분석(Google 애널리틱스)</h2>
+<p>어떤 화면이 많이 쓰이는지 알기 위해 Google 애널리틱스를 사용해요. 이때 쿠키와 접속 기기·페이지 이용 정보 같은 통계 정보가 Google에 전달될 수 있고, 개인을 알아볼 수 있는 정보는 수집하지 않아요. 생년월일은 전달되지 않아요.</p></div>
+<div class="card"><h2>광고(Google 애드센스)</h2>
+<p>이 사이트에는 Google 애드센스 광고가 표시될 수 있어요. Google을 포함한 광고 사업자는 쿠키를 사용해 이 사이트와 다른 사이트의 방문 기록을 바탕으로 광고를 보여 줄 수 있어요.</p>
+<p>맞춤 광고는 <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google 광고 설정</a>에서 끌 수 있어요. 자세한 내용은 <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">Google의 광고 정책 안내</a>를 확인해 주세요. 브라우저 설정에서 쿠키를 차단하거나 삭제할 수도 있어요.</p></div>
+<div class="card"><h2>쿠팡 파트너스 링크</h2>
+<p>이 사이트에는 쿠팡 파트너스 활동의 일환으로 만든 링크가 있어요. 링크를 통해 상품을 구매하시면 이 사이트가 쿠팡으로부터 일정액의 수수료를 받을 수 있고, 구매하시는 분이 내는 가격은 달라지지 않아요.</p>
+<p>링크를 누르면 쿠팡 사이트로 이동하며, 그 이후의 개인정보 처리는 쿠팡의 방침을 따라요. 링크를 누른 횟수는 통계로만 세어요.</p></div>
+<div class="card"><h2>다른 사이트로 이동할 때</h2>
+<p>꿈해몽 블로그(dream.mypawstory.com), 유튜브, 쿠팡 같은 다른 사이트로 이동하면 그 사이트의 방침이 적용돼요.</p></div>
+<div class="card"><h2>방침이 바뀔 때</h2>
+<p>내용이 바뀌면 이 페이지에 새 시행일과 함께 알려 드려요.</p></div>
+"""
+    return url, page("개인정보처리방침 | 2027 토정비결·신년운세", "생년월일은 브라우저 안에서만 계산하고 저장하지 않아요. 애드센스·애널리틱스 쿠키와 쿠팡 파트너스 링크 사용 안내.", url, body, [], note=False)
+
+
 def main():
     urls = [BASE, BASE + "gunghap.html"]
     os.makedirs(os.path.join(ROOT, "tti"), exist_ok=True)
@@ -477,6 +506,9 @@ def main():
         u, h = build()
         open(os.path.join(d, "index.html"), "w", encoding="utf8").write(h)
         urls.append(u)
+    u, h = build_privacy()
+    open(os.path.join(ROOT, "privacy.html"), "w", encoding="utf8").write(h)
+    urls.append(u)
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     sm += "".join(f"  <url><loc>{x}</loc><lastmod>{UPDATED}</lastmod></url>\n" for x in urls) + "</urlset>\n"
     open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf8").write(sm)

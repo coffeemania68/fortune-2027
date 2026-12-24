@@ -3,6 +3,7 @@
 const APP_URL  = "https://dream.mypawstory.com";       // 꿈해몽 앱
 const BLOG_URL = "https://dream.mypawstory.com/blog/";  // 꿈해몽 블로그
 const SITE_URL = "https://saju.mypawstory.com/";                  // 공유 링크 주소
+const COUPANG_LINK = "https://link.coupang.com/a/jJW777TvC9";    // 쿠팡 파트너스 링크(달력). 가격은 카드에 적지 않아요.
 /* ================================== */
 
 const STEMS = ["갑","을","병","정","무","기","경","신","임","계"];
@@ -236,6 +237,25 @@ const DREAM_Q = [
  ["상사","새 집","시험","옷","물"]
 ];
 const HOT_DREAMS = [["죽는 꿈","죽는"],["이빨 빠지는 꿈","이빨"],["쫓기는 꿈","쫓기는"],["떨어지는 꿈","떨어지는"],["돈 꿈","돈"],["돌아가신 분 꿈","죽은 사람"]];
+/* 광고 자리 + 쿠팡 카드. 입력칸·버튼 바로 옆에는 두지 않도록 위아래 간격을 충분히 둡니다. */
+const AD_BLOCK = `
+    <div class="adzone" aria-label="광고 자리">
+      <p class="adlbl">광고</p>
+      <div class="adslot">
+        <!-- 수동 광고 단위를 만들면 여기에 <ins class="adsbygoogle" ...></ins> 와
+             <script>(adsbygoogle = window.adsbygoogle || []).push({});</script> 를 넣으세요. 지금은 자동 광고(인페이지)가 대신해요. -->
+      </div>
+    </div>
+    <div class="cpcard">
+      <b>음력까지 크게 보이는 2027 벽걸이 달력</b>
+      <p>좋은 날, 제사 날, 병원 가는 날까지 한눈에 적어두세요</p>
+      <a class="cpbtn" id="cpLink" href="${COUPANG_LINK}" target="_blank" rel="sponsored noopener" data-cp="calendar2027">달력 보러 가기</a>
+      <small>이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</small>
+    </div>`;
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest("a[data-cp]");
+  if (a && typeof gtag === "function") gtag("event", "coupang_click", {item: a.dataset.cp, page_path: location.pathname + location.hash});
+});
 const DREAM_STRIP = `<a class="dstrip" href="#/dream"><b>어젯밤 그 꿈, 무슨 뜻일까요?</b><em>혹시 좋은 징조일지도 몰라요</em><span>내 꿈 풀이 보러 가기 ›</span></a>`;
 const DAEUN_TXT = [
  "자립의 10년이에요. 내 일과 내 자리를 스스로 세우는 시기예요.",
@@ -421,6 +441,7 @@ function render(r){
     </div>
     ${sanjaeTxt}
     <div class="card"><h3>올해의 한 줄 조언</h3><p style="font-size:18px;margin:0">${f.advice}</p></div>
+    ${AD_BLOCK}
     ${DREAM_STRIP}`;
 
   const secs = [["총운",f.total+" "+DM_YEAR[r.ds]+" "+STR_TXT[r.strong?1:0][r.g]],["재물운",f.money+" "+SIP_MONEY[r.sip]+" 노후 자금과 보험, 연금도 이번 기회에 점검해 보세요."],["애정운",f.love+(r.gd?" "+LOVE_G[r.gd][r.g]:"")],["직장·학업운",f.work+" "+SIP_WORK[r.sip]],["건강운",f.health+" "+EL_HEALTH[r.dmEl]+" 40대 이후에는 혈압, 혈당, 관절, 눈 건강 정기검진을 올해 일정에 넣어 두세요."]];
@@ -493,6 +514,7 @@ function render(r){
       </div>
       <h3 style="margin-top:6px">많이 찾는 꿈</h3>
       <div class="chips">${HOT_DREAMS.filter(([,q])=>dreamHref(q)).map(([n,q])=>`<a href="${dreamHref(q)}" target="_blank" rel="noopener">${n}<span>무슨 뜻일까요? ›</span></a>`).join("")}</div>
+      ${AD_BLOCK}
       <div class="links">
         <a class="app" href="#/dream">어젯밤 꿈 해몽하기</a>
       </div>
