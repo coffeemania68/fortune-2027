@@ -242,8 +242,7 @@ const AD_BLOCK = `
     <div class="adzone" aria-label="광고 자리">
       <p class="adlbl">광고</p>
       <div class="adslot">
-        <!-- 수동 광고 단위를 만들면 여기에 <ins class="adsbygoogle" ...></ins> 와
-             <script>(adsbygoogle = window.adsbygoogle || []).push({});</script> 를 넣으세요. 지금은 자동 광고(인페이지)가 대신해요. -->
+        <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-7488656479974609" data-ad-slot="4452913457" data-ad-format="auto" data-full-width-responsive="true"></ins>
       </div>
     </div>
     <div class="cpcard">
@@ -256,6 +255,22 @@ document.addEventListener("click", e => {
   const a = e.target.closest && e.target.closest("a[data-cp]");
   if (a && typeof gtag === "function") gtag("event", "coupang_click", {item: a.dataset.cp, page_path: location.pathname + location.hash});
 });
+/* 광고 단위(saju-result)를 화면에 보이는 자리마다 딱 한 번만 요청합니다.
+   - 숨겨진 탭(너비 0)에서는 요청하지 않고, 보일 때 요청해요.
+   - 같은 <ins>에는 두 번 요청하지 않아요(data-ad-pushed). 탭을 다시 열어 내용을 새로 그리면 새 <ins>라 다시 한 번 요청해요.
+   - 광고가 안 채워지거나(unfilled) 6초 안에 응답이 없으면(광고 차단 등) 자리를 접어요. 나중에 채워지면 다시 펼쳐요. */
+function fillAds(){
+  document.querySelectorAll("ins.adsbygoogle").forEach(ins => {
+    if (ins.dataset.adPushed || !ins.offsetWidth) return;
+    ins.dataset.adPushed = "1";
+    const zone = ins.closest(".adzone");
+    const off = v => { if (zone) zone.classList.toggle("adzone-off", v); };
+    const sync = () => { const st = ins.getAttribute("data-ad-status"); if (st === "unfilled") off(true); else if (st === "filled") off(false); };
+    new MutationObserver(sync).observe(ins, {attributes: true, attributeFilter: ["data-ad-status"]});
+    setTimeout(() => { if (!ins.getAttribute("data-ad-status")) off(true); }, 6000);
+    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch(e) { off(true); }
+  });
+}
 const DREAM_STRIP = `<a class="dstrip" href="#/dream"><b>어젯밤 그 꿈, 무슨 뜻일까요?</b><em>혹시 좋은 징조일지도 몰라요</em><span>내 꿈 풀이 보러 가기 ›</span></a>`;
 const DAEUN_TXT = [
  "자립의 10년이에요. 내 일과 내 자리를 스스로 세우는 시기예요.",

@@ -226,6 +226,7 @@ function route(){
     PAGES.forEach(p => $(p[1]).classList.toggle("hidden", p[0] !== k));
     $("chips7").innerHTML = PAGES.map(p => `<a href="#/r/${p[0]}"${p[0]===k?' class="on" aria-current="page"':''}>${p[0]==="tojeong"?"토정비결":p[2]}</a>`).join("");
     setAct(true, "answer"); actMode = "answer"; curPage = k;
+    fillAds();
   }
   else if (h === "/today"){
     const q = new URLSearchParams(location.hash.split("?")[1] || ""), a = TTI_SLUG.indexOf(q.get("tti"));
