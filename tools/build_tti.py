@@ -10,6 +10,7 @@ import html, json, os
 BASE = "https://saju.mypawstory.com/"
 BLOG = "https://dream.mypawstory.com/blog/"
 APP = "https://dream.mypawstory.com"
+ASSET_V = "20261225"   # css/js 주소 뒤 ?v= 값. 파일을 고치면 tools/bump_version.py 로 바꿔 주세요(옛 캐시와 섞여 보이는 것을 막아요)
 UPDATED = "2026-12-20"   # 문구를 고치면 이 날짜도 바꿔 주세요 (sitemap lastmod, 구조화 데이터 dateModified)
 SITE_NAME = "2027 토정비결 · 신년운세"
 OG_IMG = "https://saju.mypawstory.com/img/og-share.jpg"
@@ -221,7 +222,7 @@ def page(title, desc, url, body, ld=None, note=True):
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://saju.mypawstory.com/img/og-share.jpg">
 {ld_html}<style>{CSS}</style>
-<link rel="stylesheet" href="/css/common.css">
+<link rel="stylesheet" href="/css/common.css?v={ASSET_V}">
 </head>
 <body class="has-bnav">
 <header class="top">
@@ -239,7 +240,7 @@ def page(title, desc, url, body, ld=None, note=True):
   <a href="/#/today">오늘 운세</a>
   <a href="/gunghap.html">궁합</a>
 </nav>
-<script src="/js/fontsize.js"></script>
+<script src="/js/fontsize.js?v={ASSET_V}"></script>
 </body>
 </html>
 """

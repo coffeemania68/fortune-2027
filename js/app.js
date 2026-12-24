@@ -197,18 +197,15 @@ function closeSheet(id){ $(id).classList.add("hidden"); }
 let actMode = "";   // "answer" | "today"
 let curPage = "";
 
-/* 쿠팡 링크가 화면에 보일 때만 맨 위 공정위 문구 띠를 켜고, 그 높이만큼 아래 고정 줄의 위치를 맞춰요 */
+/* 쿠팡 링크가 화면에 보일 때만 맨 위 공정위 문구 띠(body.has-cp)를 켜고, 헤더 높이를 아래 고정 줄(진행 막대)에 알려 줘요 */
 function syncCpBar(){
-  const top = document.querySelector(".top");
-  const has = [...document.querySelectorAll("a[data-cp]")].some(a => a.offsetParent);
-  top.classList.toggle("has-cp", has);
-  document.documentElement.style.setProperty("--hdrH", top.offsetHeight + "px");
+  document.body.classList.toggle("has-cp", [...document.querySelectorAll("a[data-cp]")].some(a => a.offsetParent));
+  document.documentElement.style.setProperty("--hdrH", document.querySelector(".top").offsetHeight + "px");
 }
 window.addEventListener("resize", syncCpBar);
 function route(){
   stopSpeak();
-  document.querySelector(".top").classList.remove("has-cp");
-  document.documentElement.style.setProperty("--hdrH", document.querySelector(".top").offsetHeight + "px");
+  document.body.classList.remove("has-cp");
   if (window.GateFx) GateFx.setActive((location.hash.replace(/^#/,"") || "/").split("?")[0] === "/");
   document.body.classList.toggle("is-gate", (location.hash.replace(/^#/,"") || "/").split("?")[0] === "/");
   closeSheet("shareSheet"); closeSheet("pageSheet");
