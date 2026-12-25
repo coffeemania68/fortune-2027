@@ -1,75 +1,51 @@
-"""효과음만 있는 소리: 장면마다 맑은 종, 드문드문 뜯는 현, 아주 작은 겨울바람. 모두 여기서 만들어 저작권 걱정이 없음."""
-import json, sys, wave
+"""목소리 + 아주 작은 배경 소리(잔잔한 화음). 배경 소리는 여기서 만들어 저작권 걱정이 없음."""
+import json, sys
+from pathlib import Path
 import numpy as np
+from scipy.io import wavfile
 
+out = Path(sys.argv[1])
+C = json.loads((out / "cues.json").read_text())
 SR = 44100
-out, cfg = sys.argv[1], json.loads(sys.argv[2])
-T = cfg["T"]
-starts = np.concatenate([[0], np.cumsum(T)])
-N = int(starts[-1] * SR)
-rng = np.random.default_rng(100 + cfg["seed"])
-mix = np.zeros(N + SR * 6)
-
-
-def put(s, t, g):
+N = int(C["total"] * SR)
+voice = np.zeros(N + SR)
+for k, t in C["cues"]:
+    sr, x = wavfile.read(out / "voice" / f"{k}.wav")
+    x = x / 32768
+    if sr != SR:
+        x = np.interp(np.arange(int(len(x) * SR / sr)) * sr / SR, np.arange(len(x)), x)
     i = int(t * SR)
-    s = s[:len(mix) - i]
-    mix[i:i + len(s)] += s * g
+    voice[i:i + len(x)] += x[:len(voice) - i]
+voice = voice[:N]
+
+pad = np.zeros(N + SR * 12)
+CHORDS = [(130.8, 196.0, 329.6, 392.0), (110.0, 164.8, 261.6, 329.6), (87.3, 174.6, 261.6, 349.2), (98.0, 196.0, 293.7, 392.0)]
+L = 9.0
+n = int(L * 1.45 * SR)
+t = np.arange(n) / SR
+env = np.sin(np.pi * np.arange(n) / n) ** 1.3
+for k in range(int(C["total"] / L) + 1):
+    s = sum(np.sin(2 * np.pi * f * d * t + j) * a * (1 if m == 1 else .22) / m
+            for j, f in enumerate(CHORDS[k % 4]) for d, a in ((.998, .5), (1.002, .5)) for m in (1, 2))
+    i = int(max(0, k * L - 2) * SR)
+    pad[i:i + n] += s * env
+pad = pad[:N]
+pad /= abs(pad).max()
 
 
-def bell(f, d=1.1):
-    t = np.arange(int(SR * d * 4)) / SR
-    s = sum(a * np.sin(2 * np.pi * f * r * t) * np.exp(-t / (d * q)) for r, a, q in ((1, 1, 1), (2.0, .35, .6), (2.76, .2, .4), (5.4, .06, .15)))
-    return s * np.minimum(1, t / .004)
+def bell(f):
+    q = np.arange(SR * 3) / SR
+    return (np.sin(2 * np.pi * f * q) * np.exp(-q / .9) + .3 * np.sin(2 * np.pi * 2.76 * f * q) * np.exp(-q / .3)) * np.minimum(1, q / .005)
 
 
-def pluck(f, d=3.2):
-    """가야금처럼 뜯는 소리 (Karplus-Strong)"""
-    p = int(SR / f)
-    buf = np.convolve(rng.uniform(-1, 1, p), np.ones(6) / 6, "same")
-    rows = [buf]
-    for _ in range(int(SR * d / p)):
-        b = rows[-1]
-        rows.append(.4985 * (b + np.roll(b, 1)))
-    s = np.concatenate(rows)
-    return s / abs(s).max() * np.exp(-np.arange(len(s)) / (SR * 1.3))
+fx = np.zeros(N + SR * 4)
+for k, s in enumerate(C["starts"]):                       # 띠가 바뀔 때 작은 종 하나
+    b = bell((523.3, 587.3, 659.3, 784.0)[k % 4]); i = int(s * SR); fx[i:i + len(b)] += b
 
-
-def wind(n):
-    m = n // 64 + 2
-    x = np.fft.rfft(rng.standard_normal(n))
-    f = np.fft.rfftfreq(n, 1 / SR)
-    y = np.fft.irfft(x * np.exp(-((np.log(f + 1) - np.log(420)) / .6) ** 2), n)
-    slow = np.interp(np.arange(n), np.arange(0, n + SR * 4, SR * 4), rng.uniform(.35, 1, n // (SR * 4) + 2)[:len(np.arange(0, n + SR * 4, SR * 4))])
-    return y / abs(y).max() * slow
-
-
-mix[:N] += wind(N) * .05
-PENTA = [196.0, 220.0, 261.6, 293.7, 329.6, 392.0, 440.0, 523.3]     # 솔라도레미
-k = 4
-t = 1.2
-while t < starts[-1] - 3:
-    k = int(np.clip(k + rng.integers(-2, 3), 0, len(PENTA) - 1))
-    put(pluck(PENTA[k]), t, .13)
-    if rng.random() < .3:
-        put(pluck(PENTA[max(0, k - 2)]), t + .28, .09)
-    t += rng.choice([1.5, 2.25, 3.0])
-
-SCALE = [523.3, 587.3, 659.3, 784.0, 880.0, 1046.5]
-put(bell(523.3), .05, .22)
-put(bell(784.0), .35, .18)
-for i, s in enumerate(starts[1:-2]):
-    put(bell(SCALE[(i * 2) % 6]), s + .05, .2)
-for i, n in enumerate(cfg["stars"]):                                 # 별이 켜질 때 작게 또롱
-    for j in range(n):
-        put(bell(1046.5 * [1, 1.122, 1.26, 1.498, 1.682][j], .22), starts[2 + i] + .4 + j * .16, .05)
-for i, f in enumerate((523.3, 659.3, 784.0, 1046.5)):                # 마지막 띠 공개
-    put(bell(f, 1.4), starts[-2] + .85 + i * .1, .2)
-
-mix = mix[:N]
-mix[-int(SR * 1.2):] *= np.linspace(1, 0, int(SR * 1.2))
-mix = np.tanh(mix * 3.2)
-mix *= .84 / abs(mix).max()
-with wave.open(out, "wb") as w:
-    w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
-    w.writeframes((mix * 32767).astype("<i2").tobytes())
+w = int(.25 * SR)                                         # 말할 때는 배경 소리를 줄임
+e = np.sqrt(np.convolve(voice ** 2, np.ones(w) / w, "same"))
+duck = 1 - .55 * np.clip(e / .05, 0, 1)
+mix = voice + pad * .045 * duck + fx[:N] * .03
+mix[-int(1.5 * SR):] *= np.linspace(1, 0, int(1.5 * SR))
+mix *= .85 / max(.85, abs(mix).max())
+wavfile.write(out / "sound.wav", SR, (mix * 32767).astype(np.int16))
