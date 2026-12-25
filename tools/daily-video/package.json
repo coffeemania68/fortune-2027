@@ -1,0 +1,6 @@
+{
+  "name": "daily-tti-video",
+  "private": true,
+  "description": "매일 띠별 운세 영상(틱톡 9:16) 생성기",
+  "dependencies": { "pretendard": "1.3.9", "@fontsource/noto-serif-kr": "^5.2.0" }
+}

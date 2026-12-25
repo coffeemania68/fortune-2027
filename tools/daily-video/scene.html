@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko"><meta charset="utf-8">
+<link rel="stylesheet" href="node_modules/@fontsource/noto-serif-kr/900.css">
+<style>
+@font-face{font-family:P;src:url(node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2);font-weight:45 920}
+*{box-sizing:border-box;margin:0}
+body{width:1080px;height:1920px;overflow:hidden;background:#000;font-family:P;color:#fff;word-break:keep-all;position:relative}
+.bg{position:absolute;inset:0;overflow:hidden}
+.bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform,opacity}
+.ov{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.62),rgba(0,0,0,.6) 70%,rgba(0,0,0,.5))}
+canvas{position:absolute;inset:0}
+/* 글자는 가로 60~890, 세로 170~1490 안에만 (틱톡 버튼·캡션 자리를 비움) */
+.s{position:absolute;left:60px;top:170px;width:830px;height:1320px;display:none;flex-direction:column;text-shadow:0 2px 14px rgba(0,0,0,.65)}
+.serif{font-family:"Noto Serif KR";font-weight:900;letter-spacing:-.045em}
+.gold{color:#F5CF85}
+.top{display:flex;justify-content:space-between;font-size:46px;font-weight:700;color:#EBC27A;line-height:1.2}
+.who{display:flex;align-items:center;gap:36px;margin-top:26px}
+.pic{border-radius:50%;overflow:hidden;flex:none;border:6px solid #EBC27A;background:#f6e6cf}
+.pic i{display:block;width:100%;height:100%;background:url(../../img/zodiac.webp);background-size:432% 324%}
+.who .pic{width:300px;height:300px}
+.name{font-size:150px;line-height:1.1;white-space:nowrap}
+.stars{display:flex;gap:10px;margin-top:22px}
+.stars svg{width:78px;height:78px}
+.years{font-size:66px;font-weight:800;margin-top:30px;white-space:nowrap;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.years em{font-style:normal;font-weight:600;opacity:.5;margin:0 8px}
+.box{margin-top:28px;border:4px solid #EBC27A;border-radius:30px;background:rgba(0,0,0,.5);padding:30px 38px 34px;min-height:340px;display:flex;flex-direction:column;justify-content:center;font-size:60px;font-weight:800;line-height:1.3;letter-spacing:-.025em;text-wrap:balance}
+.warn .box{background:rgba(126,14,36,.88);border-color:#D9485D}
+.luck{display:flex;gap:20px;margin-top:26px;font-size:52px;font-weight:800;white-space:nowrap}
+.luck div{flex:1;background:rgba(0,0,0,.5);border-radius:24px;padding:20px 28px 24px;line-height:1.25}
+.luck small,.care small{display:block;font-size:44px;font-weight:700;color:#EBC27A}
+.sw{display:inline-block;width:46px;height:46px;border-radius:50%;border:3px solid #fff;vertical-align:-6px;margin-right:14px}
+.care{margin-top:26px;font-size:50px;font-weight:700;line-height:1.3;white-space:nowrap;letter-spacing:-.03em}
+.row{margin-top:auto;display:flex;justify-content:space-between}
+.row .pic{width:62px;height:62px;border-width:0;opacity:.42}
+.row .pic.done{opacity:.8}
+.row .pic.on{opacity:1;outline:6px solid #F5CF85}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px 14px;justify-items:center;margin-top:46px}
+.grid .pic{width:194px;height:194px;border-width:4px}
+</style>
+<div class="bg"></div><div class="ov"></div><canvas width="1080" height="1920"></canvas><div id="scenes"></div>
+<script>
+const SW={"빨간색":"#d6202f","주황색":"#f0801f","노란색":"#f5cf2e","초록색":"#2f9b4d","하늘색":"#7cc8f2","파란색":"#2560c9","보라색":"#7d46b5","분홍색":"#f49bb8","흰색":"#fff","베이지색":"#e6d3ae","금색":"#d8a636","남색":"#1c2c62"};
+const pic=(a,c="",st="")=>`<div class="pic ${c}" style="${st}"><i style="background-position:${((a%4)*160+80-74.07)/(640-148.15)*100}% ${(Math.floor(a/4)*160+80-74.07)/(480-148.15)*100}%"></i></div>`;
+const star=`<svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.7l-6.3 3.5L7 14.1 1.8 9.2l7.1-.9z" fill="rgba(255,255,255,.18)" stroke="#EBC27A" stroke-width="1"/><path class="f" d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.7l-6.3 3.5L7 14.1 1.8 9.2l7.1-.9z" fill="#F5CF85" style="transform-origin:center"/></svg>`;
+const HAN=["","한","두","세","네","다섯","여섯","일곱"];
+/* data-in: 장면이 시작된 뒤 나타나는 시각(초). 없으면 처음부터 보임 */
+window.setup=async(D,BG,T)=>{
+  const N=i=>D.signs[i].name+"띠", date=`${D.m}월 ${D.d}일 ${D.w}요일`;
+  const H=[];
+  H.push(`<div class="serif gold" style="font-size:124px;line-height:1.15;white-space:nowrap">${D.m}월 ${D.d}일</div>
+    <div class="serif" style="font-size:114px;line-height:1.25;white-space:nowrap">띠별 오늘의 운세</div>
+    <div class="grid">${D.signs.map(s=>pic(s.a)).join("")}</div>
+    <div style="margin-top:auto;font-size:70px;font-weight:800;line-height:1.3">오늘 가장 기운 좋은 띠는<br><span class="gold">맨 끝에 나와요</span></div>`);
+  H.push(`<div class="top"><span>${date}</span><span>${D.ilj}일</span></div>
+    <div class="serif gold" style="font-size:150px;line-height:1.2;margin-top:26px">오늘의 총운</div>
+    <div class="box" style="font-size:66px;padding:48px 44px;gap:34px" data-in=".3"><p>${D.total[0]}</p><p data-in="3">${D.total[1]}</p></div>
+    <div style="margin-top:auto;font-size:62px;font-weight:800;line-height:1.4" data-in="5.6">기운 좋은 띠 <span class="gold">${HAN[D.good.length]} 띠</span><br>천천히 갈 띠 <span style="color:#FF8C9B">${HAN[D.bad.length]} 띠</span><br>내 띠는 어느 쪽일까요?</div>`);
+  D.signs.forEach((s,i)=>H.push(`<div class="top"><span>${date}</span><span>${i+1} / 12</span></div>
+    <div class="who">${pic(s.a,"bob")}<div><div class="serif name gold"${s.name.length>2?` style="font-size:126px"`:""}>${s.name}띠</div><div class="stars" data-n="${s.stars}">${star.repeat(5)}</div></div></div>
+    <div class="years">${s.years.join("<em>·</em>")}년생</div>
+    <div class="box" data-in=".45">${s.line.split(/(?<=\.) /).map(x=>`<p>${x}</p>`).join("")}</div>
+    <div class="luck" data-in="1.5"><div><small>행운의 숫자</small>${s.nums.join(", ")}</div><div><small>행운의 색</small><i class="sw" style="background:${SW[s.color]}"></i>${s.color}</div></div>
+    <div class="care" data-in="2.2"><small>조심할 것</small>${s.care}</div>
+    <div class="row">${D.signs.map((q,k)=>pic(q.a,k===i?"on":k<i?"done":"")).join("")}</div>`));
+  const [b,...g]=D.good;
+  H.push(`<div class="top"><span>${date}</span></div>
+    <div class="serif" style="font-size:86px;line-height:1.25;margin-top:16px;white-space:nowrap">오늘 가장 기운 좋은 띠</div>
+    <div class="who" style="margin-top:30px" data-in=".9">${pic(b,"bob")}<div class="serif gold" style="font-size:${[200,165,126][N(b).length-2]}px;white-space:nowrap">${N(b)}</div></div>
+    <div style="font-size:52px;font-weight:700;margin-top:34px;line-height:1.45" data-in="2">함께 좋은 띠 <b class="gold">${g.map(N).join(", ")}</b><br>천천히 갈 띠 <b style="color:#FF8C9B">${D.bad.map(N).join(", ")}</b></div>
+    <div class="box" style="min-height:0;font-size:60px;padding:34px 38px 38px" data-in="3.2"><p>몇 년생, 무슨 띠세요?<br><span class="gold">댓글로 남겨 주세요</span></p></div>
+    <div style="margin-top:auto;font-size:56px;font-weight:800;line-height:1.35" data-in="4.6">내일 운세도 저녁에 올려요<br><span class="gold">팔로우하고 받아 보세요</span></div>
+    <div style="font-size:46px;font-weight:700;margin-top:20px;white-space:nowrap;letter-spacing:-.02em" data-in="5.4">무료 사주 saju.mypawstory.com<br>재미로 보는 운세예요</div>`);
+  scenes.innerHTML=H.map((h,i)=>`<div class="s ${i>1&&i<14&&D.signs[i-2].kind==="bad"?"warn":""}">${h}</div>`).join("");
+  document.querySelector(".bg").innerHTML=BG.map(u=>`<img src="${u}">`).join("");
+  await document.fonts.ready;
+  await Promise.all([...document.images].map(i=>i.decode()));
+  for(const f of ['900 100px "Noto Serif KR"','800 60px P']) await document.fonts.load(f,scenes.textContent);
+  const st=[0];T.forEach(x=>st.push(st.at(-1)+x));const total=st.at(-1);
+  const S=[...document.querySelectorAll(".s")],B=[...document.querySelectorAll(".bg img")];
+  const ease=x=>{x=Math.max(0,Math.min(1,x));return 1-(1-x)**3}, sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+  /* 눈: 전체 길이로 이어지게 난수 고정 */
+  let r=7;const rnd=()=>(r=r*16807%2147483647)/2147483647;
+  const F=Array.from({length:70},()=>({x:rnd()*1080,y:rnd()*2000,v:70+rnd()*110,z:2+rnd()*4.5,p:rnd()*6.3,o:.25+rnd()*.45}));
+  const c=document.querySelector("canvas").getContext("2d");
+  const per=total/B.length;
+  window.frame=t=>{
+    B.forEach((im,k)=>{const o=(k?sm((t-k*per+.6)/1.2):1);im.style.opacity=o;const u=(t-k*per)/per;im.style.transform=`scale(${1.06+.1*u})`;im.style.display=(o===0||t>(k+1)*per+.7)?"none":""});
+    c.clearRect(0,0,1080,1920);c.fillStyle="#fff";
+    for(const f of F){const y=(f.y+f.v*t)%2000-40,x=f.x+Math.sin(t*.7+f.p)*26;c.globalAlpha=f.o;c.beginPath();c.arc(x,y,f.z,0,7);c.fill()}
+    S.forEach((s,i)=>{const u=t-st[i],on=u>=0&&(u<T[i]||i===S.length-1);s.style.display=on?"flex":"none";if(!on)return;
+      const out=i<S.length-1?sm((u-T[i]+.3)/.3):0,inn=i?ease(u/.4):1;
+      s.style.opacity=Math.min(inn,1-out);s.style.transform=`translateX(${(1-inn)*60}px)`;
+      s.querySelectorAll("[data-in]").forEach(e=>{const k=ease((u-e.dataset.in)/.5);e.style.opacity=k;e.style.transform=`translateY(${(1-k)*26}px)`});
+      s.querySelectorAll(".bob").forEach(e=>e.style.transform=`translateY(${Math.sin(u*1.9)*7}px) rotate(${Math.sin(u*1.3)*2}deg)`);
+      s.querySelectorAll(".stars").forEach(e=>e.querySelectorAll(".f").forEach((p,k)=>{const g=k<+e.dataset.n?ease((u-.35-k*.16)/.3):0;p.style.transform=`scale(${g})`}));
+    });
+  };
+};
+/* 글자 요소가 안전 영역 밖으로 나가거나 넘치는지 검사 */
+window.overflow=()=>{const bad=[];document.querySelectorAll(".s").forEach((s,i)=>{const d=s.style.display;s.style.display="flex";const tr=s.style.transform;s.style.transform="none";
+  s.querySelectorAll("*").forEach(e=>{const q=e.getBoundingClientRect();if(e.closest(".pic")||e.closest("svg"))return;if(q.right>891||q.left<59||q.top<169||q.bottom>1491||e.scrollWidth>e.clientWidth+1&&e.clientWidth)bad.push([i,e.textContent.slice(0,14),Math.round(q.right),Math.round(q.bottom)])});
+  const k=[...s.children];for(let j=1;j<k.length;j++){const a=k[j-1].getBoundingClientRect(),b=k[j].getBoundingClientRect();if(b.top<a.bottom+8&&j>1)bad.push([i,"붙음",j,Math.round(b.top-a.bottom)])}
+  s.style.display=d;s.style.transform=tr});return bad};
+</script>
+</html>
