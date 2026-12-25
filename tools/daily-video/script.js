@@ -16,7 +16,7 @@ exports.dayScript = ymd => {
     scenes: [
       { head: `${D.m}월 ${D.d}일\n오늘의 운세`, say: `${month(D.m)} ${sino(D.d)}일, 오늘의 운세.`, texts: D.total },
       ...D.signs.map(s => ({ head: `${s.name} 운세`, sub: s.years.join(" · ") + "년생", say: `${s.name} 운세.`, texts: s.text })),
-      { head: "무슨 띠세요?", say: "무슨 띠세요?", texts: ["댓글로 남겨 주세요.", "내일 운세도 저녁에 올려 드릴게요."] }
+      { head: "무슨 띠세요?", say: "무슨 띠세요?", texts: ["댓글로 남겨 주세요.", "내일 운세도 아침에 올려 드릴게요."] }
     ],
     caption: `내 띠로 보는 ${D.m}월 ${D.d}일 하루 운세예요.
 "${D.best.text[0].replace(/ 날이에요\.$/, "")}" 띠는 누구일까요?
