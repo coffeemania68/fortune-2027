@@ -9,18 +9,25 @@ exports.speakable = t => t.replace(/\d{4}/g, n => (n[0] > 1 ? NUM[n[0]] : "") + 
 const month = m => ({ 6: "유", 10: "시" }[m] || sino(m)) + "월";
 const sentences = t => t.split(/(?<=[.?!]) /);
 
+/* 끝인사는 날마다 하나씩 바뀜 */
+const HELLO = ["하루 시작을 저희와 함께해요.", "내일 아침도 저희와 같이 시작해요.", "아침마다 운세 하나로 같이 시작해요."];
+
 exports.dayScript = ymd => {
-  const D = day(ymd);
+  const D = day(ymd), nth = Math.floor((Date.parse(ymd) - Date.parse("2026-12-27")) / 864e5);
   return {
-    name: `오늘의운세_${ymd}`, stem: D.stem, turn: Math.floor((Date.parse(ymd) - Date.parse("2026-12-27")) / 864e6),
+    name: `오늘의운세_${ymd}`, month: D.m, turn: D.d + (D.m === 12 ? 3 : 6),
     scenes: [
       { head: `${D.m}월 ${D.d}일\n오늘의 운세`, say: `${month(D.m)} ${sino(D.d)}일, 오늘의 운세.`, texts: D.total },
       ...D.signs.map(s => ({ head: `${s.name} 운세`, sub: s.years.join(" · ") + "년생", say: `${s.name} 운세.`, texts: s.text })),
-      { head: "무슨 띠세요?", say: "무슨 띠세요?", texts: ["댓글로 남겨 주세요.", "내일 운세도 아침에 올려 드릴게요."] }
+      { head: "무슨 띠세요?", say: "무슨 띠세요?", texts: ["댓글로 남겨 주세요."] },
+      { head: "내 생일로 보는\n2027년 운세", sub: "saju.mypawstory.com", say: "내 생일로 보는 이천이십칠년 운세.", texts: ["무료 앱에서 볼 수 있어요."] },
+      { head: "매일 아침 6시에\n올라와요", say: "매일 아침 여섯 시에 올라와요.", texts: [HELLO[nth % HELLO.length], "팔로우와 좋아요 부탁드려요."] }
     ],
     caption: `내 띠로 보는 ${D.m}월 ${D.d}일 하루 운세예요.
 "${D.best.text[0].replace(/ 날이에요\.$/, "")}" 띠는 누구일까요?
 무슨 띠세요? 댓글로 남겨 주세요.
+매일 아침 6시에 올라와요. 팔로우하고 하루를 같이 시작해요.
+내 생일로 보는 2027년 운세는 saju.mypawstory.com 에서 무료로 볼 수 있어요.
 1월생과 2월 4일 전 생일은 앞의 띠로 보세요. 재미로 보는 운세이고, 목소리는 AI로 만들었어요.
 #오늘의운세 #띠별운세 #${D.m}월${D.d}일운세 #사주
 `
@@ -44,7 +51,7 @@ exports.yearScript = born => {
     return { head: `${k + 2}월`, say: `${month(k + 2)}.`, texts: sentences(site.SIP_MONTH[s]) };
   });
   return {
-    name: `2027년운세_${y}년생`, stem, turn: Math.floor(y / 10),
+    name: `2027년운세_${y}년생`, month: 1, turn: y,
     scenes: [
       { head: `${who}\n2027년 운세`, say: `${born10}년생 ${T.name}띠, 이천이십칠년 운세.`, texts: sentences(plain(tti[1][sip])) },
       { head: "새해 흐름", say: "새해 흐름.", texts: T.total },

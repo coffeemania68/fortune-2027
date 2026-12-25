@@ -7,23 +7,18 @@ const { dayScript, yearScript, speakable } = require("./script");
 
 const FPS = 30, WORKERS = 4;
 const BG_DIR = process.env.BG_DIR || "/mnt/project-files/daily-fortune/bg";
-/* 그날 천간(총운 문장)에 어울리는 풍경 두 장씩. 모두 Pexels 무료 사진(파일 이름 = 사진 번호) */
-const BG = [
-  [801787, 4946941],     // 갑 큰 나무
-  [19884626, 19866107],  // 을 풀, 갈대
-  [10447062, 28386095],  // 병 해
-  [41691854, 35169195],  // 정 은은한 빛
-  [28489253, 10828625],  // 무 큰 산
-  [38196911, 11037055],  // 기 들판
-  [19562918, 30814754],  // 경 바위산, 곧은 숲
-  [31407306, 20866657],  // 신 맑은 눈
-  [104672, 10819629],    // 임 큰물
-  [32176282, 39370299]   // 계 물안개
-];
+/* 달마다 배경 사진과 작은 글씨 색을 바꿈. 사진은 하루에 하나씩 돌아감. 모두 Pexels 무료 사진(파일 이름 = 사진 번호).
+   저녁에 올리는 태어난 해별 카드(cards-2027/tiktok-9x16/src/bg)와 겹치지 않는 사진만 씀 */
+const MONTHS = {
+  12: { color: "#FFE08A", photos: [19884626, 28386095, 32176282, 35169195, 19866107] },                      // 금빛 노을과 갈대
+  1: { color: "#BFE9FF", photos: [28489253, 801787, 104672, 10828625, 20866657, 41691854, 10819629] }        // 푸른 하늘과 흰 눈
+};
 const GAP = { head: .45, say: .4, scene: .9 };       // 이름 뒤, 문장 사이, 띠와 띠 사이 쉬는 시간(초)
 
 const opt = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const what = process.argv[2], S = /^\d{4}$/.test(what) ? yearScript(what) : dayScript(what), { scenes } = S;
+const look = MONTHS[S.month];
+if (!look) { console.error(`${S.month}월 배경이 아직 없어요. build.js 의 MONTHS 에 사진과 색을 넣어 주세요.`); process.exit(1); }
 const out = path.join(__dirname, "out", what);
 const run = (cmd, args) => execFileSync(cmd, args, { stdio: "inherit" });
 
@@ -49,13 +44,13 @@ function timeline(dur) {
   fs.mkdirSync(out, { recursive: true });
   const stills = process.argv.includes("--stills"), silent = process.argv.includes("--silent");
   const T = timeline(stills || silent ? scenes.flatMap(s => [s.say, ...s.texts]).map(t => t.length / 6) : speak());
-  const photo = "file://" + path.join(BG_DIR, BG[S.stem][S.turn % 2] + ".jpg");
+  const photo = "file://" + path.join(BG_DIR, look.photos[S.turn % look.photos.length] + ".jpg");
   const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
   const open = async () => {
     const p = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
     p.on("pageerror", e => { throw e; });
     await p.goto("file://" + path.join(__dirname, "scene.html"));
-    await p.evaluate(([l, b]) => setup(l, b), [T.list, photo]);
+    await p.evaluate(([l, b, c]) => setup(l, b, c), [T.list, photo, look.color]);
     return p;
   };
   const first = await open(), bad = await first.evaluate(() => overflow());
