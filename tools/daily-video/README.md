@@ -8,6 +8,7 @@ npm install && pip install supertonic scipy numpy      # 처음 한 번 (글꼴,
 node build.js 2026-12-28           # 매일 운세: 총운 + 열두 띠
 node build.js 1958                 # 태어난 해별 2027년 운세
 node build.js 1958 --stills        # 목소리 없이 화면만 먼저 보기
+node build.js 1958 --silent        # 목소리 없이 배경 소리만 넣은 영상
 ```
 
 결과는 `out/<날짜 또는 해>/`에 영상, 표지, 설명글로 나와요. Playwright(크로미움)와 ffmpeg가 필요해요.

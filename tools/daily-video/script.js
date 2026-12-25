@@ -15,13 +15,13 @@ exports.dayScript = ymd => {
     name: `오늘의운세_${ymd}`, stem: D.stem, turn: Math.floor((Date.parse(ymd) - Date.parse("2026-12-27")) / 864e6),
     scenes: [
       { head: `${D.m}월 ${D.d}일\n오늘의 운세`, say: `${month(D.m)} ${sino(D.d)}일, 오늘의 운세.`, texts: D.total },
-      ...D.signs.map(s => ({ head: s.name, sub: s.years.join(" · ") + "년생", say: `${s.name}.`, texts: s.text })),
+      ...D.signs.map(s => ({ head: `${s.name} 운세`, sub: s.years.join(" · ") + "년생", say: `${s.name} 운세.`, texts: s.text })),
       { head: "무슨 띠세요?", say: "무슨 띠세요?", texts: ["댓글로 남겨 주세요.", "내일 운세도 저녁에 올려 드릴게요."] }
     ],
     caption: `내 띠로 보는 ${D.m}월 ${D.d}일 하루 운세예요.
 "${D.best.text[0].replace(/ 날이에요\.$/, "")}" 띠는 누구일까요?
 무슨 띠세요? 댓글로 남겨 주세요.
-1월생과 2월 4일 전 생일은 앞의 띠로 보세요. 재미로 보는 운세예요.
+1월생과 2월 4일 전 생일은 앞의 띠로 보세요. 재미로 보는 운세이고, 목소리는 AI로 만들었어요.
 #오늘의운세 #띠별운세 #${D.m}월${D.d}일운세 #사주
 `
   };
@@ -56,7 +56,7 @@ exports.yearScript = born => {
     ],
     caption: `${who}, 2027년 정미년 운세예요. 2월부터 12월까지 달마다 봐요.
 ${yy}년생이세요? 댓글로 남겨 주세요. 가족 중에 있으면 보내 주세요.
-1월생과 2월 4일 전 생일은 앞의 띠로 보세요. 재미로 보는 운세예요.
+1월생과 2월 4일 전 생일은 앞의 띠로 보세요. 재미로 보는 운세이고, 목소리는 AI로 만들었어요.
 #${yy}년생 #${T.name}띠 #2027년운세 #신년운세
 `
   };

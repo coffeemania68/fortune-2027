@@ -1,5 +1,5 @@
 /* 사용법: node build.js 2026-12-28 (매일 운세) 또는 node build.js 1958 (태어난 해별 2027년 운세)
-   [--voice F1] [--speed 0.95] [--stills]   →  out/<날짜 또는 해>/
+   [--voice F1] [--speed 0.95] [--stills | --silent]   →  out/<날짜 또는 해>/
    준비: npm install, pip install supertonic scipy, playwright(전역), ffmpeg. 배경 사진 폴더는 BG_DIR */
 const fs = require("fs"), path = require("path"), { spawn, execFileSync } = require("child_process");
 const { chromium } = require("playwright");
@@ -47,8 +47,8 @@ function timeline(dur) {
 }
 (async () => {
   fs.mkdirSync(out, { recursive: true });
-  const stills = process.argv.includes("--stills");
-  const T = timeline(stills ? scenes.flatMap(s => [s.say, ...s.texts]).map(t => t.length / 6) : speak());
+  const stills = process.argv.includes("--stills"), silent = process.argv.includes("--silent");
+  const T = timeline(stills || silent ? scenes.flatMap(s => [s.say, ...s.texts]).map(t => t.length / 6) : speak());
   const photo = "file://" + path.join(BG_DIR, BG[S.stem][S.turn % 2] + ".jpg");
   const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
   const open = async () => {
@@ -88,11 +88,11 @@ function timeline(dur) {
   await browser.close();
 
   fs.writeFileSync(`${out}/list.txt`, parts.map(p => `file '${p}'\n`).join(""));
-  fs.writeFileSync(`${out}/cues.json`, JSON.stringify({ total: T.total, cues: T.cues, starts: T.list.map(s => s.start) }));
+  fs.writeFileSync(`${out}/cues.json`, JSON.stringify({ total: T.total, cues: silent ? [] : T.cues, starts: T.list.map(s => s.start) }));
   run("python3", [path.join(__dirname, "sound.py"), out]);
-  const mp4 = `${out}/${S.name}.mp4`;
+  const mp4 = `${out}/${S.name}${silent ? "_목소리없음" : ""}.mp4`;
   run("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", `${out}/list.txt`, "-i", `${out}/sound.wav`,
-    "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", "loudnorm=I=-15:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", mp4]);
+    "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", `loudnorm=I=${silent ? -22 : -15}:TP=-1.5:LRA=11`, "-ar", "48000", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", mp4]);
   fs.writeFileSync(`${out}/설명글.txt`, S.caption);
   for (const f of [...parts, `${out}/list.txt`, `${out}/sound.wav`]) fs.unlinkSync(f);
   console.log(mp4, T.total.toFixed(1) + "초");
