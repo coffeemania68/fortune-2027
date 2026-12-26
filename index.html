@@ -33,7 +33,7 @@
 <link rel="canonical" href="https://saju.mypawstory.com/">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "2027 토정비결 · 신년운세", "url": "https://saju.mypawstory.com/", "inLanguage": "ko-KR"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "2027 토정비결 · 신년운세 무료 풀이", "url": "https://saju.mypawstory.com/", "description": "생년월일로 보는 2027 토정비결과 정미년 신년운세, 오늘의 운세, 꿈해몽 찾기", "applicationCategory": "LifestyleApplication", "operatingSystem": "Web", "inLanguage": "ko-KR", "image": "https://saju.mypawstory.com/img/og-share.jpg", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}</script>
-<link rel="stylesheet" href="css/common.css?v=20261225">
+<link rel="stylesheet" href="css/common.css?v=20261226">
 <style>
   :root{--bg:#fff8ee;--card:#ffffff;--card2:#f7eddc;--text:#2b2220;--sub:#3f3631;--accent:#b4440f;--accent2:#d9822b;--line:#e3d2b8;--good:#1f8a55;--mid:#2f6fb8;--low:#c4452f}
   *{box-sizing:border-box}
@@ -231,7 +231,7 @@
   .chips7 a{grid-column:span 3;display:flex;align-items:center;justify-content:center;text-align:center;min-height:56px;padding:4px 4px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--text);font-size:18px;font-weight:700;line-height:1.25;text-decoration:none;word-break:keep-all}
   .chips7 a:nth-child(n+5){grid-column:span 4}
   .chips7 a.on{background:var(--accent);border-color:var(--accent);color:#fff}
-  .progwrap{position:sticky;top:calc(var(--hdrH,60px) + var(--cpbH,0px));z-index:20;margin:0 -16px 12px}
+  .progwrap{position:sticky;top:var(--cpbH,0px);z-index:20;margin:0 -16px 12px}
   .prog{height:10px;background:var(--card2);border-bottom:1px solid var(--line)}
   .prog i{display:block;height:100%;width:0;background:var(--accent)}
   .actbar{position:fixed;left:0;right:0;z-index:24;bottom:calc(64px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 12px;background:var(--bg);border-top:1px solid var(--line)}
@@ -267,9 +267,6 @@
   .pgrid button.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .pgrid .ph{grid-column:1/-1;font-size:17px;font-weight:700;color:var(--sub);margin:8px 0 0}
   .pgrid .ph:first-child{margin-top:0}
-  .actbar.three{grid-template-columns:1fr 1.3fr 1fr;gap:6px}
-  .actbar.three .btn{font-size:17px;padding:6px 4px;line-height:1.25}
-  .actbar.three #aSpeak{background:#fff;border:2px solid var(--accent);color:var(--accent)}
   .plist{display:grid;gap:8px;margin:10px 0 4px}
   .plist a{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:66px;padding:8px 14px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--text);text-decoration:none}
   .plist a b{font-size:21px;line-height:1.3}
@@ -282,7 +279,7 @@
   .bmsg p:empty,.bmsg div:empty{display:none}
   body.has-birth{padding-bottom:calc(270px + env(safe-area-inset-bottom))}
   body.has-act{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
-  html{scroll-padding-bottom:200px}
+  html{scroll-padding-bottom:96px}
   .actbar,.bnav{box-shadow:0 -8px 14px -6px rgba(90,60,20,.22)}
   body.kb .bnav{display:none}
   body.kb .actbar{bottom:0}
@@ -448,11 +445,13 @@
 </main>
 <footer class="pfoot"><a href="/privacy.html">개인정보처리방침</a></footer>
 
-<!-- 답지·오늘 운세 아래 고정 버튼 -->
-<div class="actbar hidden" id="actbar">
+<!-- 더보기 메뉴 (아래 탭 줄의 ☰ 더보기로 펼침) -->
+<div class="moremenu hidden" id="moreMenu" role="menu" aria-label="더보기">
+  <h3>더보기</h3>
   <button class="btn" id="aSpeak" type="button">소리로 듣기</button>
   <button class="btn hidden" id="aHome" type="button">처음으로 가기</button>
   <button class="btn ghost" id="aShare" type="button">결과 공유하기</button>
+  <button class="btn ghost" id="moreClose" type="button">닫기</button>
 </div>
 
 <!-- 생년월일 화면: 날짜가 맞으면 '운세 보기' (아래 고정) -->
@@ -464,6 +463,7 @@
   <a href="#/year" data-nav="year">신년운세</a>
   <a href="#/today" data-nav="today">오늘 운세</a>
   <a href="gunghap.html" data-nav="gunghap">궁합</a>
+  <button type="button" id="moreBtn" class="hidden" aria-expanded="false" aria-controls="moreMenu"><span class="bars" aria-hidden="true">☰</span>더보기</button>
 </nav>
 
 <!-- 다른 풀이 보기 시트 -->
@@ -495,6 +495,6 @@
 <script src="js/tojeong.js?v=20261225"></script>
 <script src="js/saju.js?v=20261225"></script>
 <script src="js/gatefx.js?v=20261225"></script>
-<script src="js/app.js?v=20261225"></script>
+<script src="js/app.js?v=20261226"></script>
 </body>
 </html>
