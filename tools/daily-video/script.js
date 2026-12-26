@@ -1,0 +1,77 @@
+/* 영상 한 편의 장면 목록. dayScript: 매일 총운+열두 띠, yearScript: 태어난 해 하나의 2027년 운세 */
+const path = require("path"), { execFileSync } = require("child_process");
+const day = require("./data"), { site } = day, toFormal = require("./formal");
+
+const NUM = ["", "일", "이", "삼", "사", "오", "육", "칠", "팔", "구"];
+const sino = n => (n > 19 ? NUM[Math.floor(n / 10)] : "") + (n > 9 ? "십" : "") + NUM[n % 10];
+/* 목소리가 숫자를 바르게 읽도록 한글로 바꿈: 2025년 → 이천이십오년 */
+exports.speakable = t => t.replace(/\d{4}/g, n => (n[0] > 1 ? NUM[n[0]] : "") + "천" + (n[1] > 0 ? NUM[n[1]] + "백" : "") + sino(Number(n.slice(2)))).replace(/\d{1,2}/g, n => sino(Number(n)));
+const month = m => ({ 6: "유", 10: "시" }[m] || sino(m)) + "월";
+const sentences = t => t.split(/(?<=[.?!]) /);
+
+/* 올리는 곳마다 시간이 달라서 시간은 적지 않음. 끝인사는 날마다 하나씩 바뀜 */
+const HELLO = ["운세 하나로 하루를 같이 준비해요.", "다음 운세도 저희와 같이 봐요.", "하루 준비를 저희와 함께해요."];
+const HELLO_FORMAL = ["운세 하나로 하루를 준비해 보십시오.", "다음 운세도 저희와 함께 보십시오.", "하루 준비를 저희와 함께하십시오."];
+
+/* 스레드용은 전날 밤에 올라가므로 "오늘"과 "내일"을 언제 봐도 맞는 말로 */
+const anyDay = t => t.replace(/오늘/g, "이날").replace(/내일(?=로 | 쓸)/g, "다음 날");
+
+/* formal: 스레드용 (남자 목소리, 말끝은 "~합니다", 제목은 "띠별 운세") */
+exports.dayScript = (ymd, formal) => {
+  const D = day(ymd), nth = Math.floor((Date.parse(ymd) - Date.parse("2026-12-27")) / 864e5);
+  const F = formal ? t => toFormal(anyDay(t)) : t => t, title = formal ? "띠별 운세" : "오늘의 운세", hello = (formal ? HELLO_FORMAL : HELLO)[nth % HELLO.length];
+  const ask = formal ? "띠가 어떻게 되십니까?" : "무슨 띠세요?", meet = formal ? "뵙겠습니다" : "만나요";
+  return {
+    name: `오늘의운세_${ymd}`, month: D.m, turn: D.d + (D.m === 12 ? 3 : 6),
+    scenes: [
+      { head: `${D.m}월 ${D.d}일\n${title}`, say: `${month(D.m)} ${sino(D.d)}일, ${title}.`, texts: D.total.map(F) },
+      ...D.signs.map(s => ({ head: `${s.name} 운세`, sub: s.years.join(" · ") + "년생", say: `${s.name} 운세.`, texts: s.text.map(F) })),
+      { head: formal ? "띠가 어떻게\n되십니까?" : ask, say: ask, texts: [F("댓글로 남겨 주세요.")] },
+      { head: "내 생일로 보는\n2027년 운세", sub: "saju.mypawstory.com", say: "내 생일로 보는 이천이십칠년 운세.", texts: [F("무료 앱에서 볼 수 있어요.")] },
+      { head: `내일 같은 시간에\n${meet}`, say: `내일 같은 시간에 ${meet}.`, texts: [hello, formal ? "팔로우와 좋아요 부탁드립니다." : "팔로우와 좋아요 부탁드려요."] }
+    ],
+    caption: `내 띠로 보는 ${D.m}월 ${D.d}일 하루 운세${formal ? "입니다" : "예요"}.
+"${D.best.text[0].replace(/ 날이에요\.$/, "")}" 띠는 누구일까요?
+${ask} ${F("댓글로 남겨 주세요.")}
+내일 같은 시간에 ${meet}. ${formal ? "팔로우하고 하루를 준비해 보십시오" : "팔로우하고 하루를 같이 준비해요"}.
+${formal ? "더 자세한 내용은 프로필에 있는 무료 사주에서 꼭 보십시오. saju.mypawstory.com" : "내 생일로 보는 2027년 운세는 saju.mypawstory.com 에서 무료로 볼 수 있어요."}
+1월생과 2월 4일 전 생일은 ${F("앞의 띠로 보세요.")} 재미로 보는 운세이고, 목소리는 AI로 ${formal ? "만들었습니다" : "만들었어요"}.
+#오늘의운세 #띠별운세 #${D.m}월${D.d}일운세 #사주
+`
+  };
+};
+
+/* 내용은 사이트에 있는 글(tools/build_tti.py 의 띠별 풀이, js/saju.js 의 재물·월별 풀이)을 그대로 씁니다.
+   앱은 태어난 날까지 보지만 여기서는 태어난 해의 천간·지지만 봅니다. */
+exports.yearScript = born => {
+  const y = Number(born), stem = (y - 4) % 10, a = (y - 4) % 12, yy = String(y).slice(2);
+  const tti = JSON.parse(execFileSync("python3", ["-c",
+    "import json,sys; sys.path.insert(0, sys.argv[1]); import build_tti as T; print(json.dumps([T.ANIMALS[int(sys.argv[2])], T.YEAR_LINE]))",
+    path.join(__dirname, ".."), String(a)]));
+  /* 한자 괄호는 읽기 어려워 빼고, 새해 전에 올려도 맞도록 "올해·내년"을 바꿈 */
+  const plain = t => t.replace(/\([^)]*\)/g, "").replace(/올해/g, "새해").replace(/내년/g, "그다음 해").replace(/12띠/g, "열두 띠");
+  const T = Object.fromEntries(Object.entries(tti[0]).map(([k, v]) => [k, typeof v === "string" ? sentences(plain(v)) : v]));
+  const sip = site.sipOf(stem, 3), who = `${yy}년생 ${T.name}띠`;
+  const born10 = sino(Number(yy));
+  const months = Array.from({ length: 11 }, (_, k) => {
+    const s = site.sipOf(stem, (8 + k) % 10);
+    return { head: `${k + 2}월`, say: `${month(k + 2)}.`, texts: sentences(site.SIP_MONTH[s]) };
+  });
+  return {
+    name: `2027년운세_${y}년생`, month: 1, turn: y,
+    scenes: [
+      { head: `${who}\n2027년 운세`, say: `${born10}년생 ${T.name}띠, 이천이십칠년 운세.`, texts: sentences(plain(tti[1][sip])) },
+      { head: "새해 흐름", say: "새해 흐름.", texts: T.total },
+      { head: "돈", say: "돈.", texts: sentences(plain(site.SIP_MONEY[sip])) },
+      { head: "가족", say: "가족.", texts: T.home },
+      { head: "건강", say: "건강.", texts: T.health },
+      ...months,
+      { head: `${yy}년생이세요?`, say: `${born10}년생이세요?`, texts: ["댓글로 남겨 주세요.", "가족 중에 있으면 보내 주세요."] }
+    ],
+    caption: `${who}, 2027년 정미년 운세예요. 2월부터 12월까지 달마다 봐요.
+${yy}년생이세요? 댓글로 남겨 주세요. 가족 중에 있으면 보내 주세요.
+1월생과 2월 4일 전 생일은 앞의 띠로 보세요. 재미로 보는 운세이고, 목소리는 AI로 만들었어요.
+#${yy}년생 #${T.name}띠 #2027년운세 #신년운세
+`
+  };
+};
