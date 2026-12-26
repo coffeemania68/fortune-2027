@@ -17,7 +17,7 @@ const HELLO_FORMAL = ["운세 하나로 하루를 준비해 보십시오.", "다
 exports.dayScript = (ymd, formal) => {
   const D = day(ymd), nth = Math.floor((Date.parse(ymd) - Date.parse("2026-12-27")) / 864e5);
   const F = formal ? toFormal : t => t, hello = (formal ? HELLO_FORMAL : HELLO)[nth % HELLO.length];
-  const ask = formal ? "무슨 띠십니까?" : "무슨 띠세요?", meet = formal ? "뵙겠습니다" : "만나요";
+  const ask = formal ? "띠가 어떻게 되십니까?" : "무슨 띠세요?", meet = formal ? "뵙겠습니다" : "만나요";
   return {
     name: `오늘의운세_${ymd}`, month: D.m, turn: D.d + (D.m === 12 ? 3 : 6),
     scenes: [

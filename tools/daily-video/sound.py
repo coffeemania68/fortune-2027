@@ -3,6 +3,7 @@ import json, sys
 from pathlib import Path
 import numpy as np
 from scipy.io import wavfile
+from scipy.ndimage import uniform_filter1d
 
 out = Path(sys.argv[1])
 C = json.loads((out / "cues.json").read_text())
@@ -43,7 +44,7 @@ for k, s in enumerate(C["starts"]):                       # 띠가 바뀔 때 �
     b = bell((523.3, 587.3, 659.3, 784.0)[k % 4]); i = int(s * SR); fx[i:i + len(b)] += b
 
 w = int(.25 * SR)                                         # 말할 때는 배경 소리를 줄임
-e = np.sqrt(np.convolve(voice ** 2, np.ones(w) / w, "same"))
+e = np.sqrt(np.maximum(0, uniform_filter1d(voice ** 2, w, mode="constant")))
 duck = 1 - .55 * np.clip(e / .05, 0, 1)
 mix = voice + pad * .045 * duck + fx[:N] * .03
 mix[-int(1.5 * SR):] *= np.linspace(1, 0, int(1.5 * SR))
