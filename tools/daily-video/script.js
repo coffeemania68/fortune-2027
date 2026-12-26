@@ -23,7 +23,7 @@ exports.dayScript = (ymd, formal) => {
     scenes: [
       { head: `${D.m}월 ${D.d}일\n오늘의 운세`, say: `${month(D.m)} ${sino(D.d)}일, 오늘의 운세.`, texts: D.total.map(F) },
       ...D.signs.map(s => ({ head: `${s.name} 운세`, sub: s.years.join(" · ") + "년생", say: `${s.name} 운세.`, texts: s.text.map(F) })),
-      { head: ask, say: ask, texts: [F("댓글로 남겨 주세요.")] },
+      { head: formal ? "띠가 어떻게\n되십니까?" : ask, say: ask, texts: [F("댓글로 남겨 주세요.")] },
       { head: "내 생일로 보는\n2027년 운세", sub: "saju.mypawstory.com", say: "내 생일로 보는 이천이십칠년 운세.", texts: [F("무료 앱에서 볼 수 있어요.")] },
       { head: `내일 같은 시간에\n${meet}`, say: `내일 같은 시간에 ${meet}.`, texts: [hello, formal ? "팔로우와 좋아요 부탁드립니다." : "팔로우와 좋아요 부탁드려요."] }
     ],
