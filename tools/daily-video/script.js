@@ -9,10 +9,22 @@ exports.speakable = t => t.replace(/\d{4}/g, n => (n[0] > 1 ? NUM[n[0]] : "") + 
 const month = m => ({ 6: "유", 10: "시" }[m] || sino(m)) + "월";
 const sentences = t => t.split(/(?<=[.?!]) /);
 
-/* 끝인사는 날마다 하나씩 바뀜 */
-const HELLO = ["하루 시작을 저희와 함께해요.", "내일 아침도 저희와 같이 시작해요.", "아침마다 운세 하나로 같이 시작해요."];
+/* 올리는 곳마다 시간이 달라서 끝인사와 설명글이 다름. 끝인사는 날마다 하나씩 바뀜 */
+const PLACES = {
+  tiktok: {                                            // 그날 아침 6시
+    head: "매일 아침 6시에\n올라와요", say: "매일 아침 여섯 시에 올라와요.",
+    hello: ["하루 시작을 저희와 함께해요.", "내일 아침도 저희와 같이 시작해요.", "아침마다 운세 하나로 같이 시작해요."],
+    line: "매일 아침 6시에 올라와요. 팔로우하고 하루를 같이 시작해요.", tags: D => `#오늘의운세 #띠별운세 #${D.m}월${D.d}일운세 #사주`
+  },
+  threads: {                                           // 전날 밤 9시
+    head: "매일 밤 9시에\n올라와요", say: "매일 밤 아홉 시에 올라와요.",
+    hello: ["내일 운세를 미리 보고 주무세요.", "내일 하루를 저희와 같이 준비해요.", "주무시기 전에 내일 운세를 보세요."],
+    line: "매일 밤 9시에 다음 날 운세가 올라와요. 팔로우하고 미리 보세요.", tags: () => "#오늘의운세"
+  }
+};
 
-exports.dayScript = ymd => {
+exports.dayScript = (ymd, place = "tiktok") => {
+  const P = PLACES[place];
   const D = day(ymd), nth = Math.floor((Date.parse(ymd) - Date.parse("2026-12-27")) / 864e5);
   return {
     name: `오늘의운세_${ymd}`, month: D.m, turn: D.d + (D.m === 12 ? 3 : 6),
@@ -21,15 +33,15 @@ exports.dayScript = ymd => {
       ...D.signs.map(s => ({ head: `${s.name} 운세`, sub: s.years.join(" · ") + "년생", say: `${s.name} 운세.`, texts: s.text })),
       { head: "무슨 띠세요?", say: "무슨 띠세요?", texts: ["댓글로 남겨 주세요."] },
       { head: "내 생일로 보는\n2027년 운세", sub: "saju.mypawstory.com", say: "내 생일로 보는 이천이십칠년 운세.", texts: ["무료 앱에서 볼 수 있어요."] },
-      { head: "매일 아침 6시에\n올라와요", say: "매일 아침 여섯 시에 올라와요.", texts: [HELLO[nth % HELLO.length], "팔로우와 좋아요 부탁드려요."] }
+      { head: P.head, say: P.say, texts: [P.hello[nth % P.hello.length], "팔로우와 좋아요 부탁드려요."] }
     ],
     caption: `내 띠로 보는 ${D.m}월 ${D.d}일 하루 운세예요.
 "${D.best.text[0].replace(/ 날이에요\.$/, "")}" 띠는 누구일까요?
 무슨 띠세요? 댓글로 남겨 주세요.
-매일 아침 6시에 올라와요. 팔로우하고 하루를 같이 시작해요.
+${P.line}
 내 생일로 보는 2027년 운세는 saju.mypawstory.com 에서 무료로 볼 수 있어요.
 1월생과 2월 4일 전 생일은 앞의 띠로 보세요. 재미로 보는 운세이고, 목소리는 AI로 만들었어요.
-#오늘의운세 #띠별운세 #${D.m}월${D.d}일운세 #사주
+${P.tags(D)}
 `
   };
 };

@@ -6,6 +6,7 @@
 cd tools/daily-video
 npm install && pip install supertonic scipy numpy      # 처음 한 번 (글꼴, 목소리)
 node build.js 2026-12-28           # 매일 운세: 총운 + 열두 띠
+node build.js 2026-12-28 --threads # 스레드용: 전날 밤 9시에 올리는 끝인사와 설명글
 node build.js 1958                 # 태어난 해별 2027년 운세
 node build.js 1958 --stills        # 목소리 없이 화면만 먼저 보기
 node build.js 1958 --silent        # 목소리 없이 배경 소리만 넣은 영상
