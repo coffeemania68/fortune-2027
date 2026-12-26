@@ -1,19 +1,21 @@
-"""문장 목록을 읽어 문장마다 WAV 하나씩 만듦. 사용법: python3 voice.py 문장.json 저장폴더 [목소리 F1~F5·M1~M5 또는 deep1~deep3] [빠르기]
+"""문장 목록을 읽어 문장마다 WAV 하나씩 만듦. 사용법: python3 voice.py 문장.json 저장폴더 [목소리 F1~F5·M1~M5 또는 old1~old3] [빠르기]
 Supertonic 3 (기기 안에서 돌아가는 무료 음성, pip install supertonic). 처음 한 번 huggingface.co 에서 모델을 받음."""
 import hashlib, json, shutil, sys
 from pathlib import Path
 import numpy as np
 from scipy.io import wavfile
-from scipy.signal import resample_poly
 from supertonic import TTS
+from aging import age
 
-# 중후한 남자 목소리: (섞을 목소리, 읽는 빠르기, 낮추는 정도). 낮추면 그만큼 느려지므로 조금 빠르게 읽힘
-DEEP = {"deep1": (["M5"], 1.0, .92), "deep2": (["M2"], .98, .93), "deep3": (["M2", "M5"], .98, .93)}
+# 나이 지긋한 남자 목소리: (섞을 목소리, 읽는 빠르기, 나이 들게 하는 정도)
+OLD = {"old1": (["M2", "M5"], .86, dict(pitch=.84, body=.93, tremble=.022, breath=.25, soften=3)),
+       "old2": (["M5"], .90, dict(pitch=.86, body=.94, tremble=.010, breath=.10, soften=2)),
+       "old3": (["M4"], .88, dict(pitch=.88, body=.94, tremble=.014, breath=.15, soften=3))}
 
 texts, out = json.loads(Path(sys.argv[1]).read_text()), Path(sys.argv[2])
 voice = sys.argv[3] if len(sys.argv) > 3 else "F1"
 speed = float(sys.argv[4]) if len(sys.argv) > 4 else 0.95
-names, speed, low = DEEP.get(voice, ([voice], speed, 1))
+names, speed, older = OLD.get(voice, ([voice], speed, None))
 tts = TTS(auto_download=True)
 styles = [tts.get_voice_style(voice_name=n) for n in names]
 style = styles[0]
@@ -32,10 +34,10 @@ for i, t in enumerate(texts):
         continue
     wav, _ = tts.synthesize(t, voice_style=style, lang="ko", speed=speed, total_steps=12)
     x = np.asarray(wav, np.float32).reshape(-1)
-    if low != 1:
-        x = resample_poly(x, 1000, round(1000 * low))
     loud = np.flatnonzero(abs(x) > .012)                    # 앞뒤 빈 소리 자르기
     x = x[max(0, loud[0] - int(.03 * tts.sample_rate)):loud[-1] + int(.12 * tts.sample_rate)]
+    if older:
+        x = age(np.ascontiguousarray(x, np.float64), tts.sample_rate, **older)
     x *= .12 / max(1e-4, np.sqrt(np.mean(x[abs(x) > .02] ** 2)))   # 문장끼리 크기 맞추기
     wavfile.write(out / f"{i}.wav", tts.sample_rate, (np.clip(x, -1, 1) * 32767).astype(np.int16))
     shutil.copy(out / f"{i}.wav", kept)

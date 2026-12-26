@@ -4,9 +4,9 @@
 
 ```bash
 cd tools/daily-video
-npm install && pip install supertonic scipy numpy      # 처음 한 번 (글꼴, 목소리)
+npm install && pip install supertonic scipy numpy pyworld      # 처음 한 번 (글꼴, 목소리)
 node build.js 2026-12-28           # 매일 운세: 총운 + 열두 띠
-node build.js 2026-12-28 --voice M5 # 다른 목소리로 (F1~F5 여자, M1~M5 남자, deep1~deep3 중후한 남자)
+node build.js 2026-12-28 --voice M5 # 다른 목소리로 (F1~F5 여자, M1~M5 남자, old1~old3 나이 지긋한 남자)
 node build.js 1958                 # 태어난 해별 2027년 운세
 node build.js 1958 --stills        # 목소리 없이 화면만 먼저 보기
 node build.js 1958 --silent        # 목소리 없이 배경 소리만 넣은 영상

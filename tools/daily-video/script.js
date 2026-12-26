@@ -25,12 +25,12 @@ exports.dayScript = (ymd, formal) => {
       ...D.signs.map(s => ({ head: `${s.name} 운세`, sub: s.years.join(" · ") + "년생", say: `${s.name} 운세.`, texts: s.text.map(F) })),
       { head: ask, say: ask, texts: [F("댓글로 남겨 주세요.")] },
       { head: "내 생일로 보는\n2027년 운세", sub: "saju.mypawstory.com", say: "내 생일로 보는 이천이십칠년 운세.", texts: [F("무료 앱에서 볼 수 있어요.")] },
-      { head: `매일 같은 시간에\n${meet}`, say: `매일 같은 시간에 ${meet}.`, texts: [hello, formal ? "팔로우와 좋아요 부탁드립니다." : "팔로우와 좋아요 부탁드려요."] }
+      { head: `내일 같은 시간에\n${meet}`, say: `내일 같은 시간에 ${meet}.`, texts: [hello, formal ? "팔로우와 좋아요 부탁드립니다." : "팔로우와 좋아요 부탁드려요."] }
     ],
     caption: `내 띠로 보는 ${D.m}월 ${D.d}일 하루 운세${formal ? "입니다" : "예요"}.
 "${D.best.text[0].replace(/ 날이에요\.$/, "")}" 띠는 누구일까요?
 ${ask} ${F("댓글로 남겨 주세요.")}
-매일 같은 시간에 ${meet}. ${formal ? "팔로우하고 하루를 준비해 보십시오" : "팔로우하고 하루를 같이 준비해요"}.
+내일 같은 시간에 ${meet}. ${formal ? "팔로우하고 하루를 준비해 보십시오" : "팔로우하고 하루를 같이 준비해요"}.
 내 생일로 보는 2027년 운세는 saju.mypawstory.com 에서 ${F("무료로 볼 수 있어요.")}
 1월생과 2월 4일 전 생일은 ${F("앞의 띠로 보세요.")} 재미로 보는 운세이고, 목소리는 AI로 ${formal ? "만들었습니다" : "만들었어요"}.
 #오늘의운세 #띠별운세 #${D.m}월${D.d}일운세 #사주
