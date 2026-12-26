@@ -13,15 +13,18 @@ const sentences = t => t.split(/(?<=[.?!]) /);
 const HELLO = ["운세 하나로 하루를 같이 준비해요.", "다음 운세도 저희와 같이 봐요.", "하루 준비를 저희와 함께해요."];
 const HELLO_FORMAL = ["운세 하나로 하루를 준비해 보십시오.", "다음 운세도 저희와 함께 보십시오.", "하루 준비를 저희와 함께하십시오."];
 
-/* formal: 말끝을 "~합니다"로 (남자 목소리용) */
+/* 스레드용은 전날 밤에 올라가므로 "오늘"과 "내일"을 언제 봐도 맞는 말로 */
+const anyDay = t => t.replace(/오늘/g, "이날").replace(/내일(?=로 | 쓸)/g, "다음 날");
+
+/* formal: 스레드용 (남자 목소리, 말끝은 "~합니다", 제목은 "띠별 운세") */
 exports.dayScript = (ymd, formal) => {
   const D = day(ymd), nth = Math.floor((Date.parse(ymd) - Date.parse("2026-12-27")) / 864e5);
-  const F = formal ? toFormal : t => t, hello = (formal ? HELLO_FORMAL : HELLO)[nth % HELLO.length];
+  const F = formal ? t => toFormal(anyDay(t)) : t => t, title = formal ? "띠별 운세" : "오늘의 운세", hello = (formal ? HELLO_FORMAL : HELLO)[nth % HELLO.length];
   const ask = formal ? "띠가 어떻게 되십니까?" : "무슨 띠세요?", meet = formal ? "뵙겠습니다" : "만나요";
   return {
     name: `오늘의운세_${ymd}`, month: D.m, turn: D.d + (D.m === 12 ? 3 : 6),
     scenes: [
-      { head: `${D.m}월 ${D.d}일\n오늘의 운세`, say: `${month(D.m)} ${sino(D.d)}일, 오늘의 운세.`, texts: D.total.map(F) },
+      { head: `${D.m}월 ${D.d}일\n${title}`, say: `${month(D.m)} ${sino(D.d)}일, ${title}.`, texts: D.total.map(F) },
       ...D.signs.map(s => ({ head: `${s.name} 운세`, sub: s.years.join(" · ") + "년생", say: `${s.name} 운세.`, texts: s.text.map(F) })),
       { head: formal ? "띠가 어떻게\n되십니까?" : ask, say: ask, texts: [F("댓글로 남겨 주세요.")] },
       { head: "내 생일로 보는\n2027년 운세", sub: "saju.mypawstory.com", say: "내 생일로 보는 이천이십칠년 운세.", texts: [F("무료 앱에서 볼 수 있어요.")] },
