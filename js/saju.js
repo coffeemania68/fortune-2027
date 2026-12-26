@@ -237,12 +237,13 @@ const DREAM_Q = [
  ["상사","새 집","시험","옷","물"]
 ];
 const HOT_DREAMS = [["죽는 꿈","죽는"],["이빨 빠지는 꿈","이빨"],["쫓기는 꿈","쫓기는"],["떨어지는 꿈","떨어지는"],["돈 꿈","돈"],["돌아가신 분 꿈","죽은 사람"]];
-/* 광고 자리 + 쿠팡 카드. 입력칸·버튼 바로 옆에는 두지 않도록 위아래 간격을 충분히 둡니다. */
+/* 광고 자리 + 쿠팡 카드. 입력칸·버튼 바로 옆에는 두지 않도록 위아래 간격을 충분히 둡니다.
+   광고 형식은 horizontal(가로 배너)로 고정합니다. auto로 두면 폰에서 세로로 긴 광고가 골라져 화면 절반을 차지해요. */
 const AD_BLOCK = `
     <div class="adzone" aria-label="광고 자리">
       <p class="adlbl">광고</p>
       <div class="adslot">
-        <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-7488656479974609" data-ad-slot="4452913457" data-ad-format="auto" data-full-width-responsive="true"></ins>
+        <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-7488656479974609" data-ad-slot="4452913457" data-ad-format="horizontal" data-full-width-responsive="true"></ins>
       </div>
     </div>
     <div class="cpcard">
