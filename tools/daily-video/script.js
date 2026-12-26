@@ -1,6 +1,6 @@
 /* 영상 한 편의 장면 목록. dayScript: 매일 총운+열두 띠, yearScript: 태어난 해 하나의 2027년 운세 */
 const path = require("path"), { execFileSync } = require("child_process");
-const day = require("./data"), { site } = day;
+const day = require("./data"), { site } = day, toFormal = require("./formal");
 
 const NUM = ["", "일", "이", "삼", "사", "오", "육", "칠", "팔", "구"];
 const sino = n => (n > 19 ? NUM[Math.floor(n / 10)] : "") + (n > 9 ? "십" : "") + NUM[n % 10];
@@ -9,39 +9,31 @@ exports.speakable = t => t.replace(/\d{4}/g, n => (n[0] > 1 ? NUM[n[0]] : "") + 
 const month = m => ({ 6: "유", 10: "시" }[m] || sino(m)) + "월";
 const sentences = t => t.split(/(?<=[.?!]) /);
 
-/* 올리는 곳마다 시간이 달라서 끝인사와 설명글이 다름. 끝인사는 날마다 하나씩 바뀜 */
-const PLACES = {
-  tiktok: {                                            // 그날 아침 6시
-    head: "매일 아침 6시에\n올라와요", say: "매일 아침 여섯 시에 올라와요.",
-    hello: ["하루 시작을 저희와 함께해요.", "내일 아침도 저희와 같이 시작해요.", "아침마다 운세 하나로 같이 시작해요."],
-    line: "매일 아침 6시에 올라와요. 팔로우하고 하루를 같이 시작해요.", tags: D => `#오늘의운세 #띠별운세 #${D.m}월${D.d}일운세 #사주`
-  },
-  threads: {                                           // 전날 밤 9시
-    head: "매일 밤 9시에\n올라와요", say: "매일 밤 아홉 시에 올라와요.",
-    hello: ["내일 운세를 미리 보고 주무세요.", "내일 하루를 저희와 같이 준비해요.", "주무시기 전에 내일 운세를 보세요."],
-    line: "매일 밤 9시에 다음 날 운세가 올라와요. 팔로우하고 미리 보세요.", tags: () => "#오늘의운세"
-  }
-};
+/* 올리는 곳마다 시간이 달라서 시간은 적지 않음. 끝인사는 날마다 하나씩 바뀜 */
+const HELLO = ["운세 하나로 하루를 같이 준비해요.", "다음 운세도 저희와 같이 봐요.", "하루 준비를 저희와 함께해요."];
+const HELLO_FORMAL = ["운세 하나로 하루를 준비해 보십시오.", "다음 운세도 저희와 함께 보십시오.", "하루 준비를 저희와 함께하십시오."];
 
-exports.dayScript = (ymd, place = "tiktok") => {
-  const P = PLACES[place];
+/* formal: 말끝을 "~합니다"로 (남자 목소리용) */
+exports.dayScript = (ymd, formal) => {
   const D = day(ymd), nth = Math.floor((Date.parse(ymd) - Date.parse("2026-12-27")) / 864e5);
+  const F = formal ? toFormal : t => t, hello = (formal ? HELLO_FORMAL : HELLO)[nth % HELLO.length];
+  const ask = formal ? "무슨 띠십니까?" : "무슨 띠세요?", meet = formal ? "뵙겠습니다" : "만나요";
   return {
     name: `오늘의운세_${ymd}`, month: D.m, turn: D.d + (D.m === 12 ? 3 : 6),
     scenes: [
-      { head: `${D.m}월 ${D.d}일\n오늘의 운세`, say: `${month(D.m)} ${sino(D.d)}일, 오늘의 운세.`, texts: D.total },
-      ...D.signs.map(s => ({ head: `${s.name} 운세`, sub: s.years.join(" · ") + "년생", say: `${s.name} 운세.`, texts: s.text })),
-      { head: "무슨 띠세요?", say: "무슨 띠세요?", texts: ["댓글로 남겨 주세요."] },
-      { head: "내 생일로 보는\n2027년 운세", sub: "saju.mypawstory.com", say: "내 생일로 보는 이천이십칠년 운세.", texts: ["무료 앱에서 볼 수 있어요."] },
-      { head: P.head, say: P.say, texts: [P.hello[nth % P.hello.length], "팔로우와 좋아요 부탁드려요."] }
+      { head: `${D.m}월 ${D.d}일\n오늘의 운세`, say: `${month(D.m)} ${sino(D.d)}일, 오늘의 운세.`, texts: D.total.map(F) },
+      ...D.signs.map(s => ({ head: `${s.name} 운세`, sub: s.years.join(" · ") + "년생", say: `${s.name} 운세.`, texts: s.text.map(F) })),
+      { head: ask, say: ask, texts: [F("댓글로 남겨 주세요.")] },
+      { head: "내 생일로 보는\n2027년 운세", sub: "saju.mypawstory.com", say: "내 생일로 보는 이천이십칠년 운세.", texts: [F("무료 앱에서 볼 수 있어요.")] },
+      { head: `매일 같은 시간에\n${meet}`, say: `매일 같은 시간에 ${meet}.`, texts: [hello, formal ? "팔로우와 좋아요 부탁드립니다." : "팔로우와 좋아요 부탁드려요."] }
     ],
-    caption: `내 띠로 보는 ${D.m}월 ${D.d}일 하루 운세예요.
+    caption: `내 띠로 보는 ${D.m}월 ${D.d}일 하루 운세${formal ? "입니다" : "예요"}.
 "${D.best.text[0].replace(/ 날이에요\.$/, "")}" 띠는 누구일까요?
-무슨 띠세요? 댓글로 남겨 주세요.
-${P.line}
-내 생일로 보는 2027년 운세는 saju.mypawstory.com 에서 무료로 볼 수 있어요.
-1월생과 2월 4일 전 생일은 앞의 띠로 보세요. 재미로 보는 운세이고, 목소리는 AI로 만들었어요.
-${P.tags(D)}
+${ask} ${F("댓글로 남겨 주세요.")}
+매일 같은 시간에 ${meet}. ${formal ? "팔로우하고 하루를 준비해 보십시오" : "팔로우하고 하루를 같이 준비해요"}.
+내 생일로 보는 2027년 운세는 saju.mypawstory.com 에서 ${F("무료로 볼 수 있어요.")}
+1월생과 2월 4일 전 생일은 ${F("앞의 띠로 보세요.")} 재미로 보는 운세이고, 목소리는 AI로 ${formal ? "만들었습니다" : "만들었어요"}.
+#오늘의운세 #띠별운세 #${D.m}월${D.d}일운세 #사주
 `
   };
 };

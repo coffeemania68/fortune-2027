@@ -1,5 +1,5 @@
 /* 사용법: node build.js 2026-12-28 (매일 운세) 또는 node build.js 1958 (태어난 해별 2027년 운세)
-   [--voice F1] [--speed 0.95] [--threads] [--stills | --silent]   →  out/<날짜 또는 해>/
+   [--voice F1] [--speed 0.95] [--stills | --silent]   →  out/<날짜 또는 해>/ (목소리가 F1이 아니면 뒤에 -목소리)
    준비: npm install, pip install supertonic scipy, playwright(전역), ffmpeg. 배경 사진 폴더는 BG_DIR */
 const fs = require("fs"), path = require("path"), { spawn, execFileSync } = require("child_process");
 const { chromium } = require("playwright");
@@ -16,17 +16,17 @@ const MONTHS = {
 const GAP = { head: .45, say: .4, scene: .9 };       // 이름 뒤, 문장 사이, 띠와 띠 사이 쉬는 시간(초)
 
 const opt = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
-const what = process.argv[2], threads = process.argv.includes("--threads"), S = /^\d{4}$/.test(what) ? yearScript(what) : dayScript(what, threads ? "threads" : "tiktok"), { scenes } = S;
+const what = process.argv[2], voice = opt("--voice", "F1"), S = /^\d{4}$/.test(what) ? yearScript(what) : dayScript(what, voice[0] !== "F"), { scenes } = S;
 const look = MONTHS[S.month];
 if (!look) { console.error(`${S.month}월 배경이 아직 없어요. build.js 의 MONTHS 에 사진과 색을 넣어 주세요.`); process.exit(1); }
-const out = path.join(__dirname, "out", what + (threads ? "-threads" : ""));
+const out = path.join(__dirname, "out", what + (voice === "F1" ? "" : "-" + voice));
 const run = (cmd, args) => execFileSync(cmd, args, { stdio: "inherit" });
 
 function speak() {
   const dir = path.join(out, "voice"); fs.mkdirSync(dir, { recursive: true });
   const texts = scenes.flatMap(s => [s.say, ...s.texts]);
   fs.writeFileSync(`${dir}/texts.json`, JSON.stringify(texts.map(speakable)));
-  run("python3", [path.join(__dirname, "voice.py"), `${dir}/texts.json`, dir, opt("--voice", "F1"), opt("--speed", "0.95")]);
+  run("python3", [path.join(__dirname, "voice.py"), `${dir}/texts.json`, dir, voice, opt("--speed", "0.95")]);
   return JSON.parse(fs.readFileSync(`${dir}/durations.json`));
 }
 function timeline(dur) {
