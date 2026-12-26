@@ -72,9 +72,6 @@ function setZoom(z){
 document.querySelectorAll(".fsbar button").forEach(b => b.addEventListener("click", () => setZoom(b.dataset.z)));
 
 function layout(){
-  const hdr = document.querySelector(".top").getBoundingClientRect().height;
-  const pw = $("progWrap");
-  if (pw) pw.style.top = (hdr / Z) + "px";
   fitTiles();
 }
 function fitTiles(){
@@ -180,18 +177,34 @@ function renderTiles(r){
 
 /* ---------- 화면 전환 ---------- */
 const VIEWS = ["v-gate","v-birth","v-load","v-result","v-answer","v-today","v-dream"];
-function show(id){ VIEWS.forEach(v => $(v).classList.toggle("on", v === id)); }
+function show(id){
+  VIEWS.forEach(v => $(v).classList.toggle("on", v === id));
+  /* 글자 크기 조절은 첫 화면(대문)과 두 번째 화면(생년월일)까지만 보여 줘요 */
+  const fs = document.querySelector(".top .fsbar");
+  if (fs) fs.classList.toggle("hidden", id !== "v-gate" && id !== "v-birth");
+}
 function setNav(k){ document.querySelectorAll("#bnav a").forEach(a => a.classList.toggle("on", a.dataset.nav === k)); }
 function syncBars(){
-  document.body.classList.toggle("has-act", !$("actbar").classList.contains("hidden") || !$("birthBar").classList.contains("hidden"));
+  document.body.classList.toggle("has-act", !$("birthBar").classList.contains("hidden"));
+}
+function closeMore(){
+  $("moreMenu").classList.add("hidden");
+  $("moreBtn").setAttribute("aria-expanded", "false");
 }
 function setAct(on, mode){
-  $("actbar").classList.toggle("hidden", !on);
-  $("actbar").classList.toggle("three", mode === "answer");
+  /* 소리 듣기·처음으로·공유는 별도 줄 대신 아래 탭 줄의 ☰ 더보기 메뉴로 */
+  $("moreBtn").classList.toggle("hidden", !on);
+  $("bnav").classList.toggle("five", !!on);
+  if (!on) closeMore();
   $("aHome").classList.toggle("hidden", mode !== "answer");
-  $("aShare").textContent = mode === "answer" ? "공유하기" : "결과 공유하기";   // 버튼 3개가 한 줄에 들어가게 줄임
+  $("aShare").textContent = mode === "answer" ? "공유하기" : "결과 공유하기";
   syncBars();
 }
+$("moreBtn").addEventListener("click", () => {
+  const open = $("moreMenu").classList.toggle("hidden") === false;
+  $("moreBtn").setAttribute("aria-expanded", open ? "true" : "false");
+});
+$("moreClose").addEventListener("click", closeMore);
 function setBirthBar(on){ $("birthBar").classList.toggle("hidden", !on); document.body.classList.toggle("has-birth", !!on); syncBars(); }
 function closeSheet(id){ $(id).classList.add("hidden"); }
 let actMode = "";   // "answer" | "today"
@@ -518,6 +531,7 @@ $("aSpeak").addEventListener("click", () => {
   }
 });
 $("aShare").addEventListener("click", () => {
+  closeMore();
   $("shareSheet").classList.remove("hidden");
 });
 $("shareSheet").addEventListener("click", e => { if (e.target.id === "shareSheet") closeSheet("shareSheet"); });
@@ -549,7 +563,7 @@ function openPages(){
   $("pageSheet").classList.remove("hidden");
 }
 document.querySelectorAll(".endbtn").forEach(b => b.addEventListener("click", openPages));
-$("aHome").addEventListener("click", () => { location.hash = "#/"; });
+$("aHome").addEventListener("click", () => { closeMore(); location.hash = "#/"; });
 $("plist").addEventListener("click", e => { if (e.target.closest("a")) closeSheet("pageSheet"); });
 $("pClose").addEventListener("click", () => closeSheet("pageSheet"));
 $("pageSheet").addEventListener("click", e => { if (e.target.id === "pageSheet") closeSheet("pageSheet"); });
