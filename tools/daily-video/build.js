@@ -1,5 +1,6 @@
 /* 사용법: node build.js 2026-12-28 (매일 운세) 또는 node build.js 1958 (태어난 해별 2027년 운세)
-   [--voice F1] [--speed 0.95] [--stills | --silent]   →  out/<날짜 또는 해>/ (목소리가 F1이 아니면 뒤에 -목소리)
+   [--voice F1] [--speed 0.95] [--stills | --silent | --cards]   →  out/<날짜 또는 해>/ (목소리가 F1이 아니면 뒤에 -목소리)
+   --cards: 띠별 카드 12장만 (스레드에서 영상 뒤에 붙임)  →  카드_01.jpg ~ 카드_12.jpg
    준비: npm install, pip install supertonic scipy, playwright(전역), ffmpeg. 배경 사진 폴더는 BG_DIR */
 const fs = require("fs"), path = require("path"), { spawn, execFileSync } = require("child_process");
 const { chromium } = require("playwright");
@@ -42,7 +43,7 @@ function timeline(dur) {
 }
 (async () => {
   fs.mkdirSync(out, { recursive: true });
-  const stills = process.argv.includes("--stills"), silent = process.argv.includes("--silent");
+  const cards = process.argv.includes("--cards"), stills = cards || process.argv.includes("--stills"), silent = process.argv.includes("--silent");
   const T = timeline(stills || silent ? scenes.flatMap(s => [s.say, ...s.texts]).map(t => t.length / 6) : speak());
   const photo = "file://" + path.join(BG_DIR, look.photos[S.turn % look.photos.length] + ".jpg");
   const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
@@ -50,15 +51,16 @@ function timeline(dur) {
     const p = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
     p.on("pageerror", e => { throw e; });
     await p.goto("file://" + path.join(__dirname, "scene.html"));
-    await p.evaluate(([l, b, c]) => setup(l, b, c), [T.list, photo, look.color]);
+    await p.evaluate(([l, b, c, d]) => setup(l, b, c, d), [cards ? T.list.slice(1, 13) : T.list, photo, look.color, cards && scenes[0].head.replace("\n", " ")]);
     return p;
   };
   const first = await open(), bad = await first.evaluate(() => overflow());
   if (bad.length) { console.error("글자가 자리를 넘었어요:", JSON.stringify(bad)); process.exit(1); }
   if (stills) {
     for (const [i, s] of T.list.entries()) {
+      if (cards && (i < 1 || i > 12)) continue;          // 총운과 끝인사는 영상에만
       await first.evaluate(t => frame(t), s.end - .1);
-      await first.screenshot({ path: `${out}/still_${String(i).padStart(2, "0")}.jpg`, type: "jpeg", quality: 90 });
+      await first.screenshot({ path: `${out}/${cards ? "카드" : "still"}_${String(i).padStart(2, "0")}.jpg`, type: "jpeg", quality: 90 });
     }
     return browser.close();
   }
