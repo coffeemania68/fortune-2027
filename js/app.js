@@ -532,7 +532,7 @@ $("aSpeak").addEventListener("click", () => {
 });
 function openShare(){ closeMore(); $("shareSheet").classList.remove("hidden"); }
 $("aShare").addEventListener("click", openShare);
-$("fabShare").addEventListener("click", openShare);
+document.querySelectorAll(".sharebtn").forEach(b => b.addEventListener("click", openShare));
 $("shareSheet").addEventListener("click", e => { if (e.target.id === "shareSheet") closeSheet("shareSheet"); });
 $("sClose").addEventListener("click", () => closeSheet("shareSheet"));
 $("sKakao").addEventListener("click", () => { const s = shareInfo(); closeSheet("shareSheet"); shareResult(s.title, s.text, s.url); });
@@ -561,7 +561,7 @@ function openPages(){
   }).join("");
   $("pageSheet").classList.remove("hidden");
 }
-document.querySelectorAll(".endbtn").forEach(b => b.addEventListener("click", openPages));
+document.querySelectorAll(".pagesbtn").forEach(b => b.addEventListener("click", openPages));
 $("aHome").addEventListener("click", () => { closeMore(); location.hash = "#/"; });
 $("plist").addEventListener("click", e => { if (e.target.closest("a")) closeSheet("pageSheet"); });
 $("pClose").addEventListener("click", () => closeSheet("pageSheet"));
@@ -575,30 +575,21 @@ function progress(){
 }
 window.addEventListener("scroll", progress, {passive:true});
 
-/* ---------- 읽는 동안 아래 메뉴 숨기기 + 끝까지 내리면 공유 버튼 ----------
-   내리면 메뉴가 숨고, 살짝 올리거나 끝에 닿으면 다시 나와요. 공유 버튼은 끝에서만 떠서 본문과 광고를 가리지 않아요. */
+/* ---------- 읽는 동안 아래 메뉴 숨기기 ----------
+   내리면 메뉴가 숨고, 살짝 올리거나 끝에 닿으면 다시 나와요. */
 let lastY = 0;
 function hideNav(on){ document.body.classList.toggle("nav-off", on); }
-function syncEnd(){
-  const el = document.documentElement, left = el.scrollHeight - window.innerHeight - window.scrollY;
-  const end = !!actMode && left < 60;
-  document.body.classList.toggle("at-end", end);
-  return end;
-}
-function resetBars(){
-  document.body.classList.toggle("can-share", !!actMode);
-  hideNav(false); lastY = window.scrollY; syncEnd();
-}
+function atEnd(){ return document.documentElement.scrollHeight - window.innerHeight - window.scrollY < 60; }
+function resetBars(){ hideNav(false); lastY = window.scrollY; }
 function onScrollBars(){
-  const y = window.scrollY, end = syncEnd();
-  if (!actMode || end || y < 80) { hideNav(false); lastY = y; return; }
+  const y = window.scrollY;
+  if (!actMode || atEnd() || y < 80) { hideNav(false); lastY = y; return; }
   if (Math.abs(y - lastY) < 12) return;
   if (y > lastY) closeMore();
   hideNav(y > lastY);
   lastY = y;
 }
 window.addEventListener("scroll", onScrollBars, {passive:true});
-window.addEventListener("resize", syncEnd);
 $("bnav").addEventListener("focusin", () => hideNav(false));
 
 /* 숫자 입력 중에는 하단 메뉴를 숨겨 '다음' 버튼이 키보드 바로 위에 보이게 */
