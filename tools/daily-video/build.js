@@ -89,6 +89,7 @@ function timeline(dur) {
   run("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", `${out}/list.txt`, "-i", `${out}/sound.wav`,
     "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", `loudnorm=I=${silent ? -22 : -15}:TP=-1.5:LRA=11`, "-ar", "48000", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", mp4]);
   fs.writeFileSync(`${out}/설명글.txt`, S.caption);
+  if (S.reply) fs.writeFileSync(`${out}/타래글.txt`, S.reply);
   for (const f of [...parts, `${out}/list.txt`, `${out}/sound.wav`]) fs.unlinkSync(f);
   console.log(mp4, T.total.toFixed(1) + "초");
 })();

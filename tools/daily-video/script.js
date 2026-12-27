@@ -21,6 +21,7 @@ exports.dayScript = (ymd, formal) => {
   const D = day(ymd), nth = Math.floor((Date.parse(ymd) - Date.parse("2026-12-27")) / 864e5);
   const F = formal ? t => toFormal(anyDay(t)) : t => t, title = formal ? "띠별 운세" : "오늘의 운세", hello = (formal ? HELLO_FORMAL : HELLO)[nth % HELLO.length];
   const ask = formal ? "띠가 어떻게 되십니까?" : "무슨 띠세요?", meet = formal ? "뵙겠습니다" : "만나요";
+  const best = D.best.text[0].replace(/ 날이에요\.$/, "");
   return {
     name: `오늘의운세_${ymd}`, month: D.m, turn: D.d + (D.m === 12 ? 3 : 6),
     scenes: [
@@ -30,14 +31,25 @@ exports.dayScript = (ymd, formal) => {
       { head: "내 생일로 보는\n2027년 운세", sub: "saju.mypawstory.com", say: "내 생일로 보는 이천이십칠년 운세.", texts: [F("무료 앱에서 볼 수 있어요.")] },
       { head: `내일 같은 시간에\n${meet}`, say: `내일 같은 시간에 ${meet}.`, texts: [hello, formal ? "팔로우와 좋아요 부탁드립니다." : "팔로우와 좋아요 부탁드려요."] }
     ],
-    caption: `내 띠로 보는 ${D.m}월 ${D.d}일 하루 운세${formal ? "입니다" : "예요"}.
-"${D.best.text[0].replace(/ 날이에요\.$/, "")}" 띠는 누구일까요?
-${ask} ${F("댓글로 남겨 주세요.")}
-내일 같은 시간에 ${meet}. ${formal ? "팔로우하고 하루를 준비해 보십시오" : "팔로우하고 하루를 같이 준비해요"}.
-${formal ? "더 자세한 내용은 영상 끝부분에 나오는 무료 사주에서 꼭 보십시오." : "내 생일로 보는 2027년 운세는 saju.mypawstory.com 에서 무료로 볼 수 있어요."}
-1월생과 2월 4일 전 생일은 ${F("앞의 띠로 보세요.")} 재미로 보는 운세이고, 목소리는 AI로 ${formal ? "만들었습니다" : "만들었어요"}.
+    ...(formal ? {        // 스레드: 본문은 짧게, 나머지는 첫 댓글(타래)로. 링크는 넣지 않음
+      caption: `${D.m}월 ${D.d}일 띠별 운세입니다.\n내 띠는 어떤지 영상으로 보십시오.\n`,
+      reply: `"${best}" 띠는 누구일까요?
+${ask} 댓글로 남겨 주십시오.
+내일 같은 시간에 ${meet}. 팔로우하고 하루를 준비해 보십시오.
+더 자세한 내용은 영상 끝부분에 나오는 무료 사주에서 꼭 보십시오.
+1월생과 2월 4일 전 생일은 앞의 띠로 보십시오. 재미로 보는 운세이고, 목소리는 AI로 만들었습니다.
+#띠별운세 #${D.m}월${D.d}일운세 #사주
+`
+    } : {
+      caption: `내 띠로 보는 ${D.m}월 ${D.d}일 하루 운세예요.
+"${best}" 띠는 누구일까요?
+${ask} 댓글로 남겨 주세요.
+내일 같은 시간에 ${meet}. 팔로우하고 하루를 같이 준비해요.
+내 생일로 보는 2027년 운세는 saju.mypawstory.com 에서 무료로 볼 수 있어요.
+1월생과 2월 4일 전 생일은 앞의 띠로 보세요. 재미로 보는 운세이고, 목소리는 AI로 만들었어요.
 #오늘의운세 #띠별운세 #${D.m}월${D.d}일운세 #사주
 `
+    })
   };
 };
 
