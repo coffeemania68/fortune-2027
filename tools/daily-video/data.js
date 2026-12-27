@@ -4,7 +4,7 @@ const X = require("./lines");
 
 const src = fs.readFileSync(path.join(__dirname, "../../js/saju.js"), "utf8");
 const site = vm.runInNewContext(
-  src + ";({dailyFortune, D_REL, STEMS, BR, ANIMALS, sipOf, SIP_MONTH, SIP_MONEY})",
+  src + ";({dailyFortune, D_REL, STEMS, BR, ANIMALS, sipOf, SIP_MONTH, SIP_MONEY, SIP_KEY, SIP_SCORE, FORT, LUCKY_EL, STEM_EL})",
   { window: {}, document: { addEventListener() {}, getElementById: () => null, querySelectorAll: () => [] }, console });
 
 const EPOCH = [2026, 11, 27];             // 연재 첫날
