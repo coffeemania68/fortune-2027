@@ -26,6 +26,7 @@ node build.js 1958 --silent        # 목소리 없이 배경 소리만 넣은 �
 
 ```bash
 node month-series.js 2026-12-30        # 60편 순서표 (시작 날짜를 넣으면 날짜가 정해짐)
+node month-series.js 2026-12-30 1983,1955 2027-01-05   # 댓글로 신청받은 연생을 1월 5일부터 앞으로 당김
 node month-build.js 1972 1             # 1972년생 1월 운세 영상, 틱톡 글, 스레드 글
 node month-build.js 1972 1 --stills    # 화면만 먼저 보기
 ```

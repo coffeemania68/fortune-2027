@@ -13,7 +13,8 @@ const family = JSON.parse(execFileSync("python3", ["-c", "import json,sys;sys.pa
 const points = { money: L.money, work: L.work, health: L.health, family };     // 가족·연애·자녀는 사이트의 띠별 별점
 const color = L.color.split(", ")[0].replace(/^(초록|노랑|빨강|파랑)$/, "$1색");
 
-/* say: 화면 문장과 따로 먼저 읽는 말(제목 자리) */
+/* 앱 안내와 주소는 영상과 글에 넣지 않음 (사용자 결정, 2026-12-27. 프로필 링크만 둠)
+   say: 화면 문장과 따로 먼저 읽는 말(제목 자리) */
 const scenes = [
   { kind: "hook", photo: 0, head: X.hook.join("\n"), say: [`${who}, ${X.hook.join(" ")}`], texts: [] },
   { kind: "big", photo: 0, say: [], texts: X.open },
@@ -21,10 +22,9 @@ const scenes = [
   { photo: 2, head: X.careHead, say: [X.careHead.replace("\n", " ") + "."], texts: X.care },
   { photo: 2, head: `행운 숫자\n${L.nums}`, say: [`행운 숫자는 ${L.nums}.`], texts: [`행운 색은 ${color}이에요.`] },
   { photo: 2, head: `내 얘기다\n싶으면`, say: ["내 얘기다 싶으면"], texts: ["댓글에 '내 얘기'라고 남겨 주세요."] },
-  { photo: 2, say: [], texts: ["2027년 토정비결과 1년 운세를 무료로 볼 수 있어요.", "saju.mypawstory.com"], quiet: 1 },
   { kind: "big", photo: 2, say: [], texts: ["좋아요, 팔로우 부탁드려요!"] }
 ];
-const voiced = s => [...s.say, ...s.texts.slice(0, s.quiet ? -s.quiet : undefined)];
+const voiced = s => [...s.say, ...s.texts];
 const read = t => speakable(t.replace(/(\d), (\d)/g, "$1 $2"));                // 행운 숫자 "4, 9"는 "사 구"
 const out = path.join(__dirname, "out", `month-${born}-${month}`), dir = out + "/voice", stills = process.argv.includes("--stills");
 fs.mkdirSync(dir, { recursive: true });
@@ -39,8 +39,7 @@ let t = 0, k = 0; const cues = [];
 const list = scenes.map((s, i) => {
   const start = t, go = gap => { t += gap; const at = t; cues.push([k, at]); t += dur[k++]; return { t: at, d: t - at }; };
   s.say.forEach((_, j) => go(j ? .12 : i ? .1 : .05));
-  const said = s.texts.length - (s.quiet || 0);
-  const says = s.texts.map((text, j) => ({ text, ...(j < said ? go(j || s.say.length ? .2 : .1) : { t: start, d: .1 }) }));
+  const says = s.texts.map((text, j) => ({ text, ...go(j || s.say.length ? .2 : .1) }));
   t += i === scenes.length - 1 ? .8 : .3;
   return { ...s, start, end: t, says };
 });
@@ -83,7 +82,7 @@ const total = t, photos = X.photos.map((id, n) => { const m = list.filter(s => s
     "-c:v", "copy", "-ar", "48000", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", mp4], { stdio: "inherit" });
   for (const f of [...parts, out + "/list.txt"]) fs.unlinkSync(f);
   const tags = `#${yy}년생 #${L.animal}띠 #${L.animal}띠운세`, note = "1월생과 2월 4일 전 생일은 앞의 띠로 보세요. 재미로 보는 운세이고, 목소리는 AI로 만들었어요.";
-  fs.writeFileSync(out + "/틱톡글.txt", `${title.replace("\n", " ")}\n${X.hook.join(" ")}\n내 얘기다 싶으면 댓글에 '내 얘기'라고 남겨 주세요.\n2027년 토정비결과 1년 운세를 무료로 볼 수 있어요. saju.mypawstory.com\n${note}\n${tags} #2027년운세 #${month}월운세\n`);
+  fs.writeFileSync(out + "/틱톡글.txt", `${title.replace("\n", " ")}\n${X.hook.join(" ")}\n내 얘기다 싶으면 댓글에 '내 얘기'라고 남겨 주세요.\n${note}\n${tags} #2027년운세 #${month}월운세\n`);
   fs.writeFileSync(out + "/스레드글.txt", X.threads + `\n#띠별운세\n\n(첫 댓글)\n재미로 보는 운세야. 1월생이랑 2월 4일 전 생일은 앞의 띠로 봐. 목소리는 AI로 만들었어.\n`);
   console.log(mp4, total.toFixed(1) + "초", voice, JSON.stringify(points));
 })();

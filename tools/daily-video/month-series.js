@@ -1,5 +1,5 @@
 /* 연생별 월운세 60편 순서표. 하루 2편(낮·저녁), 30일에 1948~2007년생을 한 번씩 돕니다.
-   사용법: node month-series.js 2026-12-30   →  순서표를 표로 보여 줌 */
+   사용법: node month-series.js 2026-12-30 [1983,1955 2027-01-05]   →  순서표 (뒤는 댓글 신청 연생과 당길 날짜) */
 const { site } = require("./data");
 const { ANIMALS, sipOf, SIP_KEY, SIP_SCORE, SIP_MONTH, STEMS } = site;
 
@@ -49,14 +49,17 @@ function luck(born, m) {
   return { animal: ANIMALS[br], stem: STEMS[st], key: SIP_KEY[sip], line: SIP_MONTH[sip],
     money: point(score + off[0]), work: point(score + off[2]), health: point(score + off[3]), nums: helper.num, color: helper.color };
 }
-function schedule(start) {
-  const pairs = [...Array(12).keys()].map(i => [1972 + i, 1996 + i]).concat([...Array(12).keys()].map(i => [1960 + i, 1984 + i]), [...Array(6).keys()].map(i => [1948 + 2 * i, 1949 + 2 * i]));
-  return pairs.flatMap((p, d) => p.map((born, k) => {
-    const t = new Date(Date.parse(start) + d * 864e5), date = t.toISOString().slice(0, 10);
-    const m = t.getUTCMonth() === 0 && t.getUTCDate() >= 16 ? 2 : 1;       // 1월 16일부터는 2월 운세
-    return { date, day: "일월화수목금토"[t.getUTCDay()], slot: k ? "저녁" : "낮", born, month: m, hook: HOOK[born][0], angle: HOOK[born][1], ...luck(born, m) };
-  }));
+/* pull: 댓글로 신청받은 연생들. from 날짜(없으면 첫날)부터 앞으로 당기고 나머지는 차례로 밀림. 이미 올린 날짜는 from 앞에 두면 그대로 */
+function schedule(start, pull = [], from = start) {
+  const step = (a, b) => [...Array(12).keys()].flatMap(i => [a + i, b + i]);
+  const base = [...step(1972, 1996), ...step(1960, 1984), ...Array.from({ length: 12 }, (_, i) => 1948 + i)];
+  const at = Math.round((Date.parse(from) - Date.parse(start)) / 864e5) * 2, done = base.slice(0, at), want = pull.filter(y => !done.includes(y));
+  if (want.some(y => !base.includes(y))) throw new Error("순서표는 1948~2007년생만 있어요.");
+  return [...done, ...want, ...base.slice(at).filter(y => !want.includes(y))].map((born, n) => {
+    const t = new Date(Date.parse(start) + Math.floor(n / 2) * 864e5), m = t.getUTCMonth() === 0 && t.getUTCDate() >= 16 ? 2 : 1;       // 1월 16일부터는 2월 운세
+    return { date: t.toISOString().slice(0, 10), day: "일월화수목금토"[t.getUTCDay()], slot: n % 2 ? "저녁" : "낮", born, month: m, hook: HOOK[born][0], angle: HOOK[born][1], ...luck(born, m) };
+  });
 }
 module.exports = { HOOK, luck, schedule };
-if (require.main === module) for (const r of schedule(process.argv[2]))
+if (require.main === module) for (const r of schedule(process.argv[2], (process.argv[3] || "").split(",").filter(Boolean).map(Number), process.argv[4]))
   console.log(`| ${+r.date.slice(5, 7)}/${+r.date.slice(8)} (${r.day}) ${r.slot} | ${r.born} ${r.animal}띠 | ${r.month}월 | ${r.angle} | ${r.hook} | ${r.key} |`);

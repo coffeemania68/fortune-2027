@@ -17,7 +17,6 @@ body{width:1080px;height:1920px;overflow:hidden;background:#000;position:relativ
 .b{margin-top:46px;font-size:72px;line-height:1.32;font-weight:800}
 .b div{opacity:0}.b .n{margin-top:30px}
 .big .b{font-size:84px}
-.b .u{font-size:64px;margin-top:30px;color:var(--c)}
 </style>
 <div id="bgs"></div><div id="title"></div><div id="scenes"></div>
 <script>
@@ -49,7 +48,7 @@ window.setup = async ({ scenes, photos, color, title }) => {
     if (sc.points) { const p = put(el, "p", ""); p.innerHTML = "★".repeat(sc.points) + "<i>" + "★".repeat(5 - sc.points) + "</i>"; }
     const body = put(el, "b", "");
     sc.says.forEach((s, k) => { const L = wrap(s.text, ctx), n = L.join("").length; let c = 0;
-      L.forEach((t, i) => { lines.push({ e: put(body, t.includes(".com") ? "u" : k && !i ? "n" : "", t), t: s.t + s.d * c / n }); c += t.length; }); });
+      L.forEach((t, i) => { lines.push({ e: put(body, k && !i ? "n" : "", t), t: s.t + s.d * c / n }); c += t.length; }); });
     return { ...sc, el, lines };
   });
 };
