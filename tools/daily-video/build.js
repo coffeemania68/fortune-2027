@@ -1,6 +1,6 @@
 /* 사용법: node build.js 2026-12-28 (매일 운세) 또는 node build.js 1958 (태어난 해별 2027년 운세)
    [--voice F1] [--speed 0.95] [--stills | --silent | --cards]   →  out/<날짜 또는 해>/ (목소리가 F1이 아니면 뒤에 -목소리)
-   --cards: 띠별 카드 6장만, 한 장에 띠 둘 (스레드에서 영상 뒤에 붙임)  →  카드_1.jpg ~ 카드_6.jpg
+   --cards: 띠별 카드 6장과 안내 1장만, 4:5 (스레드에서 영상 뒤에 붙임)  →  카드_1.jpg ~ 카드_7.jpg
    준비: npm install, pip install supertonic scipy, playwright(전역), ffmpeg. 배경 사진 폴더는 BG_DIR */
 const fs = require("fs"), path = require("path"), { spawn, execFileSync } = require("child_process");
 const { chromium } = require("playwright");
@@ -21,6 +21,7 @@ const what = process.argv[2], voice = opt("--voice", "F1"), S = /^\d{4}$/.test(w
 const look = MONTHS[S.month];
 if (!look) { console.error(`${S.month}월 배경이 아직 없어요. build.js 의 MONTHS 에 사진과 색을 넣어 주세요.`); process.exit(1); }
 const out = path.join(__dirname, "out", what + (voice === "F1" ? "" : "-" + voice));
+const photo = "file://" + path.join(BG_DIR, look.photos[S.turn % look.photos.length] + ".jpg");
 const run = (cmd, args) => execFileSync(cmd, args, { stdio: "inherit" });
 
 function speak() {
@@ -41,29 +42,37 @@ function timeline(dur) {
   });
   return { list, cues, total: t };
 }
+/* 띠별 카드 6장(한 장에 띠 둘)과 안내 한 장. 총운과 끝인사는 영상에만 있음 */
+async function makeCards() {
+  const [, m, d] = what.split("-").map(Number), month = d >= 25 ? m % 12 + 1 : m;      // 월말에는 다음 달을 알림
+  const date = scenes[0].head.replace("\n", " "), list = [];
+  for (let i = 1; i < 13; i += 2) list.push({ date, items: scenes.slice(i, i + 2) });
+  list.push({ head: [`${month}월 띠별 운세도`, "확인하십시오"], rows: [["저장", "두고두고 다시 보실 수 있습니다."], ["좋아요", "눌러 주시면 큰 힘이 됩니다."], ["팔로우", "매일 새 운세를 보실 수 있습니다."]] });
+  const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
+  const p = await browser.newPage({ viewport: { width: 1080, height: 1350 } });
+  await p.goto("file://" + path.join(__dirname, "card.html")); await p.evaluate(s => background(s), photo);
+  for (const [i, c] of list.entries()) {
+    const bad = await p.evaluate(c => draw(c), c);
+    if (bad.length) { console.error("카드 글자가 자리를 넘었어요:", bad); process.exit(1); }
+    await p.screenshot({ path: `${out}/카드_${i + 1}.jpg`, type: "jpeg", quality: 92 });
+  }
+  await browser.close();
+}
 (async () => {
   fs.mkdirSync(out, { recursive: true });
-  const cards = process.argv.includes("--cards"), stills = cards || process.argv.includes("--stills"), silent = process.argv.includes("--silent");
+  if (process.argv.includes("--cards")) return makeCards();
+  const stills = process.argv.includes("--stills"), silent = process.argv.includes("--silent");
   const T = timeline(stills || silent ? scenes.flatMap(s => [s.say, ...s.texts]).map(t => t.length / 6) : speak());
-  const pairs = T.list.slice(1, 13).map((s, i) => ({ ...s, start: i >> 1, end: (i >> 1) + 1, says: s.says.map(x => ({ ...x, t: -1, d: 0 })) }));   // 총운과 끝인사는 영상에만
-  const photo = "file://" + path.join(BG_DIR, look.photos[S.turn % look.photos.length] + ".jpg");
   const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
   const open = async () => {
     const p = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
     p.on("pageerror", e => { throw e; });
     await p.goto("file://" + path.join(__dirname, "scene.html"));
-    await p.evaluate(([l, b, c, d]) => setup(l, b, c, d), [cards ? pairs : T.list, photo, look.color, cards && scenes[0].head.replace("\n", " ")]);
+    await p.evaluate(([l, b, c]) => setup(l, b, c), [T.list, photo, look.color]);
     return p;
   };
   const first = await open(), bad = await first.evaluate(() => overflow());
   if (bad.length) { console.error("글자가 자리를 넘었어요:", JSON.stringify(bad)); process.exit(1); }
-  if (cards) {
-    for (let i = 0; i < 6; i++) {
-      await first.evaluate(t => frame(t), i + .5);
-      await first.screenshot({ path: `${out}/카드_${i + 1}.jpg`, type: "jpeg", quality: 90 });
-    }
-    return browser.close();
-  }
   if (stills) {
     for (const [i, s] of T.list.entries()) {
       await first.evaluate(t => frame(t), s.end - .1);
