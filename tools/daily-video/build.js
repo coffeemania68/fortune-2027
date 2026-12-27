@@ -42,18 +42,19 @@ function timeline(dur) {
   });
   return { list, cues, total: t };
 }
-/* 안내 카드 제목 후보: [줄, 노란 글자]. --ask 번호로 고름 */
+/* 안내 카드 제목: [줄, 노란 글자]. 날마다 하나씩 돌아감 (2026-12-28이 첫 번째) */
 const ASK = [
   m => [[`${m}월에 대박 날 띠는`, "누구일까?"], "대박 날 띠"],
   m => [[`${m}월에 돈복 터질 띠`, "혹시 나?"], "돈복 터질 띠"],
-  m => [[`${m}월 대박 띠 중에`, "내 띠도 있을까?"], "내 띠"]
+  m => [[`${m}월 대박 띠 중에`, "내 띠도 있을까?"], "내 띠"],
+  m => [[`${m}월에 귀인 만날 띠는`, "누구일까?"], "귀인 만날 띠"]
 ];
 /* 띠별 카드 6장(한 장에 띠 둘)과 안내 한 장. 총운과 끝인사는 영상에만 있음 */
 async function makeCards() {
   const [, m, d] = what.split("-").map(Number), month = d >= 25 ? m % 12 + 1 : m;      // 월말에는 다음 달을 알림
   const date = scenes[0].head.replace("\n", " "), list = [];
   for (let i = 1; i < 13; i += 2) list.push({ date, items: scenes.slice(i, i + 2) });
-  const [head, mark] = ASK[opt("--ask", 0)](month);
+  const [head, mark] = ASK[(Date.parse(what) - Date.parse("2026-12-28")) / 864e5 % ASK.length](month);
   list.push({ head, mark, sub: "댓글 남기면 순서대로 업로드!", rows: [
     ["comment", "댓글", "내 띠와 태어난 해 남기기!"], ["follow", "팔로우", "내 띠 올라올 때 바로 확인!"], ["save", "저장", "잊지 않게 미리 저장!"]] });
   const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
