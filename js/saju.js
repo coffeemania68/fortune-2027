@@ -238,12 +238,13 @@ const DREAM_Q = [
 ];
 const HOT_DREAMS = [["죽는 꿈","죽는"],["이빨 빠지는 꿈","이빨"],["쫓기는 꿈","쫓기는"],["떨어지는 꿈","떨어지는"],["돈 꿈","돈"],["돌아가신 분 꿈","죽은 사람"]];
 /* 광고 자리 + 쿠팡 카드. 입력칸·버튼 바로 옆에는 두지 않도록 위아래 간격을 충분히 둡니다.
-   광고 형식은 horizontal(가로 배너)로 고정합니다. auto로 두면 폰에서 세로로 긴 광고가 골라져 화면 절반을 차지해요. */
+   크기는 index.html 의 .ad-result(320x100)로 고정합니다. data-ad-format 의 horizontal 은 PC에서만 먹히고,
+   data-full-width-responsive 를 켜면 폰에서 화면 절반까지 커지므로 둘 다 넣지 않아요. */
 const AD_BLOCK = `
     <div class="adzone" aria-label="광고 자리">
       <p class="adlbl">광고</p>
       <div class="adslot">
-        <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-7488656479974609" data-ad-slot="4452913457" data-ad-format="horizontal" data-full-width-responsive="true"></ins>
+        <ins class="adsbygoogle ad-result" data-ad-client="ca-pub-7488656479974609" data-ad-slot="4452913457"></ins>
       </div>
     </div>
     <div class="cpcard">
@@ -529,11 +530,11 @@ function render(r){
       </div>
       <h3 style="margin-top:6px">많이 찾는 꿈</h3>
       <div class="chips">${HOT_DREAMS.filter(([,q])=>dreamHref(q)).map(([n,q])=>`<a href="${dreamHref(q)}" target="_blank" rel="noopener">${n}<span>무슨 뜻일까요? ›</span></a>`).join("")}</div>
-      ${AD_BLOCK}
       <div class="links">
         <a class="app" href="#/dream">어젯밤 꿈 해몽하기</a>
       </div>
-    </div>`;
+    </div>
+    ${AD_BLOCK}`;
 
   if (!r.daeun){
     $("t6").innerHTML = `<div class="card"><h3>10년 흐름(대운)</h3><p>대운은 성별에 따라 흐르는 방향이 달라서, 성별을 선택해야 볼 수 있어요.</p><a class="btn" href="#/birth/more">성별 선택하러 가기</a></div>`;
