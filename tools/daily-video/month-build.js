@@ -8,7 +8,7 @@ const FPS = 30, WORKERS = 3, BG = process.env.MONTH_BG_DIR || "/mnt/project-file
 const opt = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const born = +process.argv[2], month = +process.argv[3], X = SCRIPTS[born], L = luck(born, month), yy = String(born).slice(2);
 if (!X) throw new Error(born + "년생 대본이 아직 없어요.");
-const who = `${yy}년생 ${L.animal}띠`, title = `${born}년생 ${L.animal}띠\n2027년 ${month}월 운세`;
+const who = `${yy}년생 ${L.animal}띠`, title = `2027년 ${month}월 총운세\n${born}년생 ${L.animal}띠`;
 const family = JSON.parse(execFileSync("python3", ["-c", "import json,sys;sys.path.insert(0,sys.argv[1]);import build_tti as T;print(json.dumps({a['name']:a['stars'] for a in T.ANIMALS}))", path.join(__dirname, "..")]))[L.animal];
 const points = { money: L.money, work: L.work, health: L.health, family };     // 가족·연애·자녀는 사이트의 띠별 별점
 const color = L.color.split(", ")[0].replace(/^(초록|노랑|빨강|파랑)$/, "$1색");
@@ -16,16 +16,16 @@ const color = L.color.split(", ")[0].replace(/^(초록|노랑|빨강|파랑)$/, 
 /* 앱 안내와 주소는 영상과 글에 넣지 않음 (사용자 결정, 2026-12-27. 프로필 링크만 둠)
    say: 화면 문장과 따로 먼저 읽는 말(제목 자리) */
 const scenes = [
-  { kind: "hook", photo: 0, head: X.hook.join("\n"), say: [`${who}, ${X.hook.join(" ")}`], texts: [] },
+  { kind: "hook", photo: 0, head: X.hook.join("\n"), say: [`${yy} 년생, ${L.animal}띠 분들, ${X.hook.join(" ")}`], texts: [] },
   { kind: "big", photo: 0, say: [], texts: X.open },
-  ...X.topics.map(([name, k, texts]) => ({ photo: 1, head: `${name} ${points[k]}점`, points: points[k], say: [`${name}운은 ${points[k]}점이에요.`], texts })),
+  ...X.topics.map(([name, k, texts]) => ({ photo: 1, head: `${name} ${points[k]}점`, points: points[k], say: [`${name.replace("일·", "일과 ").replace("직장·", "직장과 ").replace("연애·", "연애와 ")}운은 ${points[k]}점이에요.`], texts })),
   { photo: 2, head: X.careHead, say: [X.careHead.replace("\n", " ") + "."], texts: X.care },
-  { photo: 2, head: `행운 숫자\n${L.nums}`, say: [`행운 숫자는 ${L.nums}.`], texts: [`행운 색은 ${color}이에요.`] },
-  { photo: 2, head: `내 얘기다\n싶으면`, say: ["내 얘기다 싶으면"], texts: ["댓글에 '내 얘기'라고 남겨 주세요."] },
-  { kind: "big", photo: 2, say: [], texts: ["좋아요, 팔로우 부탁드려요!"] }
+  ...(X.health ? [{ photo: 2, head: "건강", say: ["그리고 건강."], texts: [X.health] }] : []),
+  { photo: 2, head: `행운 숫자\n${L.nums}`, say: [`행운 숫자는 ${L.nums}.`], texts: [`행운 색은 ${color}이에요.`, "놓치지 않게 저장해 두세요."] },
+  { kind: "big", photo: 2, say: [], texts: ["내 얘기면 댓글에 '내 얘기',", "가족 연도도 남겨 주세요!"] }
 ];
 const voiced = s => [...s.say, ...s.texts];
-const read = t => speakable(t.replace(/(\d), (\d)/g, "$1 $2"));                // 행운 숫자 "4, 9"는 "사 구"
+const read = t => speakable(t.replace(/(\d), (\d)/g, "$1 $2").replace(/'내 얘기',$/, "내 얘기."));                // 행운 숫자 "4, 9"는 "사 구"
 const out = path.join(__dirname, "out", `month-${born}-${month}`), dir = out + "/voice", stills = process.argv.includes("--stills");
 fs.mkdirSync(dir, { recursive: true });
 const texts = scenes.flatMap(voiced), voice = opt("--voice", X.voice);
@@ -82,7 +82,7 @@ const total = t, photos = X.photos.map((id, n) => { const m = list.filter(s => s
     "-c:v", "copy", "-ar", "48000", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", mp4], { stdio: "inherit" });
   for (const f of [...parts, out + "/list.txt"]) fs.unlinkSync(f);
   const tags = `#${yy}년생 #${L.animal}띠 #${L.animal}띠운세`, note = "1월생과 2월 4일 전 생일은 앞의 띠로 보세요. 재미로 보는 운세이고, 목소리는 AI로 만들었어요.";
-  fs.writeFileSync(out + "/틱톡글.txt", `${title.replace("\n", " ")}\n${X.hook.join(" ")}\n내 얘기다 싶으면 댓글에 '내 얘기'라고 남겨 주세요.\n${note}\n${tags} #2027년운세 #${month}월운세\n`);
+  fs.writeFileSync(out + "/틱톡글.txt", `${born}년생 ${L.animal}띠 2027년 ${month}월 운세\n${X.hook.join(" ")}\n내 얘기면 댓글에 '내 얘기', 가족 연도도 남겨 주세요!\n${note}\n${tags} #2027년운세 #${month}월운세\n`);
   fs.writeFileSync(out + "/스레드글.txt", X.threads + `\n#띠별운세\n\n(첫 댓글)\n재미로 보는 운세야. 1월생이랑 2월 4일 전 생일은 앞의 띠로 봐. 목소리는 AI로 만들었어.\n`);
   console.log(mp4, total.toFixed(1) + "초", voice, JSON.stringify(points));
 })();

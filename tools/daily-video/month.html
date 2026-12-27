@@ -7,8 +7,10 @@ body{width:1080px;height:1920px;overflow:hidden;background:#000;position:relativ
 .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.8);will-change:transform;display:none}
 /* 글자는 가로 190~890, 세로 170~1490 안에만: 틱톡 오른쪽 버튼과 아래 캡션 자리를 비움. 배경 상자 없이 테두리와 그림자만 */
 #title,.s{position:absolute;left:190px;width:700px;text-align:center;font-family:P;color:#fff;-webkit-text-stroke:14px #000;paint-order:stroke fill;text-shadow:0 6px 20px rgba(0,0,0,.7);white-space:nowrap}
-#title{top:200px;font-size:54px;line-height:1.3;font-weight:800;color:var(--c);letter-spacing:-.02em}
-.s{top:430px;display:none;letter-spacing:-.03em}
+#title .tag{display:inline-block;background:#F5B82E;color:#111;-webkit-text-stroke:0;text-shadow:none;border-radius:18px;padding:8px 26px;font-size:50px}
+#title .who{font-size:88px;line-height:1.25;font-weight:900;margin-top:10px}
+#title{top:180px;font-size:54px;line-height:1.3;font-weight:800;color:var(--c);letter-spacing:-.02em}
+.s{top:460px;display:none;letter-spacing:-.03em}
 .h{font-size:100px;line-height:1.2;font-weight:900}
 .hook .h{font-size:106px;line-height:1.24}
 .hook .h.on{color:var(--c)}
@@ -37,7 +39,7 @@ function wrap(text, ctx){                       // 줄 수가 가장 적고 길�
 window.setup = async ({ scenes, photos, color, title }) => {
   document.body.style.setProperty("--c", color);
   const put = (p, c, t) => { const e = p.appendChild(document.createElement("div")); e.className = c; e.textContent = t; return e; };
-  title.split("\n").forEach(t => put(document.getElementById("title"), "", t));
+  title.split("\n").forEach((t, i) => put(document.getElementById("title"), i ? "who" : "tag", t));
   P = await Promise.all(photos.map(async p => { const im = document.getElementById("bgs").appendChild(new Image()); im.className = "bg"; im.src = p.src; await im.decode(); return { ...p, im }; }));
   const all = JSON.stringify(scenes) + title; for (const f of ["800 72px P", "900 104px P"]) await document.fonts.load(f, all);
   const ctx = document.createElement("canvas").getContext("2d"), root = document.getElementById("scenes");
