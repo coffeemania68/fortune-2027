@@ -29,6 +29,7 @@ node month-series.js 2026-12-30        # 60편 순서표 (시작 날짜를 넣�
 node month-series.js 2026-12-30 1983,1955 2027-01-05   # 댓글로 신청받은 연생을 1월 5일부터 앞으로 당김
 node month-build.js 1972 1             # 1972년생 1월 운세 영상, 틱톡 글, 스레드 글
 node month-build.js 1972 1 --stills    # 화면만 먼저 보기
+node month-card.js 1972 1              # 넘겨 보는 카드 6장과 대본.txt (표지는 사용자 시안)
 ```
 
 - 대본은 `month-scripts.js`에 연생마다 따로 써요. `basis`에 사이트의 어느 풀이에서 나온 말인지 꼭 적어요.
