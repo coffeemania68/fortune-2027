@@ -17,6 +17,7 @@ const HELLO_FORMAL = ["운세 하나로 하루를 준비해 보십시오.", "다
 const anyDay = t => t.replace(/오늘/g, "이날").replace(/내일(?=로 | 쓸)/g, "다음 날");
 
 /* formal: 스레드용 (남자 목소리, 말끝은 "~합니다", 제목은 "띠별 운세") */
+/* 사주 앱 안내는 넣지 않음(2026-12-27 결정): 앱은 프로필 링크로만 알림 */
 exports.dayScript = (ymd, formal) => {
   const D = day(ymd), nth = Math.floor((Date.parse(ymd) - Date.parse("2026-12-27")) / 864e5);
   const F = formal ? t => toFormal(anyDay(t)) : t => t, title = formal ? "띠별 운세" : "오늘의 운세", hello = (formal ? HELLO_FORMAL : HELLO)[nth % HELLO.length];
@@ -28,7 +29,6 @@ exports.dayScript = (ymd, formal) => {
       { head: `${D.m}월 ${D.d}일\n${title}`, say: `${month(D.m)} ${sino(D.d)}일, ${title}.`, texts: D.total.map(F) },
       ...D.signs.map(s => ({ head: `${s.name} 운세`, sub: s.years.join(" · ") + "년생", say: `${s.name} 운세.`, texts: s.text.map(F) })),
       { head: formal ? "띠가 어떻게\n되십니까?" : ask, say: ask, texts: [F("댓글로 남겨 주세요.")] },
-      { head: "내 생일로 보는\n2027년 운세", sub: "saju.mypawstory.com", say: "내 생일로 보는 이천이십칠년 운세.", texts: [F("무료 앱에서 볼 수 있어요.")] },
       { head: `내일 같은 시간에\n${meet}`, say: `내일 같은 시간에 ${meet}.`, texts: [hello, formal ? "팔로우와 좋아요 부탁드립니다." : "팔로우와 좋아요 부탁드려요."] }
     ],
     ...(formal ? {        // 스레드: 본문은 짧게, 나머지는 첫 댓글(타래)로. 링크는 넣지 않음. #오늘의운세 는 스레드 주제가 됨
@@ -36,7 +36,6 @@ exports.dayScript = (ymd, formal) => {
       reply: `"${best}" 띠는 누구일까요?
 ${ask} 댓글로 남겨 주십시오.
 내일 같은 시간에 ${meet}. 팔로우하고 하루를 준비해 보십시오.
-더 자세한 내용은 영상 끝부분에 나오는 무료 사주에서 꼭 보십시오.
 1월생과 2월 4일 전 생일은 앞의 띠로 보십시오. 재미로 보는 운세이고, 목소리는 AI로 만들었습니다.
 #띠별운세 #${D.m}월${D.d}일운세 #사주
 `
@@ -45,7 +44,6 @@ ${ask} 댓글로 남겨 주십시오.
 "${best}" 띠는 누구일까요?
 ${ask} 댓글로 남겨 주세요.
 내일 같은 시간에 ${meet}. 팔로우하고 하루를 같이 준비해요.
-내 생일로 보는 2027년 운세는 saju.mypawstory.com 에서 무료로 볼 수 있어요.
 1월생과 2월 4일 전 생일은 앞의 띠로 보세요. 재미로 보는 운세이고, 목소리는 AI로 만들었어요.
 #오늘의운세 #띠별운세 #${D.m}월${D.d}일운세 #사주
 `
