@@ -33,7 +33,7 @@
 <link rel="canonical" href="https://saju.mypawstory.com/">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "2027 토정비결 · 신년운세", "url": "https://saju.mypawstory.com/", "inLanguage": "ko-KR"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "2027 토정비결 · 신년운세 무료 풀이", "url": "https://saju.mypawstory.com/", "description": "생년월일로 보는 2027 토정비결과 정미년 신년운세, 오늘의 운세, 꿈해몽 찾기", "applicationCategory": "LifestyleApplication", "operatingSystem": "Web", "inLanguage": "ko-KR", "image": "https://saju.mypawstory.com/img/og-share.jpg", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}</script>
-<link rel="stylesheet" href="css/common.css?v=20261226-2">
+<link rel="stylesheet" href="css/common.css?v=20261227">
 <style>
   :root{--bg:#fff8ee;--card:#ffffff;--card2:#f7eddc;--text:#2b2220;--sub:#3f3631;--accent:#b4440f;--accent2:#d9822b;--line:#e3d2b8;--good:#1f8a55;--mid:#2f6fb8;--low:#c4452f}
   *{box-sizing:border-box}
@@ -287,6 +287,23 @@
   .tj-code{font-size:16px;color:var(--sub)}
   .tj-flow{display:inline-block;border-radius:999px;padding:2px 12px;background:var(--card2);color:var(--accent);font-weight:700;font-size:16px;margin-left:6px}
 
+  /* 읽는 동안 아래 메뉴 숨김 */
+  .bnav{transition:transform .25s ease}
+  body.nav-off .bnav{transform:translateY(110%)}
+  /* 떠 있는 공유 버튼: 끝까지 내렸을 때만 보이고, 커졌다 작아졌다 해요 */
+  body.can-share{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
+  .fab{display:none;position:fixed;right:14px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:23;align-items:center;gap:8px;min-height:66px;padding:0 24px;border:3px solid #7a2c08;border-radius:999px;background:#ffe100;color:#3a1604;font-size:25px;font-weight:800;font-family:inherit;cursor:pointer;animation:fabpulse 1.5s ease-in-out infinite}
+  body.at-end .fab{display:flex}
+  .fab:hover{animation:none;scale:1.12}
+  .fab:active{animation:none;scale:.94}
+  @keyframes fabpulse{0%,100%{transform:scale(1);box-shadow:0 4px 14px rgba(0,0,0,.3),0 0 0 0 rgba(255,214,0,.75)}50%{transform:scale(1.1);box-shadow:0 6px 18px rgba(0,0,0,.3),0 0 0 14px rgba(255,214,0,0)}}
+  @media (prefers-reduced-motion:reduce){.fab{animation:none}.bnav{transition:none}}
+
+  /* 광고: 폰에서도 커지지 않게 320x100 고정(애드센스 안내대로 이 페이지 안 CSS로). 글자 확대는 광고에 적용하지 않음 */
+  .adzone{display:flex;flex-direction:column;align-items:center}
+  .adslot{width:320px;height:100px;zoom:calc(1 / var(--zoom,1))}
+  .ad-result{display:inline-block;width:320px;height:100px}
+
   /* 공유 시트 */
   .sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
   .sgrid button{min-height:84px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--text);font-size:16px;font-weight:700;font-family:inherit;cursor:pointer;padding:4px 2px;line-height:1.3}
@@ -466,6 +483,9 @@
   <button type="button" id="moreBtn" class="hidden" aria-expanded="false" aria-controls="moreMenu"><span class="bars" aria-hidden="true">☰</span>더보기</button>
 </nav>
 
+<!-- 끝까지 읽으면 뜨는 공유 버튼 -->
+<button type="button" class="fab" id="fabShare"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>공유하기</button>
+
 <!-- 다른 풀이 보기 시트 -->
 <div class="sheet hidden" id="pageSheet" role="dialog" aria-modal="true" aria-labelledby="pageTitle">
   <div class="sheet-p"><div class="sheet-in">
@@ -493,8 +513,8 @@
 
 <script src="js/tojeong-data.js?v=20261225"></script>
 <script src="js/tojeong.js?v=20261225"></script>
-<script src="js/saju.js?v=20261226"></script>
+<script src="js/saju.js?v=20261227"></script>
 <script src="js/gatefx.js?v=20261225"></script>
-<script src="js/app.js?v=20261226"></script>
+<script src="js/app.js?v=20261227"></script>
 </body>
 </html>
