@@ -47,7 +47,8 @@ async function makeCards() {
   const [, m, d] = what.split("-").map(Number), month = d >= 25 ? m % 12 + 1 : m;      // 월말에는 다음 달을 알림
   const date = scenes[0].head.replace("\n", " "), list = [];
   for (let i = 1; i < 13; i += 2) list.push({ date, items: scenes.slice(i, i + 2) });
-  list.push({ head: [`${month}월 띠별 운세도`, "확인하십시오"], rows: [["저장", "두고두고 다시 보실 수 있습니다."], ["좋아요", "눌러 주시면 큰 힘이 됩니다."], ["팔로우", "매일 새 운세를 보실 수 있습니다."]] });
+  list.push({ head: [`${month}월 대박 날`, "내 출생연도는?"], mark: "내 출생연도", sub: "댓글 남기면 순서대로 업로드!", rows: [
+    ["comment", "댓글", "내 띠·출생연도 남기기!"], ["follow", "팔로우", "내 연도 올라올 때 바로 확인!"], ["save", "저장", "행운 잊지 않게 미리 저장!"]] });
   const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
   const p = await browser.newPage({ viewport: { width: 1080, height: 1350 } });
   await p.goto("file://" + path.join(__dirname, "card.html")); await p.evaluate(s => background(s), photo);
