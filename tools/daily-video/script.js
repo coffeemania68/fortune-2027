@@ -4,9 +4,10 @@ const day = require("./data"), { site } = day, toFormal = require("./formal");
 
 const NUM = ["", "일", "이", "삼", "사", "오", "육", "칠", "팔", "구"];
 const sino = n => (n > 19 ? NUM[Math.floor(n / 10)] : "") + (n > 9 ? "십" : "") + NUM[n % 10];
+/* ‘받습니다’ 앞뒤로 살짝 쉬어야 "봤습니다"로 들리지 않음 */
 /* 목소리가 숫자를 바르게 읽도록 한글로 바꿈: 2025년 → 이천이십오년 */
 const HOUR = ["", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열", "열한", "열두"];
-exports.speakable = t => t.replace(/[‘’]/g, "").replace(/(\d{1,2})시/g, (_, h) => HOUR[h] + " 시").replace(/\d{4}/g, n => (n[0] > 1 ? NUM[n[0]] : "") + "천" + (n[1] > 0 ? NUM[n[1]] + "백" : "") + sino(Number(n.slice(2)))).replace(/\d{1,2}/g, n => sino(Number(n)));
+exports.speakable = t => t.replace(/ ?‘([^’]*)’/g, ", $1!").replace(/(\d{1,2})시/g, (_, h) => HOUR[h] + " 시").replace(/\d{4}/g, n => (n[0] > 1 ? NUM[n[0]] : "") + "천" + (n[1] > 0 ? NUM[n[1]] + "백" : "") + sino(Number(n.slice(2)))).replace(/\d{1,2}/g, n => sino(Number(n)));
 const month = m => ({ 6: "유", 10: "시" }[m] || sino(m)) + "월";
 const sentences = t => t.split(/(?<=[.?!]) /);
 
