@@ -1,8 +1,8 @@
-/* 연생별 월운세 영상. 사용법: node month-build.js 1972 1 [--voice M1] [--speed 1.05] [--stills]
+/* 연생별 월운세 영상. 사용법: node month-build.js 1972 1 [--voice M1] [--speed 1.05] [--platform youtube] [--stills]
    결과: out/month-<연생>-<달>/ 영상, 표지, 틱톡 글, 스레드 글. 대본은 month-scripts.js, 점수·행운 숫자는 month-series.js */
 const fs = require("fs"), path = require("path"), { spawn, execFileSync } = require("child_process");
 const { chromium } = require("playwright");
-const { speakable } = require("./script"), { luck } = require("./month-series"), SCRIPTS = require("./month-scripts");
+const { speakable } = require("./script"), { luck } = require("./month-series"), SCRIPTS = require("./month-scripts"), { ending, stamp } = require("./month-ending");
 
 const FPS = 30, WORKERS = 3, BG = process.env.MONTH_BG_DIR || "/mnt/project-files/cards-2027/tiktok-9x16/src/bg";
 const opt = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
@@ -13,6 +13,7 @@ const family = JSON.parse(execFileSync("python3", ["-c", "import json,sys;sys.pa
 const points = { money: L.money, work: L.work, health: L.health, family };     // 가족·연애·자녀는 사이트의 띠별 별점
 const color = L.color.split(", ")[0].replace(/^(초록|노랑|빨강|파랑)$/, "$1색");
 
+const platform = opt("--platform", "tiktok");                                 // youtube면 구독, 나머지는 팔로우
 /* 앱 안내와 주소는 영상과 글에 넣지 않음 (사용자 결정, 2026-12-27. 프로필 링크만 둠)
    say: 화면 문장과 따로 먼저 읽는 말(제목 자리) */
 const scenes = [
@@ -21,11 +22,11 @@ const scenes = [
   ...X.topics.map(([name, k, texts]) => ({ photo: 1, head: `${name} ${points[k]}점`, points: points[k], say: [`${name.replace("일·", "일과 ").replace("직장·", "직장과 ").replace("연애·", "연애와 ")}운은 ${points[k]}점이에요.`], texts })),
   { photo: 2, head: X.careHead, say: [X.careHead.replace("\n", " ") + "."], texts: X.care },
   ...(X.health ? [{ photo: 2, head: "건강", say: ["그리고 건강."], texts: [X.health] }] : []),
-  { photo: 2, head: `행운 숫자\n${L.nums}`, say: [`행운 숫자는 ${L.nums}.`], texts: [`행운 색은 ${color}이에요.`, "놓치지 않게 저장해 두세요."] },
-  { kind: "big", photo: 2, say: [], texts: ["내 얘기면 댓글에 '내 얘기',", "가족 연도도 남겨 주세요!"] }
+  { photo: 2, head: `행운 숫자\n${L.nums}`, say: [`행운 숫자는 ${L.nums}.`], texts: [`행운 색은 ${color}이에요.`, "행운 숫자 잊지 않게 저장해 두세요."] },
+  ...ending(born, L.animal, platform).map(texts => ({ kind: "big", photo: 2, say: [], texts }))
 ];
 const voiced = s => [...s.say, ...s.texts];
-const read = t => speakable(t.replace(/(\d), (\d)/g, "$1 $2").replace(/'내 얘기',$/, "내 얘기."));                // 행운 숫자 "4, 9"는 "사 구"
+const read = t => speakable(t.replace(/(\d), (\d)/g, "$1 $2").replace(/[‘’]/g, ""));                // 행운 숫자 "4, 9"는 "사 구"
 const out = path.join(__dirname, "out", `month-${born}-${month}`), dir = out + "/voice", stills = process.argv.includes("--stills");
 fs.mkdirSync(dir, { recursive: true });
 const texts = scenes.flatMap(voiced), voice = opt("--voice", X.voice);
@@ -82,7 +83,7 @@ const total = t, photos = X.photos.map((id, n) => { const m = list.filter(s => s
     "-c:v", "copy", "-ar", "48000", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", mp4], { stdio: "inherit" });
   for (const f of [...parts, out + "/list.txt"]) fs.unlinkSync(f);
   const tags = `#${yy}년생 #${L.animal}띠 #${L.animal}띠운세`, note = "1월생과 2월 4일 전 생일은 앞의 띠로 보세요. 재미로 보는 운세이고, 목소리는 AI로 만들었어요.";
-  fs.writeFileSync(out + "/틱톡글.txt", `${born}년생 ${L.animal}띠 2027년 ${month}월 운세\n${X.hook.join(" ")}\n내 얘기면 댓글에 '내 얘기', 가족 연도도 남겨 주세요!\n${note}\n${tags} #2027년운세 #${month}월운세\n`);
-  fs.writeFileSync(out + "/스레드글.txt", X.threads + `\n#띠별운세\n\n(첫 댓글)\n재미로 보는 운세야. 1월생이랑 2월 4일 전 생일은 앞의 띠로 봐. 목소리는 AI로 만들었어.\n`);
+  fs.writeFileSync(out + "/틱톡글.txt", `${born}년생 ${L.animal}띠 2027년 ${month}월 운세\n${X.hook.join(" ")}\n댓글에 ‘${stamp(born, L.animal)}’ 적어두세요. 가족 사주도 남기시면 순서대로 올려드릴게요.\n${note}\n${tags} #2027년운세 #${month}월운세\n`);
+  fs.writeFileSync(out + "/스레드글.txt", X.threads + `\n좋아요 누르고 댓글에 "${stamp(born, L.animal)}" 적고 가. 가족 띠도 남기면 순서대로 올려 줄게.\n#띠별운세\n\n(첫 댓글)\n재미로 보는 운세야. 1월생이랑 2월 4일 전 생일은 앞의 띠로 봐. 목소리는 AI로 만들었어.\n`);
   console.log(mp4, total.toFixed(1) + "초", voice, JSON.stringify(points));
 })();
