@@ -11,8 +11,8 @@ exports.speakable = t => t.replace(/ ?‘([^’]*)’/g, ", $1!").replace(/(\d{1
 const month = m => ({ 6: "유", 10: "시" }[m] || sino(m)) + "월";
 const sentences = t => t.split(/(?<=[.?!]) /);
 
-/* 엔딩 문구(2026-12-29 확정, 글자 그대로). 올리는 곳에 따라 동사와 다음 편 시간만 바뀜: 스레드는 전날 밤 9시에 올라감 */
-const PLACE = { youtube: ["내일 아침 6시", "구독"], tiktok: ["내일 아침 6시", "팔로우"], threads: ["내일 밤 9시", "팔로우"] };
+/* 엔딩 문구(2026-12-29 확정, 글자 그대로). 올리는 곳에 따라 동사가 바뀌고, 스레드에는 시간을 넣지 않음(전날 밤에 올라가서) */
+const PLACE = { youtube: ["내일 아침 6시", "구독"], tiktok: ["내일 아침 6시", "팔로우"], threads: ["내일", "팔로우"] };
 const ending = place => {
   const [when, verb] = PLACE[place];
   return ["글로 적어둬야 복이 내 것이 됩니다.", "좋아요로 기운 열고, 댓글에 ‘받습니다’ 도장 찍고 가세요.", `${when} 운세도 바로 뜨게 ${verb} 눌러두세요.`];
