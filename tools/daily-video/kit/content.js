@@ -35,11 +35,14 @@ function daily(ymd) {
 function month(born, m) {
   const S = SCRIPTS[born]; if (!S) throw new Error(`${born}년생 대본이 아직 없어요 (month-scripts.js).`);
   const L = luck(born, m), a = animalOf(born), pts = { ...L, family: TTI[0][a].stars }, who = `${born}년생 ${L.animal}띠`;
-  const [t1, t2, t3] = S.topics.map(([head, k, paras]) => ({ head, points: pts[k], paras }));
-  return { kind: "month", voice: S.voice, id: `${born}_${L.animal}띠_2027-${String(m).padStart(2, "0")}`, banner: `2027년 ${m}월 총운세`, who, born, zodiac: ZODIAC[a],
-    pages: [{ type: "cover", title: [[`${born}년생`, "main"], [`${L.animal}띠`, "accent"]], stars: [["재물", L.money], ["일", L.work]], sub: S.cover, say: [`${yy(born)} 년생, ${L.animal}띠 분들.`, S.cover.replace("\n", " ")] },
-      { type: "page", secs: [t1] }, { type: "page", secs: [t2, t3] },
-      { type: "page", secs: [{ head: S.careHead.replace("\n", " "), tone: "bad", paras: S.care }, ...(S.health ? [{ head: "건강", paras: [S.health] }] : [])] }, luckyEnd(`${m}월 운`, L)] };
+  const fill = t => t.replace("{stamp}", `${yy(born)}년생 복 받습니다`).replace("{luck}", `${m}월 운`);
+  /* 한 컷에 주제 하나. care.show 는 화면에만 쓰는 짧은 말이고, 목소리는 paras 를 다 읽음 */
+  const pages = [{ type: "cover", year: `${born}년생`, sign: `${L.animal}띠`, stars: [["재물", L.money], ["일", L.work]], sub: S.cover, say: [`${yy(born)} 년생, ${L.animal}띠 분들.`, S.cover.replace("\n", " ")] },
+    ...S.topics.map(([head, k, paras]) => ({ type: "topic", head, points: pts[k], paras })),
+    { type: "care", head: S.careHead, paras: S.care, show: S.careShow }, ...(S.health ? [{ type: "topic", head: "건강", paras: [S.health] }] : []),
+    { type: "cta", lucky: [["행운 숫자", L.nums], ["행운 색", colorName(L.color)]], paras: endings.month.map(fill), show: endings.monthShow.map(fill) }];
+  return { kind: "month", voice: S.voice, id: `${born}_${L.animal}띠_2027-${String(m).padStart(2, "0")}`, banner: `2027년 ${m}월 총운세`, who,
+    pages: pages.map((p, i) => ({ ...p, no: i + 1, total: pages.length })) };
 }
 
 /* 2027년(정미년) 2월~12월의 달 기운을 태어난 해로 계산해 좋은 달 둘, 조심할 달 둘을 고름. month-series.js 와 같은 식 */

@@ -48,7 +48,7 @@ node kit/make.js top3 1 --card           # 카드만 (--video 는 영상만)
 ```
 
 - `config.json`: 배너 색, 폰트, 목소리, 9:16 안전 영역(가로 60~920, 세로 288~1305), 4:5 자리. 글자가 안전 영역을 넘으면 만들기를 멈춰요.
-- `content.js`: 사이트 데이터로 콘텐츠 JSON을 만듦. `page.html`: 4종 디자인. `render.js`: 카드. `video.js`: 영상.
+- `content.js`: 사이트 데이터로 콘텐츠 JSON을 만듦. `page.html`: 디자인(오늘·신년·TOP 3), `month.html`: 월 총운세 디자인(사용자 시안과 색 고정, 한 컷에 주제 하나, 본문 세 줄까지, `careShow`는 화면에만 쓰는 짧은 말). `render.js`: 카드. `video.js`: 영상.
 - TOP 3는 그 달과 합·삼합인 띠이고, 신년 총운세의 웃는 달·조심할 달은 월별 풀이 점수가 가장 높은 둘과 낮은 둘이에요.
 - 끝 문구는 `config.json`의 `endings`에 있고, `platforms`에 따라 유튜브는 "구독", 틱톡·스레드는 "팔로우"로 바뀌어요. 오늘의 운세의 "내일 아침 6시"는 스레드에서만 "내일"이에요. 지금은 틱톡·스레드만 만들어요. 유튜브 영상도 필요하면 `platforms.youtube`의 `off`를 지워요.
 - 월 총운세 목소리는 `month-scripts.js`의 `voice`를 먼저 써요.

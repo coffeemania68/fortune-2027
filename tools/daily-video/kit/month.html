@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko"><meta charset="utf-8">
+<!-- 월 총운세(성적표) 화면. 사용자 시안과 규칙(2026-12-29): 색은 아래 다섯 가지만, 한 컷에 주제 하나, 속지는 얇은 띠, 본문은 세 줄까지 -->
+<style>
+:root{--navy:#0E1A2B;--cream:#FAF6EC;--ink:#16243E;--gold:#F4B41A;--red:#B91C1C}
+*{box-sizing:border-box;margin:0}
+html,body{overflow:hidden}
+body{position:relative;background:var(--navy);color:var(--ink);font-family:Pretendard;font-weight:800;letter-spacing:-.035em;word-break:keep-all;text-align:center}
+#bg,#bg svg{position:absolute;inset:0}
+#in>*{position:absolute;white-space:nowrap}
+.banner{background:var(--gold);color:var(--ink);font-weight:900;display:flex;align-items:center;justify-content:center}
+.bar{background:var(--ink);color:var(--cream);display:flex;align-items:center;justify-content:center;gap:.45em;box-shadow:inset 0 5px var(--ink),inset 0 7px var(--gold),inset 0 -5px var(--ink),inset 0 -7px var(--gold)}
+.bar b{color:var(--gold);font-weight:800}
+.body{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.body>*{flex:none}
+.year,.sign{font-weight:900;font-size:200px;line-height:1.06;letter-spacing:-.05em}
+.sign{color:var(--gold)}
+.score{display:flex;align-items:center;justify-content:space-evenly;width:100%;height:100px;margin-top:26px;border:2px solid var(--ink);border-radius:18px;background:color-mix(in srgb,var(--gold) 18%,var(--cream));font-size:46px}
+.score span{display:flex;align-items:center;gap:14px}.score u{width:2px;height:46px;background:var(--ink);opacity:.35}
+.stars{display:inline-flex}.stars svg{display:block}
+.hook{font-weight:900;font-size:70px;line-height:1.35;margin-top:22px}
+.btn{margin-top:24px;padding:16px 44px;border:2px solid var(--ink);border-radius:60px;font-size:46px;line-height:1.2}
+.head{font-weight:900;font-size:190px;line-height:1.12;letter-spacing:-.05em}
+.topic .stars{margin-top:34px}
+.line{width:88%;height:2px;background:var(--gold);margin:52px 0 40px}
+.text{width:100%;white-space:normal;font-size:70px;line-height:1.45}.text p{text-wrap:balance}
+.care .head{color:var(--red);font-size:130px;margin-top:24px}
+.care .text{margin-top:44px;padding:34px 30px;border:2px solid var(--red);border-radius:22px;background:color-mix(in srgb,var(--red) 6%,var(--cream))}
+.lucky{display:grid;grid-template-columns:1fr 1fr;gap:28px;width:100%}
+.lucky div{border:2px solid var(--ink);border-radius:22px;background:color-mix(in srgb,var(--gold) 14%,var(--cream));padding:34px 16px 30px}
+.lucky span{display:block;font-size:56px;line-height:1.2}.lucky b{display:inline-block;font-weight:900;font-size:150px;line-height:1.25;letter-spacing:-.04em}
+.lucky .num b{color:var(--gold)}
+.orn{width:100%;margin:50px 0 44px}
+.pill{background:var(--gold);border-radius:18px;padding:20px 26px;font-weight:900;font-size:64px;line-height:1.3;max-width:100%}
+.push{font-weight:900;font-size:96px;line-height:1.45;margin-top:14px}
+.no{font-size:40px;font-weight:600;letter-spacing:0;opacity:.75}
+.video .btn{display:none}
+</style>
+<div id="bg"></div><div id="in"></div>
+<script>
+let C, M, mode;
+const el = (cls, html = "") => { const e = document.createElement("div"); e.className = cls; e.innerHTML = html; return e; };
+const STAR = "M12 1.8l3.15 6.55 7.2.95-5.27 4.98 1.32 7.14L12 17.93l-6.4 3.49 1.32-7.14L1.65 9.3l7.2-.95z";
+const stars = (n, size) => `<span class="stars" style="gap:${size * .1}px">${[1, 2, 3, 4, 5].map(i => `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><path d="${STAR}" fill="${i <= n ? "var(--gold)" : "none"}" stroke="var(--gold)" stroke-width="1.3" stroke-linejoin="round"/></svg>`).join("")}</span>`;
+const WARN = `<svg width="130" height="118" viewBox="0 0 66 60"><path d="M33 4L62 56H4z" fill="var(--red)" stroke="var(--red)" stroke-width="7" stroke-linejoin="round"/><path d="M33 21v17" stroke="var(--cream)" stroke-width="7" stroke-linecap="round"/><circle cx="33" cy="49" r="4" fill="var(--cream)"/></svg>`;
+const ORN = `<svg class="orn" height="18" viewBox="0 0 760 18" preserveAspectRatio="none"><path d="M40 9L350 7v4zM720 9L410 7v4z" fill="var(--ink)"/><path d="M380 0l9 9-9 9-9-9z" fill="var(--gold)"/></svg>`;
+window.setup = async (content, config, modeName, video) => {
+  C = content; mode = modeName; M = config.modes[mode].month; const { w, h } = config.modes[mode], [x0, y0, x1, y1] = M.frame;
+  Object.assign(document.body.style, { width: w + "px", height: h + "px" }); document.body.className = video ? "video" : "";
+  const s = document.createElement("style"); s.textContent = `@font-face{font-family:Pretendard;src:url(../node_modules/${config.fonts.Pretendard[0]});font-weight:45 920}`; document.head.append(s);
+  const r = 26, box = (i, a) => { const l = x0 + i, t = y0 + i, R = x1 - i, b = y1 - i, q = r + (i ? 14 : 0);
+    return `<path d="M${l + q} ${t}H${R - q}A${q} ${q} 0 0 0 ${R} ${t + q}V${b - q}A${q} ${q} 0 0 0 ${R - q} ${b}H${l + q}A${q} ${q} 0 0 0 ${l} ${b - q}V${t + q}A${q} ${q} 0 0 0 ${l + q} ${t}Z" ${a}/>`; };
+  document.getElementById("bg").innerHTML = `<svg width="${w}" height="${h}">${box(0, 'fill="var(--cream)"')}${box(20, 'fill="none" stroke="var(--ink)" stroke-width="2"')}${box(32, 'fill="none" stroke="var(--ink)" stroke-width="1"')}</svg>`;
+  for (const n of [600, 800, 900]) await document.fonts.load(`${n} 40px Pretendard`, JSON.stringify(C) + "👉");
+};
+const at = (e, x0, y0, x1, y1) => (Object.assign(e.style, { left: x0 + "px", top: y0 + "px", width: x1 - x0 + "px", height: y1 - y0 + "px" }), e);
+const width = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width; };
+const px = e => parseFloat(getComputedStyle(e).fontSize), fit = (e, lim) => { while (width(e) > lim) e.style.fontSize = px(e) - 1 + "px"; };
+const lines = e => Math.round(e.getBoundingClientRect().height / (px(e) * 1.45));
+/* 한 컷을 그리고, 읽을 말 목록을 돌려줌. data-say 는 그 요소가 나타날 때 읽는 말의 번호 */
+window.show = (p, button) => {
+  const box = document.getElementById("in"), [x0, y0, x1] = M.frame, [a, b, c, d] = M.text, W = c - a, says = []; box.innerHTML = "";
+  const body = el("body " + p.type), say = (e, t) => { if (t) { e.dataset.say = says.length; says.push(t); } return e; }, add = (e, t) => { body.append(say(e, t)); return e; };
+  const cover = p.type === "cover", top = y0 + M.top, bottom = top + (cover ? 150 : 96);
+  const strip = cover ? el("banner", C.banner) : el("bar", `<b>${C.banner}</b><span>·</span><span>${C.who}</span>`);
+  box.append(at(strip, cover ? x0 : x0 + 20, top, cover ? x1 : x1 - 20, bottom), at(body, a, bottom + 20, c, d));
+  strip.style.fontSize = cover ? "104px" : "52px"; fit(strip, W);
+  if (cover) {
+    says.push(...p.say);
+    fit(add(el("year", p.year)), W); add(el("sign", p.sign)).style.fontSize = getComputedStyle(body.firstChild).fontSize;
+    add(el("score", p.stars.map(([n, k]) => `<span>${n}${stars(k, 46)}</span>`).join("<u></u>")));
+    const h = add(el("hook", p.sub.replace("\n", "<br>"))); fit(h, W); add(el("btn", button));
+    const big = [...body.querySelectorAll(".year,.sign")]; while (body.scrollHeight > body.clientHeight && px(big[0]) > 150) for (const e of big) e.style.fontSize = px(e) - 2 + "px";   // 넘기기 버튼이 있는 카드에서만 조금 줄어듦
+  } else if (p.type === "cta") {
+    const l = el("lucky"); body.append(l);
+    p.lucky.forEach(([n, v], i) => { const e = say(el(i ? "color" : "num", `<span>${n}</span><b>${v.replace(", ", " · ")}</b>`), `${n}${i ? "은" : "는"} ${v}.`); l.append(e); fit(e.lastChild, W / 2 - 100); });
+    const first = says.length; says.push(...p.paras);
+    for (const e of [el("", ORN), el("pill", p.show[0]), el("push", p.show[1])]) { e.dataset.say = first; body.append(e); if (e.className) fit(e, W - (e.className === "pill" ? 52 : 0)); else e.style.width = "100%"; }
+  } else {
+    if (p.type === "care") add(el("", WARN)).dataset.say = 0;
+    const h = add(el("head", p.head.replace("\n", "<br>")), p.points ? `${p.head}운은 ${p.points}점이에요.` : p.head.length < 4 ? p.head + "은요." : p.head.replace("\n", " ") + "."); fit(h, W);
+    if (p.points) { const s = add(el("", stars(p.points, 116))); s.dataset.say = 0; }
+    if (p.type !== "care") add(el("line")).dataset.say = 0;
+    /* 글은 줄이 셋을 넘지 않을 때까지만 줄이고, 46px 아래로는 줄이지 않음 */
+    const t = add(el("text")); if (p.type === "care") t.dataset.say = 0;
+    p.paras.forEach((x, i) => { const e = say(document.createElement("p"), x); e.textContent = p.show ? p.show[i] : x; t.append(e); });
+    const ps = [...t.children]; while (ps.reduce((n, e) => n + lines(e), 0) > 3 && px(t) > 46) t.style.fontSize = px(t) - 1 + "px";
+    if (ps.reduce((n, e) => n + lines(e), 0) > 3) throw new Error("본문이 세 줄을 넘어요: " + ps.map(e => e.textContent).join(" / "));
+  }
+  if (p.no > 1 && M.number) { const e = el("no", `${p.no} / ${p.total}`); box.append(at(e, a, M.number, c, M.number + 50)); }
+  if (body.scrollHeight > body.clientHeight + 1) throw new Error(`${p.type} ${p.head || ""}: 세로로 ${body.scrollHeight - body.clientHeight}px 넘쳐요`);
+  return says;
+};
+/* 안전 영역 밖으로 나간 글자와 별, 상자. 카드 틀은 시안대로 안전 영역보다 조금 넓음 */
+window.outside = () => {
+  const [x0, y0, x1, y1] = M.safe, bad = [], see = (n, q) => { if (q.width && (q.left < x0 - 1 || q.right > x1 + 1 || q.top < y0 - 1 || q.bottom > y1 + 1)) bad.push([n, ...[q.left, q.top, q.right, q.bottom].map(Math.round)]); };
+  const w = document.createTreeWalker(document.getElementById("in"), NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) { const r = document.createRange(); r.selectNodeContents(w.currentNode); see(w.currentNode.data, r.getBoundingClientRect()); }
+  for (const e of document.querySelectorAll("#in svg,#in .score,#in .btn,#in .pill,#in .lucky div,#in .care .text")) see(e.className.baseVal ?? e.className, e.getBoundingClientRect());
+  return bad;
+};
+window.freeze = src => { const bg = document.getElementById("bg"); bg.innerHTML = `<img src="${src}">`; return bg.firstChild.decode(); };
+window.reveal = (n, k) => { for (const e of document.querySelectorAll("#in [data-say]")) { const i = +e.dataset.say, o = i < n ? 1 : i === n ? k : 0; e.style.opacity = o; e.style.transform = o < 1 ? `translateY(${(1 - o) * 26}px)` : ""; } };
+</script>
+</html>
