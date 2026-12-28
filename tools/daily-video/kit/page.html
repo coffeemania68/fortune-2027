@@ -114,7 +114,7 @@ const STARS = n => "★".repeat(n) + `<i>${"★".repeat(5 - n)}</i>`;
 let C, M, K, mode;
 /* 배경은 한 번만 그려서 그림으로 다시 씀 (render.js) */
 function background() {
-  const bg = document.getElementById("bg"), [x0, y0, x1, y1] = M.frames?.[C.kind] || M.frame, w = x1 - x0, noise = (f, o, m) => `<svg width="100%" height="100%" style="opacity:${o};mix-blend-mode:multiply"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="${f}" numOctaves="4" seed="7"/><feColorMatrix values="${m}"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>`;
+  const bg = document.getElementById("bg"), [x0, y0, x1, y1] = M.frame, w = x1 - x0, noise = (f, o, m) => `<svg width="100%" height="100%" style="opacity:${o};mix-blend-mode:multiply"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="${f}" numOctaves="4" seed="7"/><feColorMatrix values="${m}"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>`;
   if (C.kind === "daily") {
     let seed = 5; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, edge = [];
     for (let x = 0; x <= w; x += 9) edge.push(`${x},${(34 + 9 * Math.sin(x / 70) + rnd() * 13).toFixed(1)}`);
@@ -137,7 +137,7 @@ window.setup = async (content, config, modeName, video) => {
   const root = document.documentElement.style, s = document.createElement("style"), b = M.box[C.kind];
   s.textContent = Object.entries(config.fonts).flatMap(([n, fs]) => fs.map(f => `@font-face{font-family:${n};src:url(../node_modules/${f});font-weight:${/Variable/.test(f) ? "45 920" : "1 999"}${/latin/.test(f) ? ";unicode-range:U+0-FF" : ""}}`)).join("");
   document.head.append(s); root.fontSize = M.rem + "px";
-  for (const [k, v] of Object.entries({ w: M.w + "px", h: M.h + "px", title: K.title, body: K.body, banner: K.banner, bannerText: K.bannerText, band: `${(M.frames?.[C.kind] || M.frame)[0] - b[0]}px` })) root.setProperty("--" + k, v);
+  for (const [k, v] of Object.entries({ w: M.w + "px", h: M.h + "px", title: K.title, body: K.body, banner: K.banner, bannerText: K.bannerText, band: `${M.frame[0] - b[0]}px` })) root.setProperty("--" + k, v);
   Object.assign(document.getElementById("in").style, { left: b[0] + "px", top: b[1] + "px", width: b[2] - b[0] + "px", height: b[3] - b[1] + "px" });
   document.body.className = C.kind + (video ? " video" : ""); C.isVideo = video; background();
   for (const im of document.images) await im.decode();
@@ -187,11 +187,15 @@ window.show = (p, button) => {
   for (let n = 0; n < 12 && box.scrollHeight > box.clientHeight + 1; n++) for (const e of box.querySelectorAll(".p,.head,.no,.nm")) e.style.fontSize = parseFloat(getComputedStyle(e).fontSize) * .98 + "px";
   return says;
 };
-/* 안전 영역 밖으로 나간 글자 */
+/* 안전 영역 밖으로 나간 글자. 틱톡은 종이·카드 틀과 도장도 안에 있어야 함 */
 window.outside = () => {
-  const [x0, y0, x1, y1] = M.safe, bad = [], w = document.createTreeWalker(document.getElementById("in"), NodeFilter.SHOW_TEXT);
+  const [x0, y0, x1, y1] = M.safe, f = M.frame, bad = [], w = document.createTreeWalker(document.getElementById("in"), NodeFilter.SHOW_TEXT);
   while (w.nextNode()) { const r = document.createRange(); r.selectNodeContents(w.currentNode); const q = r.getBoundingClientRect();
     if (q.width && (q.left < x0 - 1 || q.right > x1 + 1 || q.top < y0 - 1 || q.bottom > y1 + 1)) bad.push([w.currentNode.data, ...[q.left, q.top, q.right, q.bottom].map(Math.round)]); }
+  if (mode === "tiktok_9x16") {
+    if (["daily", "month"].includes(C.kind) && (f[0] < x0 || f[1] < y0 || f[2] > x1 || f[3] > y1)) bad.push(["틀", ...f]);
+    for (const e of document.querySelectorAll("#in .banner,#in .stamp,#in .seal,#in .art,#in .btn")) { const q = e.getBoundingClientRect(); if (q.width && (q.left < x0 - 1 || q.right > x1 + 1 || q.top < y0 - 1 || q.bottom > y1 + 1)) bad.push([e.className, ...[q.left, q.top, q.right, q.bottom].map(Math.round)]); }
+  }
   return bad;
 };
 /* 배경을 미리 그린 그림으로 바꿔서 영상 프레임을 빠르게 */
