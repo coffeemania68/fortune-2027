@@ -5,7 +5,16 @@
     "threads_4x5": { "w": 1080, "h": 1350, "rem": 12, "safe": [50, 50, 1030, 1300], "frame": [30, 30, 1050, 1320],
       "box": { "daily": [84, 130, 996, 1262], "month": [84, 96, 996, 1262], "newyear": [80, 80, 1000, 1270], "top3": [74, 80, 1006, 1270] } }
   },
-  "outputs": { "card": ["tiktok_9x16", "threads_4x5"], "short_video": "tiktok_9x16" },
+  "platforms": {
+    "tiktok": { "follow": "팔로우", "card": "tiktok_9x16", "short_video": "tiktok_9x16" },
+    "threads": { "follow": "팔로우", "card": "threads_4x5" },
+    "youtube": { "follow": "구독", "short_video": "tiktok_9x16" }
+  },
+  "endings": {
+    "daily": ["글로 적어둬야 복이 내 것이 됩니다.", "좋아요로 기운 열고, 댓글에 *‘받습니다’* 도장 찍고 가세요.", "내일 아침 6시 운세도 바로 뜨게 *{follow}* 눌러두세요."],
+    "year": ["이 기운 놓치지 않게 좋아요 누르고, 댓글에 *‘{me} 복 받습니다’* 적어두세요.", "궁금한 가족 사주도 남기시면 순서대로 올려드릴게요.", "*{follow}*해 두시고 매일 복받으세요!"],
+    "top3": ["내 띠가 있다면 좋아요 누르고 댓글에 *‘기운 받습니다’* 남기세요.", "없다면 본인 띠를 댓글에 적어두세요, 다음 편에 챙겨드릴게요.", "놓치지 않게 *{follow}*까지 꾹!"]
+  },
   "button": "옆으로 넘겨보세요 👉",
   "kinds": {
     "daily": { "name": "오늘의 운세", "banner": "#B91C1C", "bannerText": "#FFFFFF", "title": "Maru", "body": "Maru", "voice": "F1", "speed": 1.05 },

@@ -95,6 +95,10 @@ em{font-style:normal}
 
 .lucky{display:flex;flex-direction:column;gap:1rem}.lucky div{font-family:var(--title);font-size:9rem;line-height:1.2;white-space:nowrap}
 .month .lucky div{font-weight:900;letter-spacing:-.04em}.newyear .lucky div{font-size:11.5rem;line-height:1.05}
+/* 확언 도장 */
+.stamp{align-self:center;transform:rotate(-7deg);border:1rem double var(--banner);border-radius:2rem;color:var(--banner);font-family:var(--title);font-size:11rem;line-height:1.1;padding:2rem 4rem 2.4rem;text-align:center;filter:url(#rough);text-shadow:none}
+.top3 .stamp{color:#FFD400;border-color:#FFD400;font-size:10rem;font-weight:400}
+.cta .p{text-wrap:balance}.cta em{white-space:nowrap}
 .video .btn{display:none}
 </style>
 <svg width="0" height="0" style="position:absolute"><defs>
@@ -158,10 +162,11 @@ window.show = (p, button) => {
   } else if (p.type === "signs") p.items.forEach(s => put($("div", "sign", `<div class="t"><b>${s.name}</b><span class="chip ${s.kind}">${{ good: "웃는 띠", mid: "무난", bad: "조심" }[s.kind]}</span><span class="y">${s.years}</span></div><div class="p">${s.text}</div>`)));
   else if (p.type === "rank") {
     put($("div", "no", `${p.n}위<span>${p.zodiac}</span>`), `${p.n}위는요.`); put($("div", "nm", p.name), `${p.name}예요!`); put($("div", "y", p.years));
-    p.paras.forEach(t => put($("div", "p", rich(t)), t)); if (p.end) put($("div", "p", rich(p.end)), p.end);
+    p.paras.forEach(t => put($("div", "p", rich(t)), t));
   } else {
     if (p.title) put($("div", "big", p.title), p.title + ".");
     if (p.lucky) { const l = put($("div", "lucky")); p.lucky.forEach(([a, b]) => into(l, $("div", "", `${a} <em>${b}</em>`), `${a}${a.endsWith("색") ? "은" : "는"} ${b}.`)); }
+    if (p.stamp) put($("div", "stamp", rich(p.stamp)));
     if (p.head) put($("div", "head", rich(p.head)), p.head + (p.head.endsWith("?") ? "" : "."));
     if (p.names) put($("div", "names", p.names.map(n => `<span>${n}</span>`).join("")), p.names.join(", ") + ".");
     (p.secs || [{ paras: p.paras }]).forEach(s => {
