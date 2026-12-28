@@ -420,7 +420,7 @@ function render(r){
       <p><b>띠(${BR[r.yb]}) · 바깥 활동과 사회운</b><br>${REL_TXT[r.relYear].replace("{S}","내 띠")}</p>
     </div>
     ${sanjaeTxt}
-    ${cpCard("total")}
+    ${cpCard("total", r.yb)}
     <div class="card"><h3>올해의 한 줄 조언</h3><p style="font-size:18px;margin:0">${f.advice}</p></div>
     ${DREAM_STRIP}`;
 

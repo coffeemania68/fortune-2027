@@ -45,7 +45,7 @@ body.has-bnav{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 .cpcard p{margin:6px 0 12px;font-size:18px;line-height:1.5;color:var(--text);word-break:keep-all}
 .cpbtn{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:14px;background:var(--accent);color:#fff;font-size:20px;font-weight:700;text-decoration:none}
 .cpimg{display:block;margin-top:14px}
-.cpimg img{display:block;width:100%;max-width:320px;height:auto;margin:0 auto;border-radius:12px}
+.cpimg img{display:block;width:150px;height:300px;margin:0 auto}
 .pfoot{margin:24px 0 8px;text-align:center;font-size:16px}
 .pfoot a{color:var(--sub);text-decoration:underline;display:inline-block;padding:10px 12px}
 

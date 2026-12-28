@@ -318,7 +318,7 @@ def build_animal(i):
 <div class="card"><h2>{n}띠 나이별 2027년 운세</h2>
 <p style="color:var(--sub);font-size:16px">같은 {n}띠라도 태어난 해의 천간에 따라 올해 기운이 달라요.</p>
 <table>{''.join(rows)}</table></div>
-<div data-cpslot="tti"></div>
+<div data-cpslot="tti" data-tti="{i}"></div>
 <div class="card"><h2>내 생년월일로 정밀 풀이</h2>
 <p>띠 운세는 같은 띠 모두에게 같은 내용이에요. 생년월일과 태어난 시간을 넣으면 사주 네 기둥으로 나만의 점수, 월별 흐름, 10년 흐름까지 볼 수 있어요.</p>
 <a class="btn" href="/#/year">무료 정밀 풀이 받기</a></div>
