@@ -66,7 +66,7 @@ const total = t, photos = X.photos.map((id, n) => { const m = list.filter(s => s
   await Promise.all([...Array(WORKERS).keys()].map(async w => {
     const p = w ? await open() : first, file = parts[w] = `${out}/part${w}.mp4`;
     const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-c:v", "mjpeg", "-r", FPS, "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
-      "-c:v", "libx264", "-crf", "20", "-preset", "veryfast", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", file], { stdio: ["pipe", "inherit", "inherit"] });
+      "-c:v", "libx264", "-crf", "22", "-preset", "veryfast", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", file], { stdio: ["pipe", "inherit", "inherit"] });
     for (let i = Math.round(frames * w / WORKERS); i < Math.round(frames * (w + 1) / WORKERS); i++) {
       await p.evaluate(t => frame(t), i / FPS);
       if (!ff.stdin.write(await p.screenshot({ type: "jpeg", quality: 92 }))) await new Promise(r => ff.stdin.once("drain", r));
