@@ -5,45 +5,45 @@ const day = require("./data"), { site } = day, toFormal = require("./formal");
 const NUM = ["", "일", "이", "삼", "사", "오", "육", "칠", "팔", "구"];
 const sino = n => (n > 19 ? NUM[Math.floor(n / 10)] : "") + (n > 9 ? "십" : "") + NUM[n % 10];
 /* 목소리가 숫자를 바르게 읽도록 한글로 바꿈: 2025년 → 이천이십오년 */
-exports.speakable = t => t.replace(/\d{4}/g, n => (n[0] > 1 ? NUM[n[0]] : "") + "천" + (n[1] > 0 ? NUM[n[1]] + "백" : "") + sino(Number(n.slice(2)))).replace(/\d{1,2}/g, n => sino(Number(n)));
+const HOUR = ["", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열", "열한", "열두"];
+exports.speakable = t => t.replace(/[‘’]/g, "").replace(/(\d{1,2})시/g, (_, h) => HOUR[h] + " 시").replace(/\d{4}/g, n => (n[0] > 1 ? NUM[n[0]] : "") + "천" + (n[1] > 0 ? NUM[n[1]] + "백" : "") + sino(Number(n.slice(2)))).replace(/\d{1,2}/g, n => sino(Number(n)));
 const month = m => ({ 6: "유", 10: "시" }[m] || sino(m)) + "월";
 const sentences = t => t.split(/(?<=[.?!]) /);
 
-/* 올리는 곳마다 시간이 달라서 시간은 적지 않음. 끝인사는 날마다 하나씩 바뀜 */
-const HELLO = ["운세 하나로 하루를 같이 준비해요.", "다음 운세도 저희와 같이 봐요.", "하루 준비를 저희와 함께해요."];
-const HELLO_FORMAL = ["운세 하나로 하루를 준비해 보십시오.", "다음 운세도 저희와 함께 보십시오.", "하루 준비를 저희와 함께하십시오."];
+/* 엔딩 문구(2026-12-29 확정, 글자 그대로). 올리는 곳에 따라 동사와 다음 편 시간만 바뀜: 스레드는 전날 밤 9시에 올라감 */
+const PLACE = { youtube: ["내일 아침 6시", "구독"], tiktok: ["내일 아침 6시", "팔로우"], threads: ["내일 밤 9시", "팔로우"] };
+const ending = place => {
+  const [when, verb] = PLACE[place];
+  return ["글로 적어둬야 복이 내 것이 됩니다.", "좋아요로 기운 열고, 댓글에 ‘받습니다’ 도장 찍고 가세요.", `${when} 운세도 바로 뜨게 ${verb} 눌러두세요.`];
+};
 
 /* 스레드용은 전날 밤에 올라가므로 "오늘"과 "내일"을 언제 봐도 맞는 말로 */
 const anyDay = t => t.replace(/오늘/g, "이날").replace(/내일(?=로 | 쓸)/g, "다음 날");
 
-/* formal: 스레드용 (남자 목소리, 말끝은 "~합니다", 제목은 "띠별 운세") */
+/* place: tiktok · threads · youtube. 스레드용은 (남자 목소리, 말끝은 "~합니다", 제목은 "띠별 운세") */
 /* 사주 앱 안내는 넣지 않음(2026-12-27 결정): 앱은 프로필 링크로만 알림 */
-exports.dayScript = (ymd, formal) => {
-  const D = day(ymd), nth = Math.floor((Date.parse(ymd) - Date.parse("2026-12-27")) / 864e5);
-  const F = formal ? t => toFormal(anyDay(t)) : t => t, title = formal ? "띠별 운세" : "오늘의 운세", hello = (formal ? HELLO_FORMAL : HELLO)[nth % HELLO.length];
-  const ask = formal ? "띠가 어떻게 되십니까?" : "무슨 띠세요?", meet = formal ? "뵙겠습니다" : "만나요";
+exports.dayScript = (ymd, place) => {
+  const formal = place === "threads", D = day(ymd), end = ending(place);
+  const F = formal ? t => toFormal(anyDay(t)) : t => t, title = formal ? "띠별 운세" : "오늘의 운세";
   const best = D.best.text[0].replace(/ 날이에요\.$/, "");
   return {
     name: `오늘의운세_${ymd}`, month: D.m, turn: D.d + (D.m === 12 ? 3 : 6),
     scenes: [
       { head: `${D.m}월 ${D.d}일\n${title}`, say: `${month(D.m)} ${sino(D.d)}일, ${title}.`, texts: D.total.map(F) },
       ...D.signs.map(s => ({ head: `${s.name} 운세`, sub: s.years.join(" · ") + "년생", say: `${s.name} 운세.`, texts: s.text.map(F) })),
-      { head: formal ? "띠가 어떻게\n되십니까?" : ask, say: ask, texts: [F("댓글로 남겨 주세요.")] },
-      { head: `내일 같은 시간에\n${meet}`, say: `내일 같은 시간에 ${meet}.`, texts: [hello, formal ? "팔로우와 좋아요 부탁드립니다." : "팔로우와 좋아요 부탁드려요."] }
+      { head: "글로 적어둬야\n복이 내 것이\n됩니다", say: end[0], texts: end.slice(1) }
     ],
     ...(formal ? {        // 스레드: 본문은 짧게, 나머지는 첫 댓글(타래)로. 링크는 넣지 않음. #오늘의운세 는 스레드 주제가 됨
       caption: `${D.m}월 ${D.d}일 띠별 운세입니다.\n영상으로 듣거나, 옆으로 넘겨 내 띠만 보십시오.\n#오늘의운세\n`,
       reply: `"${best}" 띠는 누구일까요?
-${ask} 댓글로 남겨 주십시오.
-내일 같은 시간에 ${meet}. 팔로우하고 하루를 준비해 보십시오.
+${end.join("\n")}
 1월생과 2월 4일 전 생일은 앞의 띠로 보십시오. 재미로 보는 운세이고, 목소리는 AI로 만들었습니다.
 #띠별운세 #${D.m}월${D.d}일운세 #사주
 `
     } : {
       caption: `내 띠로 보는 ${D.m}월 ${D.d}일 하루 운세예요.
 "${best}" 띠는 누구일까요?
-${ask} 댓글로 남겨 주세요.
-내일 같은 시간에 ${meet}. 팔로우하고 하루를 같이 준비해요.
+${end.join("\n")}
 1월생과 2월 4일 전 생일은 앞의 띠로 보세요. 재미로 보는 운세이고, 목소리는 AI로 만들었어요.
 #오늘의운세 #띠별운세 #${D.m}월${D.d}일운세 #사주
 `

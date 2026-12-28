@@ -17,7 +17,7 @@ const MONTHS = {
 const GAP = { head: .45, say: .4, scene: .9 };       // 이름 뒤, 문장 사이, 띠와 띠 사이 쉬는 시간(초)
 
 const opt = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
-const what = process.argv[2], voice = opt("--voice", "F1"), S = /^\d{4}$/.test(what) ? yearScript(what) : dayScript(what, voice[0] !== "F"), { scenes } = S;
+const what = process.argv[2], voice = opt("--voice", "F1"), S = /^\d{4}$/.test(what) ? yearScript(what) : dayScript(what, opt("--place", voice[0] === "F" ? "tiktok" : "threads")), { scenes } = S;
 const look = MONTHS[S.month];
 if (!look) { console.error(`${S.month}월 배경이 아직 없어요. build.js 의 MONTHS 에 사진과 색을 넣어 주세요.`); process.exit(1); }
 const out = path.join(__dirname, "out", what + (voice === "F1" ? "" : "-" + voice));
