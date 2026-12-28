@@ -1,4 +1,4 @@
-/* 4종 템플릿 한 번에 만들기. 결과: out/kit/<이름>/  content.json, card_tiktok_9x16/, card_threads_4x5/, <이름>_tiktok.mp4, <이름>_youtube.mp4
+/* 4종 템플릿 한 번에 만들기. 결과: out/kit/<이름>/  content.json, card_tiktok_9x16/, card_threads_4x5/, <이름>_tiktok.mp4
    node kit/make.js daily 2026-12-28      오늘의 운세
    node kit/make.js month 1972 1          연생별 월 총운세 (대본은 month-scripts.js)
    node kit/make.js newyear 1972 [올리는 날]  신년 총운세

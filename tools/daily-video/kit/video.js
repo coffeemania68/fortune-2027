@@ -8,7 +8,7 @@ const HOUR = ["", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여
 const read = t => speakable(t.replace(/TOP 3/g, "톱 쓰리").replace(/\b10월/g, "시월").replace(/\b6월/g, "유월").replace(/(.)·/g, (_, c) => c + ((c.charCodeAt() - 0xAC00) % 28 ? "과 " : "와 ")).replace(/[‘’]/g, "").replace(/\b(\d+)시/g, (_, h) => HOUR[h] + " 시").replace(/([^.?!])$/, "$1."));
 /* 플랫폼마다 하나씩 (끝 문구의 구독/팔로우가 다름). 같은 문장은 voice.py 가 녹음을 다시 써서 두 번째는 빠름 */
 module.exports = async (browser, source, out) => {
-  for (const [name, x] of Object.entries(CONFIG.platforms)) if (x.short_video) await make(browser, forPlatform(source, name), out, name, x.short_video);
+  for (const [name, x] of Object.entries(CONFIG.platforms)) if (x.short_video && !x.off) await make(browser, forPlatform(source, name), out, name, x.short_video);
 };
 async function make(browser, content, out, platform, mode) {
   const K = CONFIG.kinds[content.kind], pages = content.video || content.pages, dir = `${out}/voice_${platform}`, p = await open(browser, content, mode, true);
