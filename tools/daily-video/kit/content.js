@@ -5,7 +5,8 @@ const path = require("path"), { execFileSync } = require("child_process");
 const day = require("../data"), { site } = day, X = require("../lines"), SCRIPTS = require("../month-scripts"), { luck } = require("../month-series");
 const TTI = JSON.parse(execFileSync("python3", ["-B", "-c", "import json,sys;sys.path.insert(0,sys.argv[1]);import build_tti as T;print(json.dumps([T.ANIMALS,T.YEAR_LINE]))", path.join(__dirname, "../..")]));
 const plain = t => t.replace(/\([^)]*\)/g, "").replace(/올해/g, "새해"), cut = t => plain(t).split(/(?<=[.?!]) /);
-const yy = y => String(y).slice(2), colorName = c => c.split(", ")[0].replace(/^(초록|노랑|빨강|파랑)$/, "$1색");
+const COLOR = { 초록: "초록색", 노랑: "노란색", 빨강: "빨간색", 파랑: "파란색" };
+const yy = y => String(y).slice(2), colorName = c => { const n = c.split(", ")[0]; return COLOR[n] || n; };
 const animalOf = y => (y - 4) % 12, ZODIAC = [..."🐀🐂🐅🐇🐉🐍🐎🐐🐒🐓🐕🐖"];
 /* 끝 문구는 config.json 의 endings (사용자 2026-12-29: 댓글은 "아무 글자나"로 쉽게). {follow}는 render.js 에서 플랫폼에 맞게 구독/팔로우로 바뀜 */
 const { endings } = require("./config.json");
@@ -80,3 +81,4 @@ function top3(m) {
 }
 module.exports = { daily: ([d]) => daily(d), month: ([y, m]) => month(+y, +m), newyear: ([y, posted]) => newyear(+y, posted), top3: ([m]) => top3(+m) };
 if (require.main === module) console.log(JSON.stringify(module.exports[process.argv[2]](process.argv.slice(3)), null, 1));
+Object.defineProperty(module.exports, "TTI", { value: TTI });      // 종류 목록에는 안 나오게

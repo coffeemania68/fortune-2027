@@ -2,6 +2,7 @@
    basis: 이 말이 사이트의 어느 풀이에서 나왔는지. 사이트에 없는 운세를 새로 지어 넣지 않기
    cover: 4종 템플릿(kit/) 표지의 두 줄 훅 */
 module.exports = {
+  ...require("./month-scripts-more"),
   1972: {
     cover: "밤에 혼자 통장 보셨죠?\n1월엔 이 서류 꺼내세요",
     card: { photo: 28386095, lead: "새해 첫 달, 당신에게 찾아올<br>대박 기운은?" },
