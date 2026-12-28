@@ -40,7 +40,7 @@ body.has-bnav{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 .lab{font-size:19px;font-weight:700;margin:16px 0 8px;color:var(--text)}
 
 /* 광고 자리 · 쿠팡 카드 · 푸터 */
-.adzone{margin:32px 0 16px}
+.adzone{margin:32px 0}
 .adlbl{margin:0 0 4px;font-size:14px;color:var(--sub);text-align:center}
 .adslot{min-height:100px;border-radius:12px;background:rgba(0,0,0,.02)}
 .adzone.adzone-off{display:none}

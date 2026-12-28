@@ -145,6 +145,7 @@ function renderTojeong(r){
       <p class="tj-code">${T.code}괘<span class="tj-flow">${G.f}</span></p>
     </div>
     <div class="card"><h3>2027년 한 해 운세</h3><p>${G.y}</p></div>
+    ${AD_SLOT}
     <div class="card"><h3>달마다 보는 운세 (음력)</h3>${G.m.map((t,i)=>`<div class="month"><div class="mh"><b>${MONTH_NAMES[i]}</b></div><p>${t}</p></div>`).join("")}</div>
     ${how}` : `
     <div class="card hero"><h2>${T.code}괘</h2><p>이 괘의 풀이는 아직 준비 중이에요.</p></div>${how}`;
@@ -482,6 +483,8 @@ function showDaily(a, b){
     <p style="margin:8px 0 0">재미로 보는 번호예요.</p>
     <p class="hint" style="margin-top:2px">${useBirth ? "생년월일" : ANIMALS[a]+"띠"} 기준이고, 오늘 하루 동안 같은 번호가 나와요.</p>`;
   $("dailyBox").classList.remove("hidden");
+  if (!$("todayAd").firstElementChild) $("todayAd").innerHTML = AD_SLOT;   // 띠를 바꿔 눌러도 광고는 한 번만 요청
+  fillAds();
   setAct(true, "today"); actMode = "today"; resetBars();
 }
 
@@ -527,7 +530,7 @@ $("aSpeak").addEventListener("click", () => {
     const {a, f, nums} = lastDaily;
     speakText(`${ANIMALS[a]}띠 오늘의 운세. ${f.m}월 ${f.d}일. ${f.line} 행운의 숫자는 ${f.nums.join(", ")}. 행운의 색은 ${f.color}. 오늘 조심할 것은 ${f.care}. 오늘의 행운 번호는 ${nums.join(", ")}. 재미로 보는 번호예요.`, $("aSpeak"));
   } else {
-    const p = visibleAnswer(); if (p) speakText($(p[1]).innerText, $("aSpeak"));
+    const p = visibleAnswer(); if (p) speakText([...$(p[1]).children].filter(e => !e.classList.contains("adzone")).map(e => e.innerText).join("\n"), $("aSpeak"));   // 광고 자리는 읽지 않음
   }
 });
 function openShare(){ closeMore(); $("shareSheet").classList.remove("hidden"); }

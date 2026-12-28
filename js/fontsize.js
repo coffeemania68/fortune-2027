@@ -3,6 +3,7 @@
   function set(z){
     z = +z || 1;
     document.querySelectorAll(".wrap").forEach(el => el.style.zoom = z);
+    document.documentElement.style.setProperty("--zoom", String(z));   // 광고 자리는 확대하지 않으려고 씀
     document.querySelectorAll(".fsbar button").forEach(b => b.classList.toggle("on", +b.dataset.z === z));
     try { localStorage.setItem("fz", String(z)); } catch(e) {}
   }
