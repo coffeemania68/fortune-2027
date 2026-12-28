@@ -3,7 +3,6 @@
 const APP_URL  = "https://dream.mypawstory.com";       // 꿈해몽 앱
 const BLOG_URL = "https://dream.mypawstory.com/blog/";  // 꿈해몽 블로그
 const SITE_URL = "https://saju.mypawstory.com/";                  // 공유 링크 주소
-const COUPANG_LINK = "https://link.coupang.com/a/jJW777TvC9";    // 쿠팡 파트너스 링크(달력). 가격은 카드에 적지 않아요.
 /* ================================== */
 
 const STEMS = ["갑","을","병","정","무","기","경","신","임","계"];
@@ -237,18 +236,6 @@ const DREAM_Q = [
  ["상사","새 집","시험","옷","물"]
 ];
 const HOT_DREAMS = [["죽는 꿈","죽는"],["이빨 빠지는 꿈","이빨"],["쫓기는 꿈","쫓기는"],["떨어지는 꿈","떨어지는"],["돈 꿈","돈"],["돌아가신 분 꿈","죽은 사람"]];
-/* 광고 자리 + 쿠팡 카드. 광고 자리(AD_SLOT)와 요청(fillAds)은 js/ads.js 에 있어요. */
-const AD_BLOCK = `
-    ${AD_SLOT}
-    <div class="cpcard">
-      <b>음력까지 크게 보이는 2027 벽걸이 달력</b>
-      <p>좋은 날, 제사 날, 병원 가는 날까지 한눈에 적어두세요</p>
-      <a class="cpbtn" id="cpLink" href="${COUPANG_LINK}" target="_blank" rel="sponsored noopener" data-cp="calendar2027">달력 보러 가기</a>
-    </div>`;
-document.addEventListener("click", e => {
-  const a = e.target.closest && e.target.closest("a[data-cp]");
-  if (a && typeof gtag === "function") gtag("event", "coupang_click", {item: a.dataset.cp, page_path: location.pathname + location.hash});
-});
 const DREAM_STRIP = `<a class="dstrip" href="#/dream"><b>어젯밤 그 꿈, 무슨 뜻일까요?</b><em>혹시 좋은 징조일지도 몰라요</em><span>내 꿈 풀이 보러 가기 ›</span></a>`;
 const DAEUN_TXT = [
  "자립의 10년이에요. 내 일과 내 자리를 스스로 세우는 시기예요.",
@@ -433,14 +420,13 @@ function render(r){
       <p><b>띠(${BR[r.yb]}) · 바깥 활동과 사회운</b><br>${REL_TXT[r.relYear].replace("{S}","내 띠")}</p>
     </div>
     ${sanjaeTxt}
+    ${cpCard("total")}
     <div class="card"><h3>올해의 한 줄 조언</h3><p style="font-size:18px;margin:0">${f.advice}</p></div>
-    ${AD_BLOCK}
     ${DREAM_STRIP}`;
 
   const secs = [["총운",f.total+" "+DM_YEAR[r.ds]+" "+STR_TXT[r.strong?1:0][r.g]],["재물운",f.money+" "+SIP_MONEY[r.sip]+" 노후 자금과 보험, 연금도 이번 기회에 점검해 보세요."],["애정운",f.love+(r.gd?" "+LOVE_G[r.gd][r.g]:"")],["직장·학업운",f.work+" "+SIP_WORK[r.sip]],["건강운",f.health+" "+EL_HEALTH[r.dmEl]+" 40대 이후에는 혈압, 혈당, 관절, 눈 건강 정기검진을 올해 일정에 넣어 두세요."]];
   $("t2").innerHTML = `
     <div class="card">${secs.map((s,i)=>`<div class="sec"><div class="sec-h"><b>${s[0]}</b><span>${r.catScores[i]}점</span></div>${bar(r.catScores[i])}<p>${s[1]}</p></div>`).join("")}</div>
-    ${AD_SLOT}
     <div class="card"><h3>분야별 좋은 시기</h3>
       <div class="pick">
         <div><small>재물·투자</small><b>${r.timing.money}</b></div>
@@ -449,6 +435,7 @@ function render(r){
         <div><small>새 시작·사업</small><b>${r.timing.start}</b></div>
       </div>
     </div>
+    ${cpCard("fields")}
     <div class="card"><h3>올해 이렇게 하세요</h3>
       <div class="two">
         <div class="ok"><b>하면 좋은 일</b><ul class="chk">${f.todo.map(t=>`<li>${t}</li>`).join("")}</ul></div>
@@ -459,7 +446,7 @@ function render(r){
   $("t3").innerHTML = `
     <div class="card" style="background:#fff1dc"><h3 style="margin-bottom:6px">월별 운세는 2월부터 시작해요</h3><p style="margin:0">사주에서는 새해가 양력 1월 1일이 아니라 <b>입춘(2월 4일 무렵)</b>부터 시작해요. 그래서 아래 12개월은 <b>2월부터</b> 차례로 나오고, 1월은 맨 끝(2028년 1월)에 나와요.</p></div>
     <div class="card"><h3>2027년 월별 흐름</h3>
-      ${r.months.map((mo,i)=>`${i===6?`</div>${AD_SLOT}<div class="card">`:""}<div class="month">
+      ${r.months.map((mo,i)=>`${i===8?`</div>${cpCard("monthly")}<div class="card">`:""}<div class="month">
         <div class="mh"><b>${mo.label}${mo.hap?'<span class="flag">합</span>':''}${mo.chung?'<span class="flag bad">충·변동</span>':''}</b><span>${SIP_KEY[mo.sip]} <em>${mo.score}점</em></span></div>
         ${bar(mo.score)}
         <p>${SIP_MONTH[mo.sip]}${mo.hap?" 일지와 합이 들어와 인연과 계약이 부드러워요.":""}${mo.chung?" 일지와 충이 들어와 이동과 변동에 주의하세요.":""}</p>
@@ -482,7 +469,6 @@ function render(r){
 
   $("t4").innerHTML = `
     <div class="card"><h3>나의 오행 분포 <span class="hint" style="font-weight:400">(나무·불·흙·쇠·물의 균형)</span></h3>${elBars}<div style="margin-top:12px">${balTxt}${fireWarn}</div></div>
-    ${AD_SLOT}
     <div class="card"><h3>행운 포인트 (${EL[r.luckEl]} 기운)</h3>
       <div class="lucky">
         <div><small>행운의 색</small>${L.color}</div>
@@ -492,6 +478,7 @@ function render(r){
         <div style="grid-column:1/-1"><small>행운 아이템</small>${L.item}</div>
       </div>
     </div>
+    ${cpCard("lucky")}
     <div class="card"><h3>올해 나를 도울 귀인 띠</h3><p>${r.helpers.join(", ")}</p><p class="hint">같은 삼합 띠와 육합 띠예요. 이 띠의 사람과 함께하면 일이 부드럽게 풀려요.</p></div>`;
 
   $("t5").innerHTML = `
@@ -513,7 +500,7 @@ function render(r){
         <a class="app" href="#/dream">어젯밤 꿈 해몽하기</a>
       </div>
     </div>
-    ${AD_BLOCK}`;
+    ${cpCard("dream")}`;
 
   if (!r.daeun){
     $("t6").innerHTML = `<div class="card"><h3>10년 흐름(대운)</h3><p>대운은 성별에 따라 흐르는 방향이 달라서, 성별을 선택해야 볼 수 있어요.</p><a class="btn" href="#/birth/more">성별 선택하러 가기</a></div>`;
@@ -528,8 +515,7 @@ function render(r){
         ${cur ? `<p style="font-size:20px"><b>${STEMS[cur.st]}${BR[cur.brn]} 대운 · ${SIP_KEY[cur.sp]}의 10년</b> (만 ${cur.start}~${cur.start+9}세)</p><p>${DAEUN_TXT[cur.sp]}</p>${nxt?`<p class="sub">${r.y + nxt.start}년 무렵 ${STEMS[nxt.st]}${BR[nxt.brn]} 대운(${SIP_KEY[nxt.sp]})으로 바뀌어요.</p>`:""}` : `<p>아직 첫 대운이 시작되기 전이에요.</p>`}
         <p class="hint">대운은 10년마다 바뀌는 큰 흐름이에요. 시작 나이는 ${D.fwd?"다음":"이전"} 절기까지의 날수로 계산했어요(대운수 ${D.dnum}).</p>
       </div>
-      ${AD_SLOT}
-      <div class="card"><h3>평생 대운 흐름</h3>${D.list.map(row).join("")}
+      <div class="card"><h3>평생 대운 흐름</h3>${D.list.map((x,i)=>(i===5?`</div>${cpCard("daeun")}<div class="card">`:"")+row(x)).join("")}
         <p class="hint" style="margin-top:10px">절기 날짜를 근사해 계산해서 시작 나이가 1년 정도 차이 날 수 있어요.</p>
       </div>`;
   }

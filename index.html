@@ -306,10 +306,6 @@
   .endnote{margin:20px 0 0;font-size:16px;line-height:1.5;text-align:center;word-break:keep-all}
   .pfoot{margin-top:72px}
 
-  /* 광고: 폰에서도 커지지 않게 300x250 고정(애드센스 안내대로 이 페이지 안 CSS로). 글자 확대는 광고에 적용하지 않음 */
-  .adzone{display:flex;flex-direction:column;align-items:center}
-  .adslot{width:300px;height:250px;zoom:calc(1 / var(--zoom,1))}
-  .ad-result{display:inline-block;width:300px;height:250px}
 
   /* 공유 시트 */
   .sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
@@ -454,7 +450,7 @@
     </div>
     <div id="dailyBox" class="hidden">
       <div class="card today" id="dailyOut"></div>
-      <div id="todayAd"></div>
+      <div id="todayCp"></div>
       <div class="card today" id="lottoOut"></div>
       <button class="btn endbtn sharebtn" style="margin-bottom:16px" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>공유하기</button>
     </div>
@@ -521,7 +517,7 @@
 
 <script src="js/tojeong-data.js?v=20261229"></script>
 <script src="js/tojeong.js?v=20261229"></script>
-<script src="js/ads.js?v=20261229"></script>
+<script src="js/cp.js?v=20261229"></script>
 <script src="js/saju.js?v=20261229"></script>
 <script src="js/gatefx.js?v=20261229"></script>
 <script src="js/app.js?v=20261229"></script>

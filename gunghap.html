@@ -70,10 +70,6 @@
   .sec-h span{font-weight:700;color:var(--accent)}
   .links a{margin-top:10px}
   .note{font-size:17px;color:var(--sub);margin-top:18px}
-  /* 광고: 폰에서도 커지지 않게 300x250 고정. 글자 확대는 광고에 적용하지 않음 */
-  .adzone{display:flex;flex-direction:column;align-items:center}
-  .adslot{width:300px;height:250px;zoom:calc(1 / var(--zoom,1))}
-  .ad-result{display:inline-block;width:300px;height:250px}
 </style>
 <link rel="stylesheet" href="css/common.css?v=20261229">
 </head>
@@ -104,7 +100,7 @@
   <p class="note">※ 이 궁합은 두 사람의 띠, 일간, 일지, 오행 분포를 단순화해 비교한 재미용 콘텐츠예요. 태어난 시간은 반영하지 않았고, 실제 관계는 두 사람의 대화와 노력이 가장 중요해요.</p>
 </div>
 
-<script src="js/ads.js?v=20261229"></script>
+<script src="js/cp.js?v=20261229"></script>
 <script>
 const BLOG_URL = "https://dream.mypawstory.com/blog/";
 const APP_URL  = "https://dream.mypawstory.com";
@@ -276,7 +272,7 @@ $("go").addEventListener("click", () => {
       <p>${r.adv}</p>
     </div>
     <div class="card">${r.secs.map(([t,s,x]) => `<div class="sec"><div class="sec-h"><h3>${t}</h3><span>${s}점</span></div>${bar(s)}<p>${x}</p></div>`).join("")}</div>
-    ${AD_SLOT}
+    ${cpCard("gunghap")}
     <div class="card"><h2>2027년 두 사람의 띠 운세</h2>
       <a class="btn ghost" href="tti/${SLUG[A.yb]}/">남자 · ${ANIMALS[A.yb]}띠 운세 보기</a>
       ${A.yb!==B.yb?`<a class="btn ghost" href="tti/${SLUG[B.yb]}/">여자 · ${ANIMALS[B.yb]}띠 운세 보기</a>`:""}
@@ -293,7 +289,7 @@ $("go").addEventListener("click", () => {
     </div>`;
   $("inputView").classList.add("hidden");
   $("resultView").classList.remove("hidden");
-  fillAds();
+  syncCpBar();
   window.scrollTo(0,0);
 });
 /* 궁합 결과 공유: 휴대폰은 공유창(카카오톡 등), 안 되면 글+링크 복사. 생년월일은 보내지 않음 */

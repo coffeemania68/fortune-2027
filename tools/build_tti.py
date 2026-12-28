@@ -10,7 +10,7 @@ import html, json, os
 BASE = "https://saju.mypawstory.com/"
 BLOG = "https://dream.mypawstory.com/blog/"
 APP = "https://dream.mypawstory.com"
-ASSET_V = "20261225"   # css/js 주소 뒤 ?v= 값. 파일을 고치면 tools/bump_version.py 로 바꿔 주세요(옛 캐시와 섞여 보이는 것을 막아요)
+ASSET_V = "20261229"   # css/js 주소 뒤 ?v= 값. 파일을 고치면 tools/bump_version.py 로 바꿔 주세요(옛 캐시와 섞여 보이는 것을 막아요)
 UPDATED = "2026-12-27"   # 문구를 고치면 이 날짜도 바꿔 주세요 (sitemap lastmod, 구조화 데이터 dateModified)
 SITE_NAME = "2027 토정비결 · 신년운세"
 OG_IMG = "https://saju.mypawstory.com/img/og-share.jpg"
@@ -190,10 +190,13 @@ def page(title, desc, url, body, ld=None, note=True):
     note_html = ('<p class="note">※ 띠는 양력 2월 4일경(입춘)을 기준으로 바뀌어요. 1월이나 2월 초에 태어났다면 전년도 띠일 수 있어요. '
                  '이 풀이는 띠와 2027년 정미년의 관계를 바탕으로 한 재미용 콘텐츠이고, 의학·법률·투자 판단의 근거로 쓸 수 없어요.</p>') if note else ""
     ld_html = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in (ld or []))
+    cp_js = f'\n<script src="/js/cp.js?v={ASSET_V}"></script>' if "data-cpslot" in body else ""
     return f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="theme-color" content="#b4440f">
 <meta name="naver-site-verification" content="f4b944f5f07596775b20e689d849569bab752394" />
 <meta name="google-site-verification" content="0PxtSHCO-kM_0oYDDI884vRgh5XCi8vpqftYBDtsMJY" />
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-E436CS20H8"></script>
@@ -240,7 +243,7 @@ def page(title, desc, url, body, ld=None, note=True):
   <a href="/#/today">오늘 운세</a>
   <a href="/gunghap.html">궁합</a>
 </nav>
-<script src="/js/fontsize.js?v={ASSET_V}"></script>
+<script src="/js/fontsize.js?v={ASSET_V}"></script>{cp_js}
 </body>
 </html>
 """
@@ -315,6 +318,7 @@ def build_animal(i):
 <div class="card"><h2>{n}띠 나이별 2027년 운세</h2>
 <p style="color:var(--sub);font-size:16px">같은 {n}띠라도 태어난 해의 천간에 따라 올해 기운이 달라요.</p>
 <table>{''.join(rows)}</table></div>
+<div data-cpslot="tti"></div>
 <div class="card"><h2>내 생년월일로 정밀 풀이</h2>
 <p>띠 운세는 같은 띠 모두에게 같은 내용이에요. 생년월일과 태어난 시간을 넣으면 사주 네 기둥으로 나만의 점수, 월별 흐름, 10년 흐름까지 볼 수 있어요.</p>
 <a class="btn" href="/#/year">무료 정밀 풀이 받기</a></div>
@@ -342,6 +346,7 @@ def build_hub():
 <div class="card"><h2>띠를 골라 주세요</h2>{grid(-1).replace('href="../', 'href="')}</div>
 <div class="card"><h2>한눈에 보는 12띠 운세</h2><table>{rows}</table>
 <p style="color:var(--sub);font-size:16px;margin-top:10px">토끼띠, 양띠, 돼지띠는 2027년이 삼재의 마지막 해(날삼재)예요.</p></div>
+<div data-cpslot="tti"></div>
 <div class="card"><h2>내 생년월일로 정밀 풀이</h2><p>생년월일과 태어난 시간을 넣으면 사주 네 기둥으로 나만의 점수와 월별 흐름, 10년 흐름까지 볼 수 있어요.</p>
 <a class="btn" href="/#/year">무료 정밀 풀이 받기</a>
 <a class="btn ghost" href="/gunghap.html">두 사람 궁합 보기</a></div>
@@ -407,6 +412,7 @@ def build_samjae():
 <p style="color:var(--sub);font-size:16px">삼재는 민속의 관점이라 참고로만 보시고, 너무 걱정하지 않으셔도 돼요.</p></div>
 <div class="card"><h2>연도별 삼재띠</h2><table>{crow}</table></div>
 {faq_card(qas)}
+<div data-cpslot="samjae"></div>
 <div class="card"><h2>내 생년월일로 정밀 풀이</h2>
 <p>같은 삼재띠라도 태어난 날과 시간에 따라 올해 흐름이 달라요. 사주 네 기둥으로 나만의 점수와 월별 흐름을 확인해 보세요.</p>
 <a class="btn" href="/#/year">무료 정밀 풀이 받기</a>
@@ -453,6 +459,7 @@ def build_jeongmi():
 <p style="color:var(--sub);font-size:16px">돼지띠, 토끼띠, 양띠는 2027년이 삼재의 마지막 해(날삼재)예요. <a href="/2027-samjae/">삼재띠 자세히 보기</a></p></div>
 <div class="card"><h2>2027년 띠별 운세 한눈에</h2><table>{rows}</table></div>
 {faq_card(qas)}
+<div data-cpslot="jeongmi"></div>
 <div class="card"><h2>내 생년월일로 정밀 풀이</h2>
 <p>정미년의 기운이 나에게 어떻게 닿는지는 사주 네 기둥으로 볼 수 있어요. 나만의 점수와 월별 흐름, 토정비결까지 무료로 확인해 보세요.</p>
 <a class="btn" href="/#/year">2027년 신년운세 보기</a>

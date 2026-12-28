@@ -39,16 +39,13 @@ body.has-bnav{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 .gnote{background:#fff1dc;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0 0;font-size:18px;line-height:1.6;color:var(--text)}
 .lab{font-size:19px;font-weight:700;margin:16px 0 8px;color:var(--text)}
 
-/* 광고 자리 · 쿠팡 카드 · 푸터 */
-.adzone{margin:32px 0}
-.adlbl{margin:0 0 4px;font-size:14px;color:var(--sub);text-align:center}
-.adslot{min-height:100px;border-radius:12px;background:rgba(0,0,0,.02)}
-.adzone.adzone-off{display:none}
-.adslot ins.adsbygoogle[data-ad-status="unfilled"]{display:none!important}
-.cpcard{margin:16px 0 32px;padding:16px;border:1px solid var(--line);border-radius:14px;background:#fff;text-align:center}
+/* 쿠팡 카드 · 푸터 */
+.cpcard{margin:24px 0;padding:16px;border:1px solid var(--line);border-radius:14px;background:#fff;text-align:center}
 .cpcard b{display:block;font-size:20px;line-height:1.4;color:var(--text);word-break:keep-all}
 .cpcard p{margin:6px 0 12px;font-size:18px;line-height:1.5;color:var(--text);word-break:keep-all}
 .cpbtn{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:14px;background:var(--accent);color:#fff;font-size:20px;font-weight:700;text-decoration:none}
+.cpimg{display:block;margin-top:14px}
+.cpimg img{display:block;width:100%;max-width:320px;height:auto;margin:0 auto;border-radius:12px}
 .pfoot{margin:24px 0 8px;text-align:center;font-size:16px}
 .pfoot a{color:var(--sub);text-decoration:underline;display:inline-block;padding:10px 12px}
 
