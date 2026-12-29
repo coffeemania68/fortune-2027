@@ -42,7 +42,7 @@ body.has-bnav{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 .cpbox{margin:24px 0}
 .cplink{display:block;padding:16px;border:1px solid var(--line);border-radius:18px;background:#fff;color:var(--text);text-decoration:none;word-break:keep-all}
 .cplink:active{background:#f7f2ea}
-.cpsay{display:block;font-size:19px;line-height:1.45;font-weight:700}
+.cpsay{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:1.5;font-weight:500;color:var(--text);text-wrap:pretty}
 .cpcard{display:block;margin-top:10px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
 .cpimg{display:block;width:100%;height:auto;aspect-ratio:1.91/1;object-fit:contain;background:#fff;border-bottom:1px solid var(--line)}
 .cptxt{display:block;padding:10px 12px}
