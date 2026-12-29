@@ -39,11 +39,14 @@ body.has-bnav{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 .lab{font-size:19px;font-weight:700;margin:16px 0 8px;color:var(--text)}
 
 /* 쿠팡 카드 · 푸터 */
-.cpcard{margin:24px 0;padding:22px 18px;border-radius:18px;background:#fbefda;text-align:center}
-.cpcard b{display:block;font-size:23px;line-height:1.4;color:var(--text);word-break:keep-all;text-wrap:balance}
-.cpcard p{margin:8px 0 16px;font-size:20px;line-height:1.5;color:var(--text);word-break:keep-all;text-wrap:balance}
-.cpbtn{display:flex;align-items:center;justify-content:center;min-height:56px;padding:4px 10px;border:1.5px solid #cfa878;border-radius:14px;background:#fffaf1;color:#7a4a1c;font-size:21px;font-weight:700;text-decoration:none;word-break:keep-all}
-.cpbtn:active{background:#fff1dc}
+.cpcard{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:24px 0;padding:12px;border:1px solid var(--line);border-radius:18px;background:#fbefda;color:var(--text);text-decoration:none;word-break:keep-all}
+.cpcard:active{background:#f7e6c8}
+/* 파트너스 그림(120x240)에서 상품 사진 칸(왼쪽 5, 위 37, 크기 110)만 보이게 */
+.cpimg{flex:none;position:relative;width:128px;height:128px;border-radius:12px;overflow:hidden;background:#fff}
+.cpimg img{position:absolute;left:-6px;top:-43px;width:140px;height:280px;max-width:none}
+.cptxt{flex:1 1 160px;min-width:0}
+.cptxt b{display:block;font-size:21px;line-height:1.38;text-wrap:balance}
+.cptxt small{display:block;margin-top:6px;font-size:17px;line-height:1.4;color:var(--sub)}
 .pfoot{margin:24px 0 8px;text-align:center;font-size:16px}
 .pfoot a{color:var(--sub);text-decoration:underline;display:inline-block;padding:10px 12px}
 
