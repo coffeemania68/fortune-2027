@@ -50,6 +50,8 @@ function luck(born, m) {
     money: point(score + off[0]), work: point(score + off[2]), health: point(score + off[3]), nums: helper.num, color: helper.color };
 }
 /* pull: 댓글로 신청받은 연생들. from 날짜(없으면 첫날)부터 앞으로 당기고 나머지는 차례로 밀림. 이미 올린 날짜는 from 앞에 두면 그대로 */
+/* 1월 15일 두 편은 12월 29일로 당겨 올림 (사용자 2026-12-29). 1월 15일은 댓글로 신청받은 연생 자리 */
+const MOVED = { 1968: "2026-12-29", 1993: "2026-12-29" };
 function schedule(start, pull = [], from = start) {
   /* 띠를 번갈아 하루 둘씩(쥐·소, 호랑이·토끼…), 6일에 열두 띠 한 바퀴. 하루 두 편은 나이대가 다르게 (사용자 2026-12-29) */
   const lap = (a, b) => Array.from({ length: 12 }, (_, i) => (i % 2 ? b : a) + i);
@@ -58,7 +60,7 @@ function schedule(start, pull = [], from = start) {
   const at = Math.round((Date.parse(from) - Date.parse(start)) / 864e5) * 2, done = base.slice(0, at), want = pull.filter(y => !done.includes(y));
   if (want.some(y => !base.includes(y))) throw new Error("순서표에 없는 연생이에요.");
   return [...done, ...want, ...base.slice(at).filter(y => !want.includes(y))].map((born, n) => {
-    const t = new Date(Date.parse(start) + Math.floor(n / 2) * 864e5), m = t.getUTCMonth() === 1 || (t.getUTCMonth() === 0 && t.getUTCDate() >= 16) ? 2 : 1;       // 1월 16일부터는 2월 운세
+    const t = new Date(n < 34 && MOVED[born] ? Date.parse(MOVED[born]) : Date.parse(start) + Math.floor(n / 2) * 864e5), m = t.getUTCMonth() === 1 || (t.getUTCMonth() === 0 && t.getUTCDate() >= 16) ? 2 : 1;       // 1월 16일부터는 2월 운세
     return { date: t.toISOString().slice(0, 10), day: "일월화수목금토"[t.getUTCDay()], slot: n % 2 ? "13:30" : "12:30", born, month: m, hook: HOOK[born][0], angle: HOOK[born][1], ...luck(born, m) };
   });
 }
