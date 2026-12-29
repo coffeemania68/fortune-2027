@@ -36,6 +36,7 @@ function cpCard(page, tti){
   const attr = `target="_blank" rel="sponsored noopener" referrerpolicy="unsafe-url" data-cp="${id}" data-page="${page}"`;
   return `
     <div class="cpcard">
+      <small>마음 전하는 새해 선물</small>
       <b>${c.title}</b>
       <p>${c.text}</p>
       <a class="cpbtn" href="${c.link}" ${attr}>${c.btn}</a>

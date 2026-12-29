@@ -40,12 +40,14 @@ body.has-bnav{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 .lab{font-size:19px;font-weight:700;margin:16px 0 8px;color:var(--text)}
 
 /* 쿠팡 카드 · 푸터 */
-.cpcard{margin:24px 0;padding:16px;border:1px solid var(--line);border-radius:14px;background:#fff;text-align:center}
-.cpcard b{display:block;font-size:20px;line-height:1.4;color:var(--text);word-break:keep-all}
-.cpcard p{margin:6px 0 12px;font-size:18px;line-height:1.5;color:var(--text);word-break:keep-all}
-.cpbtn{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:14px;background:var(--accent);color:#fff;font-size:20px;font-weight:700;text-decoration:none}
-.cpimg{display:block;margin-top:14px}
-.cpimg img{display:block;width:150px;height:300px;margin:0 auto}
+.cpcard{margin:24px 0;padding:22px 18px;border-radius:18px;background:#fbefda;text-align:center}
+.cpcard small{display:block;margin-bottom:8px;font-size:17px;color:var(--sub)}
+.cpcard b{display:block;font-size:23px;line-height:1.4;color:var(--text);word-break:keep-all;text-wrap:balance}
+.cpcard p{margin:8px 0 16px;font-size:20px;line-height:1.5;color:var(--text);word-break:keep-all;text-wrap:balance}
+.cpbtn{display:flex;align-items:center;justify-content:center;min-height:56px;padding:4px 10px;border:1.5px solid #cfa878;border-radius:14px;background:#fffaf1;color:#7a4a1c;font-size:21px;font-weight:700;text-decoration:none;word-break:keep-all}
+.cpbtn:active{background:#fff1dc}
+.cpimg{display:block;width:120px;margin:16px auto 0}
+.cpimg img{display:block;width:120px;height:240px;border-radius:10px}
 .pfoot{margin:24px 0 8px;text-align:center;font-size:16px}
 .pfoot a{color:var(--sub);text-decoration:underline;display:inline-block;padding:10px 12px}
 
