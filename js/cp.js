@@ -1,6 +1,6 @@
 /* 쿠팡 파트너스 카드. 모든 페이지가 함께 써요.
    - 상품 사진·파트너스 링크: data/coupang_products.json (scripts/sync_coupang.py 가 공식 API에서 받아 저장). 사진 주소는 손대지 않고 그대로 써요.
-   - 아래 link 는 카드에 글자로 보이는 짧은 링크이자, JSON에 상품이 없을 때 쓰는 예비 링크예요.
+   - 아래 link 는 JSON에 상품이 없을 때 쓰는 예비 링크예요(화면에 주소 글자는 안 보여요).
    - 제목은 폰에서 한 줄에 들어가게 띄어쓰기 포함 12자 안으로.
    - 가격은 적지 않아요. 말투: 상품 이름보다 건네는 사람·받는 사람의 상황을 앞세워요.
    - 확인하지 못한 "인기", "난리"와 효험을 장담하는 말("액운을 막아 줘요", "돈이 들어와요")은 쓰지 않아요. */
@@ -27,16 +27,16 @@ const cpBroken = new Set();     // 사진을 못 불러온 상품은 글 카드�
 const cpEsc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const cpHttps = u => /^https:\/\//.test(u || "");
 
-/* 스레드에 쿠파스 올리는 형식 그대로: 하고 싶은 말 한 줄 → 링크 → 그 아래 미리보기 그림. 수수료 안내는 맨 위 띠(.cpbar)가 맡아요 */
+/* 스레드에 쿠파스 올린 모양: 설명 한 줄(눌러 보게 하는 말) → 바로 아래 미리보기 그림(사진 + coupang.com + 상품명).
+   링크 주소 글자는 보이지 않고, 설명·그림 어디를 눌러도 쿠팡으로 넘어가요. 수수료 안내는 맨 위 띠(.cpbar)가 맡아요 */
 function cpInner(id, page){
   const c = CP_ITEMS[id], d = cpData[id] || {}, link = cpHttps(d.productUrl) ? d.productUrl : c.link;
   const pic = cpHttps(d.productImage) && !cpBroken.has(id);
-  const attr = `href="${cpEsc(link)}" target="_blank" rel="sponsored noopener" referrerpolicy="unsafe-url" data-cp="${id}" data-page="${page}"`;
-  return `<p class="cpsay">${c.title}</p>
-    <a class="cpurl" ${attr}>${cpEsc(c.link.replace(/^https:\/\//, ""))}</a>
-    <a class="cpcard${pic ? "" : " cpnopic"}" ${attr}>` + (pic ? `
-      <img class="cpimg" src="${cpEsc(d.productImage)}" alt="${c.name}" width="300" height="300" loading="lazy">` : "") + `
-      <span class="cptxt"><small>coupang.com</small><b>${c.name}</b></span>
+  return `<a class="cplink${pic ? "" : " cpnopic"}" href="${cpEsc(link)}" target="_blank" rel="sponsored noopener" referrerpolicy="unsafe-url" data-cp="${id}" data-page="${page}">
+      <span class="cpsay">${c.title}</span>
+      <span class="cpcard">` + (pic ? `<img class="cpimg" src="${cpEsc(d.productImage)}" alt="${c.name}" width="300" height="300" loading="lazy">` : "") + `
+        <span class="cptxt"><small>coupang.com</small><b>${c.name}</b></span>
+      </span>
     </a>`;
 }
 /* tti(0 쥐 ~ 11 돼지)를 주면 띠별 화면에서 삼재 띠에게는 액막이 명태를 보여 줘요 */
