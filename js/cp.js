@@ -1,6 +1,6 @@
 /* 쿠팡 파트너스 카드. 모든 페이지가 함께 써요.
    - 상품 사진·파트너스 링크: data/coupang_products.json (scripts/sync_coupang.py 가 공식 API에서 받아 저장). 사진 주소는 손대지 않고 그대로 써요.
-   - 아래 link 는 JSON에 상품이 없거나 사진을 못 불러올 때 나오는 글 카드(제목 + 상품명 + 버튼)의 링크예요.
+   - 아래 link 는 카드에 글자로 보이는 짧은 링크이자, JSON에 상품이 없을 때 쓰는 예비 링크예요.
    - 제목은 폰에서 한 줄에 들어가게 띄어쓰기 포함 12자 안으로.
    - 가격은 적지 않아요. 말투: 상품 이름보다 건네는 사람·받는 사람의 상황을 앞세워요.
    - 확인하지 못한 "인기", "난리"와 효험을 장담하는 말("액운을 막아 줘요", "돈이 들어와요")은 쓰지 않아요. */
@@ -27,18 +27,17 @@ const cpBroken = new Set();     // 사진을 못 불러온 상품은 글 카드�
 const cpEsc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const cpHttps = u => /^https:\/\//.test(u || "");
 
+/* 스레드에 쿠파스 올리는 형식 그대로: 하고 싶은 말 한 줄 → 링크 → 그 아래 미리보기 그림. 수수료 안내는 맨 위 띠(.cpbar)가 맡아요 */
 function cpInner(id, page){
   const c = CP_ITEMS[id], d = cpData[id] || {}, link = cpHttps(d.productUrl) ? d.productUrl : c.link;
   const pic = cpHttps(d.productImage) && !cpBroken.has(id);
   const attr = `href="${cpEsc(link)}" target="_blank" rel="sponsored noopener" referrerpolicy="unsafe-url" data-cp="${id}" data-page="${page}"`;
-  return (pic ? `
-    <a class="cpcard" ${attr}>
-      <img class="cpimg" src="${cpEsc(d.productImage)}" alt="${c.name}" width="76" height="76" loading="lazy">
-      <span class="cptxt"><b>${c.title}</b><small>쿠팡 · ${c.name}&nbsp;&gt;</small></span>
-    </a>` : `
-    <a class="cpcard cpnopic" ${attr}>
-      <span class="cptxt"><b>${c.title}</b><small>쿠팡 · ${c.name}</small></span><span class="cpbtn">구경해 보기</span>
-    </a>`) + `<p class="cpnote">${CP_NOTE}</p>`;
+  return `<p class="cpsay">${c.title}</p>
+    <a class="cpurl" ${attr}>${cpEsc(c.link.replace(/^https:\/\//, ""))}</a>
+    <a class="cpcard${pic ? "" : " cpnopic"}" ${attr}>` + (pic ? `
+      <img class="cpimg" src="${cpEsc(d.productImage)}" alt="${c.name}" width="300" height="300" loading="lazy">` : "") + `
+      <span class="cptxt"><small>coupang.com</small><b>${c.name}</b></span>
+    </a>`;
 }
 /* tti(0 쥐 ~ 11 돼지)를 주면 띠별 화면에서 삼재 띠에게는 액막이 명태를 보여 줘요 */
 function cpCard(page, tti){
@@ -58,10 +57,10 @@ document.addEventListener("click", e => {
   const a = e.target.closest && e.target.closest("a[data-cp]");
   if (a && typeof gtag === "function") gtag("event", "coupang_click", {item: a.dataset.cp, cp_page: a.dataset.page, page_path: location.pathname + location.hash});
 });
-/* 쿠팡 링크가 화면에 보일 때만 맨 위 짧은 안내 띠(body.has-cp)를 켜고, 헤더 높이를 아래 고정 줄(진행 막대)에 알려 줘요 */
+/* 쿠팡 링크가 화면에 보일 때만 맨 위 안내 띠(쿠팡 전체 문구)(body.has-cp)를 켜고, 헤더 높이를 아래 고정 줄(진행 막대)에 알려 줘요 */
 function syncCpBar(){
   if (!document.querySelector(".cpbar"))
-    document.body.insertAdjacentHTML("afterbegin", `<div class="cpbar" role="note">쿠팡 파트너스 활동으로 수수료를 제공받습니다</div>`);
+    document.body.insertAdjacentHTML("afterbegin", `<div class="cpbar" role="note">${CP_NOTE}</div>`);
   document.body.classList.toggle("has-cp", [...document.querySelectorAll("a[data-cp]")].some(a => a.offsetParent));
   document.documentElement.style.setProperty("--hdrH", document.querySelector(".top").offsetHeight + "px");
 }
