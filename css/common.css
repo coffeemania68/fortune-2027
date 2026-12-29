@@ -45,7 +45,7 @@ body.has-bnav{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 .cpimg{flex:none;width:112px;height:112px;border-radius:14px;background:#fff;object-fit:contain}
 .cptxt{flex:1 1 160px;min-width:0}
 .cptxt b{display:block;font-size:21px;line-height:1.38;text-wrap:balance}
-.cptxt small{display:block;margin-top:6px;font-size:17px;line-height:1.4;color:var(--sub)}
+.cptxt small{display:block;margin-top:6px;font-size:15px;line-height:1.45;color:#6b625c}
 .cpbtn{flex:none;margin-left:auto;padding:9px 16px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);font-size:17px;font-weight:700}
 .cpnote{margin:8px 4px 0;font-size:14px;line-height:1.5;color:#6b625c;word-break:keep-all}
 .pfoot{margin:24px 0 8px;text-align:center;font-size:16px}

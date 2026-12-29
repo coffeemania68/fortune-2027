@@ -33,7 +33,7 @@ function cpInner(id, page){
   return (pic ? `
     <a class="cpcard" ${attr}>
       <img class="cpimg" src="${cpEsc(d.productImage)}" alt="${c.name}" width="112" height="112" loading="lazy">
-      <span class="cptxt"><b>${c.title}</b><small>쿠팡 · ${c.name} &gt;</small></span>
+      <span class="cptxt"><b>${c.title}</b><small>쿠팡 · ${c.name}&nbsp;&gt;</small></span>
     </a>` : `
     <a class="cpcard cpnopic" ${attr}>
       <span class="cptxt"><b>${c.title}</b><small>쿠팡 · ${c.name}</small></span><span class="cpbtn">구경해 보기</span>
