@@ -19,13 +19,13 @@ PATH = "/v2/providers/affiliate_open_api/apis/openapi/products/search"
 ITEMS = {
     "myeongtae":    {"keyword": "마켓유니버스 차량용 액막이 명태 룸미러 걸이형", "must": ["명태"], "id": 8447906374},
     "memoCalendar": {"keyword": "글로넥트 2027년 해리포터 매직캐슬 3D 입체 메모지 캘린더", "must": ["글로넥트", "해리포터"], "id": 9753151583},
-    "cloverPhone":  {"keyword": "푸드클로버 네잎클로버 코팅카드 투명10장", "must": ["푸드클로버", "네잎", "10장"], "id": None},
+    "cloverPhone":  {"keyword": "푸드클로버 네잎클로버 코팅카드 투명10장", "must": ["푸드클로버", "네잎", "10장"], "id": 8665126090},
     "bracelet":     {"keyword": "노바 12지신 띠별 호안석 팔찌", "must": ["노바", "호안석"], "id": 9879186019},
     "toad":         {"keyword": "친집선 국산 청자 두꺼비 소금단지", "must": ["친집선", "두꺼비"], "id": 9596152114},
-    "clover":       {"keyword": "리드홈 생화 네잎클로버 코팅 카드", "must": ["리드홈", "네잎"], "id": None},
+    "clover":       {"keyword": "리드홈 생화 네잎클로버 코팅 카드", "must": ["리드홈", "네잎"], "id": 9198058699},
     "cloverGold":   {"keyword": "럭키심볼 행운의 네잎클로버생화 황금 코팅카드 봉투", "must": ["럭키심볼", "네잎"], "id": 1948099},
     "diary":        {"keyword": "양지사 2027 유즈어리 25A 다이어리", "must": ["양지사", "25A"], "id": 9702201961},
-    "moonJar":      {"keyword": "친집선 국산 달항아리 현관 소금단지", "must": ["친집선", "달항아리"], "id": None},
+    "moonJar":      {"keyword": "친집선 국산 달항아리 현관 소금단지", "must": ["친집선", "달항아리", "소금"], "id": 9049859264},
 }
 
 
