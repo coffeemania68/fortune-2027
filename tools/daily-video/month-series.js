@@ -1,4 +1,4 @@
-/* 연생별 월운세 60편 순서표. 하루 2편(점심 전후 12:30, 13:30), 30일에 1948~2007년생을 한 번씩 돕니다.
+/* 연생별 월운세 순서표. 하루 2편(점심 전후 12:30, 13:30). 1월 운세 34편(12/30~1/15), 2월 운세 36편(1/16~2/2, 1960~1995년생).
    사용법: node month-series.js 2026-12-30 [1983,1955 2027-01-05]   →  순서표 (뒤는 댓글 신청 연생과 당길 날짜) */
 const { site } = require("./data");
 const { ANIMALS, sipOf, SIP_KEY, SIP_SCORE, SIP_MONTH, STEMS } = site;
@@ -53,14 +53,16 @@ function luck(born, m) {
 function schedule(start, pull = [], from = start) {
   /* 띠를 번갈아 하루 둘씩(쥐·소, 호랑이·토끼…), 6일에 열두 띠 한 바퀴. 하루 두 편은 나이대가 다르게 (사용자 2026-12-29) */
   const lap = (a, b) => Array.from({ length: 12 }, (_, i) => (i % 2 ? b : a) + i);
-  const base = [...lap(1972, 1996), ...lap(1996, 1972), ...lap(1960, 1984), ...lap(1984, 1960), ...lap(1948, 1948)];
+  /* 1월 운세는 만들어 둔 34편 그대로(1/15까지), 2월 운세부터 1960~1995년생 36개를 모두(18일). 그 뒤 12일은 도표 글 자리 (사용자 2026-12-29) */
+  const base = [...lap(1972, 1996), ...lap(1996, 1972), ...lap(1960, 1984).slice(0, 10), ...lap(1984, 1960), ...lap(1972, 1984), ...lap(1960, 1972)];
   const at = Math.round((Date.parse(from) - Date.parse(start)) / 864e5) * 2, done = base.slice(0, at), want = pull.filter(y => !done.includes(y));
-  if (want.some(y => !base.includes(y))) throw new Error("순서표는 1948~2007년생만 있어요.");
+  if (want.some(y => !base.includes(y))) throw new Error("순서표에 없는 연생이에요.");
   return [...done, ...want, ...base.slice(at).filter(y => !want.includes(y))].map((born, n) => {
-    const t = new Date(Date.parse(start) + Math.floor(n / 2) * 864e5), m = t.getUTCMonth() === 0 && t.getUTCDate() >= 16 ? 2 : 1;       // 1월 16일부터는 2월 운세
+    const t = new Date(Date.parse(start) + Math.floor(n / 2) * 864e5), m = t.getUTCMonth() === 1 || (t.getUTCMonth() === 0 && t.getUTCDate() >= 16) ? 2 : 1;       // 1월 16일부터는 2월 운세
     return { date: t.toISOString().slice(0, 10), day: "일월화수목금토"[t.getUTCDay()], slot: n % 2 ? "13:30" : "12:30", born, month: m, hook: HOOK[born][0], angle: HOOK[born][1], ...luck(born, m) };
   });
 }
 module.exports = { HOOK, luck, schedule };
+const first = r => { const S = require("./month-scripts"); return (S[`${r.born}-${r.month}`] || S[r.born]).cover.split("\n")[0]; };      // 실제 표지 첫 줄
 if (require.main === module) for (const r of schedule(process.argv[2], (process.argv[3] || "").split(",").filter(Boolean).map(Number), process.argv[4]))
-  console.log(`| ${+r.date.slice(5, 7)}/${+r.date.slice(8)} (${r.day}) ${r.slot} | ${r.born} ${r.animal}띠 | ${r.month}월 | ${r.angle} | ${r.hook} | ${r.key} |`);
+  console.log(`| ${+r.date.slice(5, 7)}/${+r.date.slice(8)} (${r.day}) ${r.slot} | ${r.born} ${r.animal}띠 | ${r.month}월 | ${first(r)} | ${r.key} |`);
