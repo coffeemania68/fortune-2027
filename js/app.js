@@ -145,7 +145,8 @@ function renderTojeong(r){
       <p class="tj-code">${T.code}괘<span class="tj-flow">${G.f}</span></p>
     </div>
     <div class="card"><h3>2027년 한 해 운세</h3><p>${G.y}</p></div>
-    <div class="card"><h3>달마다 보는 운세 (음력)</h3>${G.m.map((t,i)=>`${i===8?`</div>${cpCard("tojeong")}<div class="card">`:""}<div class="month"><div class="mh"><b>${MONTH_NAMES[i]}</b></div><p>${t}</p></div>`).join("")}</div>
+    <div class="card"><h3>달마다 보는 운세 (음력)</h3>${G.m.map((t,i)=>`<div class="month"><div class="mh"><b>${MONTH_NAMES[i]}</b></div><p>${t}</p></div>`).join("")}</div>
+    ${cpCard("tojeong")}
     ${how}` : `
     <div class="card hero"><h2>${T.code}괘</h2><p>이 괘의 풀이는 아직 준비 중이에요.</p></div>${how}`;
 }

@@ -5,7 +5,7 @@
    - 가격은 적지 않아요. 말투: 상품 이름보다 건네는 사람·받는 사람의 상황을 앞세워요.
    - 확인하지 못한 "인기", "난리"와 효험을 장담하는 말("액운을 막아 줘요", "돈이 들어와요")은 쓰지 않아요. */
 const CP_ITEMS = {
-  clover: {title:"\"이런 걸 다 챙겨 줘?\" 소리 듣는 작은 선물", name:"네잎클로버 카드", link:"https://link.coupang.com/a/jRyk3AKEZo"},
+  clover: {title:"\"이런 걸 다 챙겨 줘?\" 소리 듣는 작은 선물", name:"네잎클로버", link:"https://link.coupang.com/a/jRyk3AKEZo"},
   cloverPhone: {title:"휴대폰 뒤에 쏙, 나만 아는 작은 행운", name:"휴대폰 네잎클로버 카드", link:"https://link.coupang.com/a/jRypKGQ9eK"},
   cloverGold: {title:"세뱃돈만 건네기 심심할 때 봉투에 같이 쏙", name:"황금 봉투 네잎클로버", link:"https://link.coupang.com/a/jRyt13lYyW"},
   diary: {title:"좋은 달은 미리 적어 두는 사람이 챙겨요", name:"양지사 2027 다이어리", link:"https://link.coupang.com/a/jRyC1zp10C"},
@@ -57,6 +57,40 @@ document.addEventListener("click", e => {
   const a = e.target.closest && e.target.closest("a[data-cp]");
   if (a && typeof gtag === "function") gtag("event", "coupang_click", {item: a.dataset.cp, cp_page: a.dataset.page, page_path: location.pathname + location.hash});
 });
+/* 카드 자리: 화면마다 전체 글의 3분의 2 지점에 가장 가까운 칸 사이로 옮겨요.
+   카드(.card) 안 3분의 2 지점이면 그 안의 줄(.month·.sec·소제목) 앞에서 카드를 둘로 나눠 그 사이에 넣어요.
+   탭처럼 처음엔 숨어 있는 화면은 보이게 될 때 한 번 자리를 잡아요. */
+const cpSplitRows = card => [...card.children].filter((r, i) => i > 0 && r.matches(".month,.sec,h2,h3"));
+function cpPlace(box){
+  if (box.dataset.cpPlaced) return;
+  const el = box.parentElement.childElementCount === 1 && box.parentElement.parentElement ? box.parentElement : box;
+  const C = el.parentElement;
+  if (!C || !C.offsetHeight) return;
+  el.style.display = "none";
+  const kids = [...C.children].filter(k => k !== el && k.offsetHeight);
+  if (kids.length){
+    const top = kids[0].getBoundingClientRect().top, bottom = kids[kids.length - 1].getBoundingClientRect().bottom;
+    const target = top + (bottom - top) * 2 / 3;
+    let best = null;
+    const tryAt = (y, act) => { const d = Math.abs(y - target); if (!best || d < best.d) best = {d, act}; };
+    kids.forEach((k, i) => {
+      if (i > 0) tryAt(k.getBoundingClientRect().top, () => k.before(el));
+      if (k.classList.contains("card")) cpSplitRows(k).forEach(r => tryAt(r.getBoundingClientRect().top, () => {
+        const rest = document.createElement("div"); rest.className = "card";
+        while (r.nextSibling) rest.appendChild(r.nextSibling);
+        rest.prepend(r); k.after(rest); k.after(el);
+      }));
+    });
+    if (best) best.act();
+  }
+  el.style.display = "";
+  box.dataset.cpPlaced = "1";
+}
+const cpRO = new ResizeObserver(es => es.forEach(e => e.target.querySelectorAll(".cpbox:not([data-cp-placed])").forEach(cpPlace)));
+new MutationObserver(() => document.querySelectorAll(".cpbox:not([data-cp-placed])").forEach(b => {
+  const C = (b.parentElement.childElementCount === 1 ? b.parentElement : b).parentElement;
+  if (C){ cpRO.observe(C); cpPlace(b); }
+})).observe(document.body, {childList: true, subtree: true});
 /* 쿠팡 링크가 화면에 보일 때만 맨 위 안내 띠(쿠팡 전체 문구)(body.has-cp)를 켜고, 헤더 높이를 아래 고정 줄(진행 막대)에 알려 줘요 */
 function syncCpBar(){
   if (!document.querySelector(".cpbar"))
