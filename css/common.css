@@ -39,29 +39,19 @@ body.has-bnav{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 .lab{font-size:19px;font-weight:700;margin:16px 0 8px;color:var(--text)}
 
 /* 쿠팡 카드 · 푸터 */
-.cpcard{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:24px 0;padding:12px;border:1px solid var(--line);border-radius:18px;background:#fbefda;color:var(--text);text-decoration:none;word-break:keep-all}
+.cpbox{margin:24px 0}
+.cpcard{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px;border:1px solid var(--line);border-radius:18px;background:#fbefda;color:var(--text);text-decoration:none;word-break:keep-all}
 .cpcard:active{background:#f7e6c8}
-/* 파트너스 그림(120x240)에서 상품 사진 칸(왼쪽 5, 위 37, 크기 110)만 보이게 */
-.cpimg{flex:none;position:relative;width:128px;height:128px;border-radius:12px;overflow:hidden;background:#fff}
-.cpimg img{position:absolute;left:-6px;top:-43px;width:140px;height:280px;max-width:none}
+.cpimg{flex:none;width:112px;height:112px;border-radius:14px;background:#fff;object-fit:contain}
 .cptxt{flex:1 1 160px;min-width:0}
 .cptxt b{display:block;font-size:21px;line-height:1.38;text-wrap:balance}
 .cptxt small{display:block;margin-top:6px;font-size:17px;line-height:1.4;color:var(--sub)}
+.cpbtn{flex:none;margin-left:auto;padding:9px 16px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);font-size:17px;font-weight:700}
+.cpnote{margin:8px 4px 0;font-size:14px;line-height:1.5;color:#6b625c;word-break:keep-all}
 .pfoot{margin:24px 0 8px;text-align:center;font-size:16px}
 .pfoot a{color:var(--sub);text-decoration:underline;display:inline-block;padding:10px 12px}
 
-/* 쿠팡 공정위 문구 띠: 화면 맨 위, 헤더 위. 쿠팡 링크가 보이는 화면에서만 켜지고(body.has-cp), 글자 크기 설정과 상관없이 고정 크기 */
-.cpbar{position:sticky;top:0;z-index:40;height:0;overflow:hidden;background:#7a4a1c;color:#fff;font-size:13px;line-height:30px;white-space:nowrap}
+/* 쿠팡 안내 띠: 화면 맨 위 한 줄. 쿠팡 링크가 보이는 화면에서만 켜져요. 전체 문구는 카드 바로 아래(.cpnote) */
+.cpbar{position:sticky;top:0;z-index:40;height:0;overflow:hidden;background:#7a4a1c;color:#fff;font-size:13px;line-height:30px;text-align:center;white-space:nowrap}
 body.has-cp{--cpbH:30px}
 body.has-cp .cpbar{height:30px}
-.cpbar-track{display:flex;width:max-content;animation:cpflow 20s linear infinite}
-.cpbar-track span{flex:none;min-width:100vw;padding-right:48px;box-sizing:border-box}
-@keyframes cpflow{from{transform:translateX(0)}to{transform:translateX(-25%)}}
-@media (prefers-reduced-motion:reduce){
-  /* 움직임 줄이기 설정: 흐르지 않고 고정된 글자(최대 두 줄)로 보여 줘요 */
-  body.has-cp{--cpbH:44px}
-  body.has-cp .cpbar{height:44px;white-space:normal;text-align:center;line-height:1.35;display:flex;align-items:center;justify-content:center;padding:0 10px;box-sizing:border-box}
-  .cpbar-track{animation:none;width:auto;display:block}
-  .cpbar-track span{display:none;min-width:0;padding:0}
-  .cpbar-track span:first-child{display:block}
-}

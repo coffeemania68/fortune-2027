@@ -521,7 +521,7 @@ $("aSpeak").addEventListener("click", () => {
     const {a, f, nums} = lastDaily;
     speakText(`${ANIMALS[a]}띠 오늘의 운세. ${f.m}월 ${f.d}일. ${f.line} 행운의 숫자는 ${f.nums.join(", ")}. 행운의 색은 ${f.color}. 오늘 조심할 것은 ${f.care}. 오늘의 행운 번호는 ${nums.join(", ")}. 재미로 보는 번호예요.`, $("aSpeak"));
   } else {
-    const p = visibleAnswer(); if (p) speakText([...$(p[1]).children].filter(e => !e.classList.contains("cpcard")).map(e => e.innerText).join("\n"), $("aSpeak"));   // 쿠팡 카드는 읽지 않음
+    const p = visibleAnswer(); if (p) speakText([...$(p[1]).children].filter(e => !e.classList.contains("cpbox")).map(e => e.innerText).join("\n"), $("aSpeak"));   // 쿠팡 카드는 읽지 않음
   }
 });
 function openShare(){ closeMore(); $("shareSheet").classList.remove("hidden"); }
