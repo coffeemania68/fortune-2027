@@ -1,18 +1,19 @@
 /* 쿠팡 파트너스 카드. 모든 페이지가 함께 써요.
    - 상품 사진·파트너스 링크: data/coupang_products.json (scripts/sync_coupang.py 가 공식 API에서 받아 저장). 사진 주소는 손대지 않고 그대로 써요.
    - 아래 link 는 JSON에 상품이 없거나 사진을 못 불러올 때 나오는 글 카드(제목 + 상품명 + 버튼)의 링크예요.
+   - 제목은 폰에서 한 줄에 들어가게 띄어쓰기 포함 12자 안으로.
    - 가격은 적지 않아요. 말투: 상품 이름보다 건네는 사람·받는 사람의 상황을 앞세워요.
    - 확인하지 못한 "인기", "난리"와 효험을 장담하는 말("액운을 막아 줘요", "돈이 들어와요")은 쓰지 않아요. */
 const CP_ITEMS = {
-  clover: {title:"“이런 걸 다 챙겨 줘?” 소리 듣는 작은 선물", name:"네잎클로버 카드", link:"https://link.coupang.com/a/jRyk3AKEZo"},
-  cloverPhone: {title:"휴대폰 뒤에 쏙, 나만 아는 작은 행운", name:"휴대폰용 네잎클로버 카드", link:"https://link.coupang.com/a/jRypKGQ9eK"},
-  cloverGold: {title:"세뱃돈만 건네기 심심할 때 봉투에 같이 쏙", name:"황금 봉투 네잎클로버", link:"https://link.coupang.com/a/jRyt13lYyW"},
-  diary: {title:"좋은 달은 미리 적어 두는 사람이 챙겨요", name:"양지사 2027 다이어리", link:"https://link.coupang.com/a/jRyC1zp10C"},
-  myeongtae: {title:"운전하는 가족에게 “조심히 다녀” 대신 건네는 선물", name:"차량용 액막이 명태", link:"https://link.coupang.com/a/jRABRlR0ge"},
-  bracelet: {title:"“내 띠는 또 어떻게 알았어?” 소리 듣는 선물", name:"띠별 호안석 팔찌", link:"https://link.coupang.com/a/jRA72a4a4W"},
-  memoCalendar: {title:"용돈만 주기 심심할 때 같이 건네기 좋은 선물", name:"해리포터 입체 달력", link:"https://link.coupang.com/a/jRBl4rD4c8"},
-  toad: {title:"손님마다 “이거 어디서 샀어?” 묻게 되는 현관 소품", name:"두꺼비 소금단지", link:"https://link.coupang.com/a/jRBpN8u18K"},
-  moonJar: {title:"빈손으로 가기 뭐할 때 센스 있는 집들이 선물", name:"달항아리 소금단지", link:"https://link.coupang.com/a/jRByuNckRo"}
+  clover: {title:"부담 없이 건네는 선물", name:"네잎클로버 카드", link:"https://link.coupang.com/a/jRyk3AKEZo"},
+  cloverPhone: {title:"폰 뒤에 쏙, 작은 행운", name:"휴대폰 네잎클로버 카드", link:"https://link.coupang.com/a/jRypKGQ9eK"},
+  cloverGold: {title:"세뱃돈 봉투에 함께 쏙", name:"황금 봉투 네잎클로버", link:"https://link.coupang.com/a/jRyt13lYyW"},
+  diary: {title:"좋은 달은 미리 적어요", name:"양지사 2027 다이어리", link:"https://link.coupang.com/a/jRyC1zp10C"},
+  myeongtae: {title:"운전하는 가족 선물", name:"차량용 액막이 명태", link:"https://link.coupang.com/a/jRABRlR0ge"},
+  bracelet: {title:"내 띠 챙겨 주는 선물", name:"띠별 호안석 팔찌", link:"https://link.coupang.com/a/jRA72a4a4W"},
+  memoCalendar: {title:"용돈과 함께 주는 선물", name:"해리포터 입체 달력", link:"https://link.coupang.com/a/jRBl4rD4c8"},
+  toad: {title:"어디서 샀냐 묻는 소품", name:"두꺼비 소금단지", link:"https://link.coupang.com/a/jRBpN8u18K"},
+  moonJar: {title:"센스 있는 집들이 선물", name:"달항아리 소금단지", link:"https://link.coupang.com/a/jRByuNckRo"}
 };
 /* 화면마다 보여 줄 상품 */
 const CP_PAGE = {
@@ -32,7 +33,7 @@ function cpInner(id, page){
   const attr = `href="${cpEsc(link)}" target="_blank" rel="sponsored noopener" referrerpolicy="unsafe-url" data-cp="${id}" data-page="${page}"`;
   return (pic ? `
     <a class="cpcard" ${attr}>
-      <img class="cpimg" src="${cpEsc(d.productImage)}" alt="${c.name}" width="112" height="112" loading="lazy">
+      <img class="cpimg" src="${cpEsc(d.productImage)}" alt="${c.name}" width="76" height="76" loading="lazy">
       <span class="cptxt"><b>${c.title}</b><small>쿠팡 · ${c.name}&nbsp;&gt;</small></span>
     </a>` : `
     <a class="cpcard cpnopic" ${attr}>
