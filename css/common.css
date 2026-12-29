@@ -40,18 +40,18 @@ body.has-bnav{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 
 /* 쿠팡 카드 · 푸터 */
 .cpbox{margin:24px 0}
-.cpcard{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px;border:1px solid var(--line);border-radius:18px;background:#fbefda;color:var(--text);text-decoration:none;word-break:keep-all}
-.cpcard:active{background:#f7e6c8}
-.cpimg{flex:none;width:76px;height:76px;border-radius:12px;background:#fff;object-fit:contain}
-.cptxt{flex:1 1 120px;min-width:0}
-.cptxt b{display:block;font-size:21px;line-height:1.38;text-wrap:balance}
-.cptxt small{display:block;margin-top:3px;font-size:15px;line-height:1.45;color:#6b625c}
-.cpbtn{flex:none;margin-left:auto;padding:9px 16px;border:1px solid var(--accent);border-radius:999px;color:var(--accent);font-size:17px;font-weight:700}
-.cpnote{margin:8px 4px 0;font-size:14px;line-height:1.5;color:#6b625c;word-break:keep-all}
+.cplink{display:block;padding:16px;border:1px solid var(--line);border-radius:18px;background:#fff;color:var(--text);text-decoration:none;word-break:keep-all}
+.cplink:active{background:#f7f2ea}
+.cpsay{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:1.5;font-weight:500;color:var(--text);text-wrap:pretty}
+.cpcard{display:block;margin-top:10px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.cpimg{display:block;width:100%;height:auto;aspect-ratio:1.91/1;object-fit:contain;background:#fff;border-bottom:1px solid var(--line)}
+.cptxt{display:block;padding:10px 12px}
+.cptxt small{display:block;font-size:13px;line-height:1.4;color:#8a817a}
+.cptxt b{display:block;margin-top:2px;font-size:17px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pfoot{margin:24px 0 8px;text-align:center;font-size:16px}
 .pfoot a{color:var(--sub);text-decoration:underline;display:inline-block;padding:10px 12px}
 
-/* 쿠팡 안내 띠: 화면 맨 위 한 줄. 쿠팡 링크가 보이는 화면에서만 켜져요. 전체 문구는 카드 바로 아래(.cpnote) */
-.cpbar{position:sticky;top:0;z-index:40;height:0;overflow:hidden;background:#7a4a1c;color:#fff;font-size:13px;line-height:30px;text-align:center;white-space:nowrap}
-body.has-cp{--cpbH:30px}
-body.has-cp .cpbar{height:30px}
+/* 쿠팡 안내 띠: 화면 맨 위, 쿠팡 파트너스 전체 문구를 잘리지 않게 두 줄로. 쿠팡 링크가 보이는 화면에서만 켜져요. 카드 아래 문구는 따로 두지 않아요 */
+.cpbar{position:sticky;top:0;z-index:40;height:0;overflow:hidden;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:0 12px;background:#7a4a1c;color:#fff;font-size:12.5px;line-height:17px;text-align:center;word-break:keep-all;text-wrap:balance}
+body.has-cp{--cpbH:42px}
+body.has-cp .cpbar{height:42px}

@@ -446,7 +446,7 @@ function render(r){
   $("t3").innerHTML = `
     <div class="card" style="background:#fff1dc"><h3 style="margin-bottom:6px">월별 운세는 2월부터 시작해요</h3><p style="margin:0">사주에서는 새해가 양력 1월 1일이 아니라 <b>입춘(2월 4일 무렵)</b>부터 시작해요. 그래서 아래 12개월은 <b>2월부터</b> 차례로 나오고, 1월은 맨 끝(2028년 1월)에 나와요.</p></div>
     <div class="card"><h3>2027년 월별 흐름</h3>
-      ${r.months.map((mo,i)=>`${i===8?`</div>${cpCard("monthly")}<div class="card">`:""}<div class="month">
+      ${r.months.map(mo=>`<div class="month">
         <div class="mh"><b>${mo.label}${mo.hap?'<span class="flag">합</span>':''}${mo.chung?'<span class="flag bad">충·변동</span>':''}</b><span>${SIP_KEY[mo.sip]} <em>${mo.score}점</em></span></div>
         ${bar(mo.score)}
         <p>${SIP_MONTH[mo.sip]}${mo.hap?" 일지와 합이 들어와 인연과 계약이 부드러워요.":""}${mo.chung?" 일지와 충이 들어와 이동과 변동에 주의하세요.":""}</p>
@@ -456,7 +456,8 @@ function render(r){
         <div><small>조심할 달</small><b>${r.worst.map(m=>m.label).join(", ")}</b></div>
       </div>
       <p class="hint" style="margin-top:10px">월은 절기 기준이라 양력 월과 4~8일 정도 차이가 날 수 있어요.</p>
-    </div>`;
+    </div>
+    ${cpCard("monthly")}`;
 
   const max = Math.max(...r.cnt, 1);
   const elBars = r.cnt.map((c,i)=>`<div class="el-row"><span class="el${i}">${EL[i]}</span><div class="bar"><i style="width:${Math.round(c/max*100)}%"></i></div><span>${c}</span></div>`).join("");
@@ -515,9 +516,10 @@ function render(r){
         ${cur ? `<p style="font-size:20px"><b>${STEMS[cur.st]}${BR[cur.brn]} 대운 · ${SIP_KEY[cur.sp]}의 10년</b> (만 ${cur.start}~${cur.start+9}세)</p><p>${DAEUN_TXT[cur.sp]}</p>${nxt?`<p class="sub">${r.y + nxt.start}년 무렵 ${STEMS[nxt.st]}${BR[nxt.brn]} 대운(${SIP_KEY[nxt.sp]})으로 바뀌어요.</p>`:""}` : `<p>아직 첫 대운이 시작되기 전이에요.</p>`}
         <p class="hint">대운은 10년마다 바뀌는 큰 흐름이에요. 시작 나이는 ${D.fwd?"다음":"이전"} 절기까지의 날수로 계산했어요(대운수 ${D.dnum}).</p>
       </div>
-      <div class="card"><h3>평생 대운 흐름</h3>${D.list.map((x,i)=>(i===5?`</div>${cpCard("daeun")}<div class="card">`:"")+row(x)).join("")}
+      <div class="card"><h3>평생 대운 흐름</h3>${D.list.map(row).join("")}
         <p class="hint" style="margin-top:10px">절기 날짜를 근사해 계산해서 시작 나이가 1년 정도 차이 날 수 있어요.</p>
-      </div>`;
+      </div>
+      ${cpCard("daeun")}`;
   }
 
   $("shareText").value = `${ANIMALS[r.yb]}띠 ${STEMS[r.ds]}${BR[r.db]}일주 2027년 운세 ${r.totalScore}점 · ${f.title}`;
