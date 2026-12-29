@@ -179,9 +179,8 @@ function renderTiles(r){
 const VIEWS = ["v-gate","v-birth","v-load","v-result","v-answer","v-today","v-dream"];
 function show(id){
   VIEWS.forEach(v => $(v).classList.toggle("on", v === id));
-  /* 글자 크기 조절은 첫 화면(대문)과 두 번째 화면(생년월일)까지만 보여 줘요 */
-  const fs = document.querySelector(".top .fsbar");
-  if (fs) fs.classList.toggle("hidden", id !== "v-gate" && id !== "v-birth");
+  /* 맨 위 줄(글자 크기)은 첫 화면(대문)과 두 번째 화면(생년월일)까지만 보여 줘요 */
+  document.querySelector(".top").classList.toggle("hidden", id !== "v-gate" && id !== "v-birth");
 }
 function setNav(k){ document.querySelectorAll("#bnav a").forEach(a => a.classList.toggle("on", a.dataset.nav === k)); }
 function syncBars(){
@@ -196,7 +195,7 @@ function setAct(on, mode){
   $("moreBtn").classList.toggle("hidden", !on);
   $("bnav").classList.toggle("five", !!on);
   if (!on) closeMore();
-  $("aHome").classList.toggle("hidden", mode !== "answer");
+  $("aHome").classList.toggle("hidden", !on);
   $("aShare").textContent = mode === "answer" ? "공유하기" : "결과 공유하기";
   syncBars();
 }

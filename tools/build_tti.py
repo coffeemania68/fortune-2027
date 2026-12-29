@@ -229,7 +229,6 @@ def page(title, desc, url, body, ld=None, note=True):
 </head>
 <body class="has-bnav">
 <header class="top">
-  <a class="logo" href="/">2027 운세</a>
   <div class="fsbar"><span>글자</span><button data-z="1">보통</button><button data-z="1.2">크게</button><button data-z="1.4">아주 크게</button></div>
 </header>
 <div class="wrap">
