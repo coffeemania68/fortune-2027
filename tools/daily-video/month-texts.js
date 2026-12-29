@@ -1,7 +1,7 @@
 /* 연생별 월운세의 글 파일 셋: 대본, 틱톡글, 스레드글. 사용법: node month-texts.js 1972 1  →  out/kit/<이름>/
    화면과 목소리는 kit/make.js month 가 만들고, 끝인사는 kit/config.json 의 endings 를 같이 씀 */
 const fs = require("fs"), path = require("path"), build = require("./kit/content"), SCRIPTS = require("./month-scripts"), { forPlatform } = require("./kit/render");
-const [born, month] = process.argv.slice(2).map(Number), S = SCRIPTS[born], source = build.month([born, month]), C = forPlatform(source, "tiktok");
+const [born, month] = process.argv.slice(2).map(Number), S = SCRIPTS[`${born}-${month}`] || SCRIPTS[born], source = build.month([born, month]), C = forPlatform(source, "tiktok");
 const [cover, ...pages] = C.pages, cta = pages.pop(), yy = String(born).slice(2), animal = C.who.split(" ")[1], plain = t => t.replace(/\*/g, "");
 const out = path.join(__dirname, "out/kit", C.id); fs.mkdirSync(out, { recursive: true });
 const secs = pages.flatMap(s => [`[${s.head.replace("\n", " ")}${s.points ? ` ${s.points}점` : ""}]`, ...s.paras.map(plain), ""]);

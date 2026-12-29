@@ -34,7 +34,7 @@ function daily(ymd) {
 }
 
 function month(born, m) {
-  const S = SCRIPTS[born]; if (!S) throw new Error(`${born}년생 대본이 아직 없어요 (month-scripts.js).`);
+  const S = SCRIPTS[`${born}-${m}`] || SCRIPTS[born]; if (!S || JSON.stringify(S).includes(`${3 - m}월`)) throw new Error(`${born}년생 ${m}월 대본이 아직 없어요 (month-scripts.js).`);
   const L = luck(born, m), a = animalOf(born), pts = { ...L, family: TTI[0][a].stars }, who = `${born}년생 ${L.animal}띠`;
   const fill = t => t.replace("{stamp}", `${yy(born)}년생 복 받습니다`).replace("{luck}", `${m}월 운`);
   /* 한 컷에 주제 하나. care.show 는 화면에만 쓰는 짧은 말이고, 목소리는 paras 를 다 읽음 */

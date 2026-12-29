@@ -1,4 +1,4 @@
-/* 연생별 월운세 60편 순서표. 하루 2편(낮·저녁), 30일에 1948~2007년생을 한 번씩 돕니다.
+/* 연생별 월운세 60편 순서표. 하루 2편(점심 전후 12:30, 13:30), 30일에 1948~2007년생을 한 번씩 돕니다.
    사용법: node month-series.js 2026-12-30 [1983,1955 2027-01-05]   →  순서표 (뒤는 댓글 신청 연생과 당길 날짜) */
 const { site } = require("./data");
 const { ANIMALS, sipOf, SIP_KEY, SIP_SCORE, SIP_MONTH, STEMS } = site;
@@ -51,13 +51,14 @@ function luck(born, m) {
 }
 /* pull: 댓글로 신청받은 연생들. from 날짜(없으면 첫날)부터 앞으로 당기고 나머지는 차례로 밀림. 이미 올린 날짜는 from 앞에 두면 그대로 */
 function schedule(start, pull = [], from = start) {
-  const step = (a, b) => [...Array(12).keys()].flatMap(i => [a + i, b + i]);
-  const base = [...step(1972, 1996), ...step(1960, 1984), ...Array.from({ length: 12 }, (_, i) => 1948 + i)];
+  /* 띠를 번갈아 하루 둘씩(쥐·소, 호랑이·토끼…), 6일에 열두 띠 한 바퀴. 하루 두 편은 나이대가 다르게 (사용자 2026-12-29) */
+  const lap = (a, b) => Array.from({ length: 12 }, (_, i) => (i % 2 ? b : a) + i);
+  const base = [...lap(1972, 1996), ...lap(1996, 1972), ...lap(1960, 1984), ...lap(1984, 1960), ...lap(1948, 1948)];
   const at = Math.round((Date.parse(from) - Date.parse(start)) / 864e5) * 2, done = base.slice(0, at), want = pull.filter(y => !done.includes(y));
   if (want.some(y => !base.includes(y))) throw new Error("순서표는 1948~2007년생만 있어요.");
   return [...done, ...want, ...base.slice(at).filter(y => !want.includes(y))].map((born, n) => {
     const t = new Date(Date.parse(start) + Math.floor(n / 2) * 864e5), m = t.getUTCMonth() === 0 && t.getUTCDate() >= 16 ? 2 : 1;       // 1월 16일부터는 2월 운세
-    return { date: t.toISOString().slice(0, 10), day: "일월화수목금토"[t.getUTCDay()], slot: n % 2 ? "저녁" : "낮", born, month: m, hook: HOOK[born][0], angle: HOOK[born][1], ...luck(born, m) };
+    return { date: t.toISOString().slice(0, 10), day: "일월화수목금토"[t.getUTCDay()], slot: n % 2 ? "13:30" : "12:30", born, month: m, hook: HOOK[born][0], angle: HOOK[born][1], ...luck(born, m) };
   });
 }
 module.exports = { HOOK, luck, schedule };
