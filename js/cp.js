@@ -1,0 +1,71 @@
+/* 쿠팡 파트너스 카드. 모든 페이지가 함께 써요.
+   - 상품 사진·파트너스 링크: data/coupang_products.json (scripts/sync_coupang.py 가 공식 API에서 받아 저장). 사진 주소는 손대지 않고 그대로 써요.
+   - 아래 link 는 JSON에 상품이 없거나 사진을 못 불러올 때 나오는 글 카드(제목 + 상품명 + 버튼)의 링크예요.
+   - 제목은 폰에서 한 줄에 들어가게 띄어쓰기 포함 12자 안으로.
+   - 가격은 적지 않아요. 말투: 상품 이름보다 건네는 사람·받는 사람의 상황을 앞세워요.
+   - 확인하지 못한 "인기", "난리"와 효험을 장담하는 말("액운을 막아 줘요", "돈이 들어와요")은 쓰지 않아요. */
+const CP_ITEMS = {
+  clover: {title:"부담 없이 건네는 선물", name:"네잎클로버 카드", link:"https://link.coupang.com/a/jRyk3AKEZo"},
+  cloverPhone: {title:"폰 뒤에 쏙, 작은 행운", name:"휴대폰 네잎클로버 카드", link:"https://link.coupang.com/a/jRypKGQ9eK"},
+  cloverGold: {title:"세뱃돈 봉투에 함께 쏙", name:"황금 봉투 네잎클로버", link:"https://link.coupang.com/a/jRyt13lYyW"},
+  diary: {title:"좋은 달은 미리 적어요", name:"양지사 2027 다이어리", link:"https://link.coupang.com/a/jRyC1zp10C"},
+  myeongtae: {title:"운전하는 가족 선물", name:"차량용 액막이 명태", link:"https://link.coupang.com/a/jRABRlR0ge"},
+  bracelet: {title:"내 띠 챙겨 주는 선물", name:"띠별 호안석 팔찌", link:"https://link.coupang.com/a/jRA72a4a4W"},
+  memoCalendar: {title:"용돈과 함께 주는 선물", name:"해리포터 입체 달력", link:"https://link.coupang.com/a/jRBl4rD4c8"},
+  toad: {title:"어디서 샀냐 묻는 소품", name:"두꺼비 소금단지", link:"https://link.coupang.com/a/jRBpN8u18K"},
+  moonJar: {title:"센스 있는 집들이 선물", name:"달항아리 소금단지", link:"https://link.coupang.com/a/jRByuNckRo"}
+};
+/* 화면마다 보여 줄 상품 */
+const CP_PAGE = {
+  tojeong:"memoCalendar", total:"myeongtae", fields:"toad", monthly:"diary", daeun:"moonJar", lucky:"cloverGold", dream:"clover",
+  today:"cloverPhone", gunghap:"bracelet", tti:"bracelet", samjae:"myeongtae", jeongmi:"memoCalendar"
+};
+const CP_SAMJAE = [3, 7, 11];   // 2027년 날삼재: 토끼띠, 양띠, 돼지띠
+const CP_NOTE = "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.";
+let cpData = {};                // 공식 API에서 받아 둔 상품
+const cpBroken = new Set();     // 사진을 못 불러온 상품은 글 카드로
+const cpEsc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const cpHttps = u => /^https:\/\//.test(u || "");
+
+function cpInner(id, page){
+  const c = CP_ITEMS[id], d = cpData[id] || {}, link = cpHttps(d.productUrl) ? d.productUrl : c.link;
+  const pic = cpHttps(d.productImage) && !cpBroken.has(id);
+  const attr = `href="${cpEsc(link)}" target="_blank" rel="sponsored noopener" referrerpolicy="unsafe-url" data-cp="${id}" data-page="${page}"`;
+  return (pic ? `
+    <a class="cpcard" ${attr}>
+      <img class="cpimg" src="${cpEsc(d.productImage)}" alt="${c.name}" width="76" height="76" loading="lazy">
+      <span class="cptxt"><b>${c.title}</b><small>쿠팡 · ${c.name}&nbsp;&gt;</small></span>
+    </a>` : `
+    <a class="cpcard cpnopic" ${attr}>
+      <span class="cptxt"><b>${c.title}</b><small>쿠팡 · ${c.name}</small></span><span class="cpbtn">구경해 보기</span>
+    </a>`) + `<p class="cpnote">${CP_NOTE}</p>`;
+}
+/* tti(0 쥐 ~ 11 돼지)를 주면 띠별 화면에서 삼재 띠에게는 액막이 명태를 보여 줘요 */
+function cpCard(page, tti){
+  const id = page === "tti" && CP_SAMJAE.includes(tti) ? CP_PAGE.samjae : CP_PAGE[page];
+  return `<div class="cpbox" data-cpid="${id}" data-cppage="${page}">${cpInner(id, page)}</div>`;
+}
+const cpRedraw = id => document.querySelectorAll(id ? `[data-cpid="${id}"]` : "[data-cpid]").forEach(b => { b.innerHTML = cpInner(b.dataset.cpid, b.dataset.cppage); });
+/* 사진이 안 열리면 깨진 그림 대신 글 카드로 바꿔요 */
+document.addEventListener("error", e => {
+  if (!e.target.classList || !e.target.classList.contains("cpimg")) return;
+  const id = e.target.closest("[data-cpid]").dataset.cpid;
+  cpBroken.add(id); cpRedraw(id);
+}, true);
+fetch(new URL("../data/coupang_products.json", document.currentScript.src), {cache:"no-cache"})
+  .then(r => r.ok ? r.json() : {}).then(j => { cpData = j.items || {}; cpRedraw(); }).catch(() => {});
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest("a[data-cp]");
+  if (a && typeof gtag === "function") gtag("event", "coupang_click", {item: a.dataset.cp, cp_page: a.dataset.page, page_path: location.pathname + location.hash});
+});
+/* 쿠팡 링크가 화면에 보일 때만 맨 위 짧은 안내 띠(body.has-cp)를 켜고, 헤더 높이를 아래 고정 줄(진행 막대)에 알려 줘요 */
+function syncCpBar(){
+  if (!document.querySelector(".cpbar"))
+    document.body.insertAdjacentHTML("afterbegin", `<div class="cpbar" role="note">쿠팡 파트너스 활동으로 수수료를 제공받습니다</div>`);
+  document.body.classList.toggle("has-cp", [...document.querySelectorAll("a[data-cp]")].some(a => a.offsetParent));
+  document.documentElement.style.setProperty("--hdrH", document.querySelector(".top").offsetHeight + "px");
+}
+window.addEventListener("resize", syncCpBar);
+/* 띠별·삼재·정미년처럼 글이 처음부터 있는 페이지: <div data-cpslot="tti"></div> 자리에 카드를 넣어요 */
+document.querySelectorAll("[data-cpslot]").forEach(s => { s.innerHTML = cpCard(s.dataset.cpslot, s.dataset.tti ? +s.dataset.tti : undefined); });
+if (document.querySelector("[data-cpslot]")) syncCpBar();
