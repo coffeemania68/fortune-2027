@@ -4,7 +4,7 @@
    - 가격은 적지 않아요. 말투: 상품 이름보다 건네는 사람·받는 사람의 상황을 앞세워요.
    - 확인하지 못한 "인기", "난리"와 효험을 장담하는 말("액운을 막아 줘요", "돈이 들어와요")은 쓰지 않아요. */
 const CP_ITEMS = {
-  clover: {title:"“이런 걸 다 챙겨 줘?” 소리 듣는 작은 선물", name:"네잎클로버 카드 20장", link:"https://link.coupang.com/a/jRyk3AKEZo"},
+  clover: {title:"“이런 걸 다 챙겨 줘?” 소리 듣는 작은 선물", name:"네잎클로버 카드", link:"https://link.coupang.com/a/jRyk3AKEZo"},
   cloverPhone: {title:"휴대폰 뒤에 쏙, 나만 아는 작은 행운", name:"휴대폰용 네잎클로버 카드", link:"https://link.coupang.com/a/jRypKGQ9eK"},
   cloverGold: {title:"세뱃돈만 건네기 심심할 때 봉투에 같이 쏙", name:"황금 봉투 네잎클로버", link:"https://link.coupang.com/a/jRyt13lYyW"},
   diary: {title:"좋은 달은 미리 적어 두는 사람이 챙겨요", name:"양지사 2027 다이어리", link:"https://link.coupang.com/a/jRyC1zp10C"},
