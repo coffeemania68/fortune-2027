@@ -2,6 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="theme-color" content="#b4440f">
 <meta name="naver-site-verification" content="f4b944f5f07596775b20e689d849569bab752394" />
 <meta name="google-site-verification" content="0PxtSHCO-kM_0oYDDI884vRgh5XCi8vpqftYBDtsMJY" />
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-E436CS20H8"></script>
@@ -34,7 +36,7 @@
 <link rel="alternate" hreflang="x-default" href="https://saju.mypawstory.com/">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "2027 토정비결 · 신년운세", "url": "https://saju.mypawstory.com/", "inLanguage": "ko-KR"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "2027 토정비결 · 신년운세 무료 풀이", "url": "https://saju.mypawstory.com/", "description": "생년월일로 보는 2027 토정비결과 정미년 신년운세, 오늘의 운세, 꿈해몽 찾기", "applicationCategory": "LifestyleApplication", "operatingSystem": "Web", "inLanguage": "ko-KR", "image": "https://saju.mypawstory.com/img/og-share.jpg", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}</script>
-<link rel="stylesheet" href="css/common.css?v=20261225">
+<link rel="stylesheet" href="css/common.css?v=2026122905">
 <style>
   :root{--bg:#fff8ee;--card:#ffffff;--card2:#f7eddc;--text:#2b2220;--sub:#3f3631;--accent:#b4440f;--accent2:#d9822b;--line:#e3d2b8;--good:#1f8a55;--mid:#2f6fb8;--low:#c4452f}
   *{box-sizing:border-box}
@@ -232,14 +234,13 @@
   .chips7 a{grid-column:span 3;display:flex;align-items:center;justify-content:center;text-align:center;min-height:56px;padding:4px 4px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--text);font-size:18px;font-weight:700;line-height:1.25;text-decoration:none;word-break:keep-all}
   .chips7 a:nth-child(n+5){grid-column:span 4}
   .chips7 a.on{background:var(--accent);border-color:var(--accent);color:#fff}
-  .progwrap{position:sticky;top:calc(var(--hdrH,60px) + var(--cpbH,0px));z-index:20;margin:0 -16px 12px}
+  .progwrap{position:sticky;top:var(--cpbH,0px);z-index:20;margin:0 -16px 12px}
   .prog{height:10px;background:var(--card2);border-bottom:1px solid var(--line)}
   .prog i{display:block;height:100%;width:0;background:var(--accent)}
   .actbar{position:fixed;left:0;right:0;z-index:24;bottom:calc(64px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 12px;background:var(--bg);border-top:1px solid var(--line)}
   .actbar .btn{margin:0;min-height:56px;font-size:19px;padding:8px}
   .sumline{font-size:20px;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:0 0 8px}
   .redo{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:4px 12px;border-radius:12px;border:2px solid var(--accent);background:#fff;color:var(--accent)!important;font-size:17px!important;font-weight:700;text-decoration:none!important;white-space:nowrap}
-  .goyear{display:flex;align-items:center;justify-content:center;text-decoration:none;min-height:60px;margin:0 0 14px;font-size:20px}
   .ybtn{display:flex;align-items:center;justify-content:center;text-align:center;min-height:60px;margin:12px 0 0;padding:8px 12px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--text);font-size:19px;font-weight:700;text-decoration:none}
   /* ===== 생년월일 단계 ===== */
   .step{border:2px solid var(--line);border-radius:16px;padding:14px;margin:0 0 14px;background:#fff;scroll-margin-top:84px}
@@ -268,9 +269,6 @@
   .pgrid button.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .pgrid .ph{grid-column:1/-1;font-size:17px;font-weight:700;color:var(--sub);margin:8px 0 0}
   .pgrid .ph:first-child{margin-top:0}
-  .actbar.three{grid-template-columns:1fr 1.3fr 1fr;gap:6px}
-  .actbar.three .btn{font-size:17px;padding:6px 4px;line-height:1.25}
-  .actbar.three #aSpeak{background:#fff;border:2px solid var(--accent);color:var(--accent)}
   .plist{display:grid;gap:8px;margin:10px 0 4px}
   .plist a{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:66px;padding:8px 14px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--text);text-decoration:none}
   .plist a b{font-size:21px;line-height:1.3}
@@ -283,13 +281,33 @@
   .bmsg p:empty,.bmsg div:empty{display:none}
   body.has-birth{padding-bottom:calc(270px + env(safe-area-inset-bottom))}
   body.has-act{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
-  html{scroll-padding-bottom:200px}
+  html{scroll-padding-bottom:96px}
   .actbar,.bnav{box-shadow:0 -8px 14px -6px rgba(90,60,20,.22)}
   body.kb .bnav{display:none}
   body.kb .actbar{bottom:0}
   .endbtn{display:flex;align-items:center;justify-content:center;min-height:68px;margin:16px 0 0;font-size:22px;font-family:inherit}
   .tj-code{font-size:16px;color:var(--sub)}
   .tj-flow{display:inline-block;border-radius:999px;padding:2px 12px;background:var(--card2);color:var(--accent);font-weight:700;font-size:16px;margin-left:6px}
+
+  /* 읽는 동안 아래 메뉴 숨김 */
+  .bnav{transition:transform .25s ease}
+  body.nav-off .bnav{transform:translateY(110%)}
+  @media (prefers-reduced-motion:reduce){.bnav{transition:none}.sharebtn{animation:none!important}}
+  /* 메뉴가 5칸이 돼도 '오늘 운세', '더보기'가 두 줄로 꺾이지 않게: 글자 길이만큼 칸을 나눠요 */
+  .bnav.five{display:flex}
+  .bnav.five a,.bnav.five button{flex:1 1 auto;white-space:nowrap;padding:4px 0;font-size:clamp(14px,4.4vw,17px)}
+  .bnav.five button{gap:3px}
+  .bnav.five button .bars{font-size:1.1em}
+  /* 공유하기: '다른 풀이 보기'와 같은 모양·크기, 금색에 살짝 커졌다 작아져요 */
+  .sharebtn{gap:10px;border:3px solid #8a4b08;background:linear-gradient(180deg,#ffe08a,#f2b632 55%,#dc9720);color:#3a1604;font-weight:800;animation:sharepulse 1.8s ease-in-out infinite}
+  .sharebtn+.pagesbtn{margin-top:14px}
+  .sharebtn:hover{animation:none;transform:scale(1.03)}
+  .sharebtn:active{animation:none;transform:scale(.97)}
+  @keyframes sharepulse{0%,100%{transform:scale(1);box-shadow:0 3px 10px rgba(138,75,8,.3),0 0 0 0 rgba(242,182,50,.7)}50%{transform:scale(1.03);box-shadow:0 5px 14px rgba(138,75,8,.35),0 0 0 9px rgba(242,182,50,0)}}
+  .sharebtn svg{width:1.2em;height:1.2em;flex:none}
+  .endnote{margin:20px 0 0;font-size:16px;line-height:1.5;text-align:center;word-break:keep-all}
+  .pfoot{margin-top:72px}
+
 
   /* 공유 시트 */
   .sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
@@ -329,9 +347,8 @@
 </style>
 </head>
 <body class="has-bnav">
-<div class="cpbar" id="cpBar" role="note" aria-label="이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."><div class="cpbar-track" aria-hidden="true"><span>이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</span><span>이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</span><span>이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</span><span>이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</span></div></div>
+<div class="cpbar" role="note">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</div>
 <header class="top">
-  <a class="logo" href="#/">2027 운세</a>
   <div class="fsbar"><span>글자</span><button data-z="1">보통</button><button data-z="1.2">크게</button><button data-z="1.4">아주 크게</button></div>
 </header>
 
@@ -404,7 +421,8 @@
     <div class="sumline"><span id="sumText"></span><a class="redo" href="#/birth">처음부터 다시 입력하기</a></div>
     <div class="tiles" id="tiles"></div>
     <a class="ybtn" id="ytBtn" href="https://www.youtube.com/channel/UCvUCBeLi0O4fSImwM7EGvpQ" target="_blank" rel="noopener">지혜샘 유튜브에서 건강 영상 보기</a>
-    <button class="btn endbtn" type="button">다른 풀이 보기</button>
+    <button class="btn endbtn sharebtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>공유하기</button>
+    <button class="btn endbtn pagesbtn" type="button">다른 풀이 보기</button>
   </section>
 
   <!-- 답지 -->
@@ -418,13 +436,13 @@
     <div id="t6" class="hidden"></div>
     <div id="t4" class="hidden"></div>
     <div id="t5" class="hidden"></div>
-    <p class="note">※ 이 풀이는 사주의 기본 원리(일간과 오행, 십성, 합충)와 토정비결 작괘법을 단순화해 만든 재미용 콘텐츠예요. 월주는 절기 날짜를 근사해 계산하고, 절기 당일 출생이나 자시(23:30 전후) 출생은 오차가 있을 수 있어요. 의학·법률·투자 판단의 근거로 쓸 수 없어요.</p>
-    <button class="btn endbtn" type="button">다른 풀이 보기</button>
+    <button class="btn endbtn sharebtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>공유하기</button>
+    <button class="btn endbtn pagesbtn" type="button">다른 풀이 보기</button>
+    <p class="note endnote">재미로 가볍게 봐 주세요.</p>
   </section>
 
   <!-- 오늘 운세 -->
   <section class="view" id="v-today">
-    <a class="btn ghost goyear" href="#/year">내 2027 신년운세·토정비결 보기 ›</a>
     <div class="card today">
       <h2 class="tdh"><b id="todayDate"></b> 오늘의 운세</h2>
       <p class="tcap">출생연도</p>
@@ -432,7 +450,9 @@
     </div>
     <div id="dailyBox" class="hidden">
       <div class="card today" id="dailyOut"></div>
+      <div id="todayCp"></div>
       <div class="card today" id="lottoOut"></div>
+      <button class="btn endbtn sharebtn" style="margin-bottom:16px" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg>공유하기</button>
     </div>
     <a class="dstrip" href="#/dream"><b>어젯밤 그 꿈, 무슨 뜻일까요?</b><em>혹시 좋은 징조일지도 몰라요</em><span>내 꿈 풀이 보러 가기 ›</span></a>
   </section>
@@ -449,11 +469,13 @@
 </main>
 <footer class="pfoot"><a href="/privacy.html">개인정보처리방침</a></footer>
 
-<!-- 답지·오늘 운세 아래 고정 버튼 -->
-<div class="actbar hidden" id="actbar">
+<!-- 더보기 메뉴 (아래 탭 줄의 ☰ 더보기로 펼침) -->
+<div class="moremenu hidden" id="moreMenu" role="menu" aria-label="더보기">
+  <h3>더보기</h3>
   <button class="btn" id="aSpeak" type="button">소리로 듣기</button>
   <button class="btn hidden" id="aHome" type="button">처음으로 가기</button>
   <button class="btn ghost" id="aShare" type="button">결과 공유하기</button>
+  <button class="btn ghost" id="moreClose" type="button">닫기</button>
 </div>
 
 <!-- 생년월일 화면: 날짜가 맞으면 '운세 보기' (아래 고정) -->
@@ -465,6 +487,7 @@
   <a href="#/year" data-nav="year">신년운세</a>
   <a href="#/today" data-nav="today">오늘 운세</a>
   <a href="gunghap.html" data-nav="gunghap">궁합</a>
+  <button type="button" id="moreBtn" class="hidden" aria-expanded="false" aria-controls="moreMenu"><span class="bars" aria-hidden="true">☰</span>더보기</button>
 </nav>
 
 <!-- 다른 풀이 보기 시트 -->
@@ -492,10 +515,11 @@
 <input type="hidden" id="shareText">
 <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
 
-<script src="js/tojeong-data.js?v=20261225"></script>
-<script src="js/tojeong.js?v=20261225"></script>
-<script src="js/saju.js?v=20261225"></script>
-<script src="js/gatefx.js?v=20261225"></script>
-<script src="js/app.js?v=20261225"></script>
+<script src="js/tojeong-data.js?v=2026122905"></script>
+<script src="js/tojeong.js?v=2026122905"></script>
+<script src="js/cp.js?v=2026122905"></script>
+<script src="js/saju.js?v=2026122905"></script>
+<script src="js/gatefx.js?v=2026122905"></script>
+<script src="js/app.js?v=2026122905"></script>
 </body>
 </html>

@@ -72,9 +72,6 @@ function setZoom(z){
 document.querySelectorAll(".fsbar button").forEach(b => b.addEventListener("click", () => setZoom(b.dataset.z)));
 
 function layout(){
-  const hdr = document.querySelector(".top").getBoundingClientRect().height;
-  const pw = $("progWrap");
-  if (pw) pw.style.top = (hdr / Z) + "px";
   fitTiles();
 }
 function fitTiles(){
@@ -149,6 +146,7 @@ function renderTojeong(r){
     </div>
     <div class="card"><h3>2027년 한 해 운세</h3><p>${G.y}</p></div>
     <div class="card"><h3>달마다 보는 운세 (음력)</h3>${G.m.map((t,i)=>`<div class="month"><div class="mh"><b>${MONTH_NAMES[i]}</b></div><p>${t}</p></div>`).join("")}</div>
+    ${cpCard("tojeong")}
     ${how}` : `
     <div class="card hero"><h2>${T.code}괘</h2><p>이 괘의 풀이는 아직 준비 중이에요.</p></div>${how}`;
 }
@@ -180,29 +178,38 @@ function renderTiles(r){
 
 /* ---------- 화면 전환 ---------- */
 const VIEWS = ["v-gate","v-birth","v-load","v-result","v-answer","v-today","v-dream"];
-function show(id){ VIEWS.forEach(v => $(v).classList.toggle("on", v === id)); }
+function show(id){
+  VIEWS.forEach(v => $(v).classList.toggle("on", v === id));
+  /* 맨 위 줄(글자 크기)은 첫 화면(대문)과 두 번째 화면(생년월일)까지만 보여 줘요 */
+  document.querySelector(".top").classList.toggle("hidden", id !== "v-gate" && id !== "v-birth");
+}
 function setNav(k){ document.querySelectorAll("#bnav a").forEach(a => a.classList.toggle("on", a.dataset.nav === k)); }
 function syncBars(){
-  document.body.classList.toggle("has-act", !$("actbar").classList.contains("hidden") || !$("birthBar").classList.contains("hidden"));
+  document.body.classList.toggle("has-act", !$("birthBar").classList.contains("hidden"));
+}
+function closeMore(){
+  $("moreMenu").classList.add("hidden");
+  $("moreBtn").setAttribute("aria-expanded", "false");
 }
 function setAct(on, mode){
-  $("actbar").classList.toggle("hidden", !on);
-  $("actbar").classList.toggle("three", mode === "answer");
-  $("aHome").classList.toggle("hidden", mode !== "answer");
-  $("aShare").textContent = mode === "answer" ? "공유하기" : "결과 공유하기";   // 버튼 3개가 한 줄에 들어가게 줄임
+  /* 소리 듣기·처음으로·공유는 별도 줄 대신 아래 탭 줄의 ☰ 더보기 메뉴로 */
+  $("moreBtn").classList.toggle("hidden", !on);
+  $("bnav").classList.toggle("five", !!on);
+  if (!on) closeMore();
+  $("aHome").classList.toggle("hidden", !on);
+  $("aShare").textContent = mode === "answer" ? "공유하기" : "결과 공유하기";
   syncBars();
 }
+$("moreBtn").addEventListener("click", () => {
+  const open = $("moreMenu").classList.toggle("hidden") === false;
+  $("moreBtn").setAttribute("aria-expanded", open ? "true" : "false");
+});
+$("moreClose").addEventListener("click", closeMore);
 function setBirthBar(on){ $("birthBar").classList.toggle("hidden", !on); document.body.classList.toggle("has-birth", !!on); syncBars(); }
 function closeSheet(id){ $(id).classList.add("hidden"); }
-let actMode = "";   // "answer" | "today"
+let actMode = "";   // "answer" | "today" | "result"
 let curPage = "";
 
-/* 쿠팡 링크가 화면에 보일 때만 맨 위 공정위 문구 띠(body.has-cp)를 켜고, 헤더 높이를 아래 고정 줄(진행 막대)에 알려 줘요 */
-function syncCpBar(){
-  document.body.classList.toggle("has-cp", [...document.querySelectorAll("a[data-cp]")].some(a => a.offsetParent));
-  document.documentElement.style.setProperty("--hdrH", document.querySelector(".top").offsetHeight + "px");
-}
-window.addEventListener("resize", syncCpBar);
 function route(){
   stopSpeak();
   document.body.classList.remove("has-cp");
@@ -223,7 +230,7 @@ function route(){
   }
   else if (h === "/result"){
     if (!compute(inp)) return location.replace("#/birth");
-    show("v-result"); setNav("year"); curPage = "";
+    show("v-result"); setNav("year"); curPage = ""; actMode = "result";
   }
   else if (h.indexOf("/r/") === 0){
     const k = h.slice(3), pg = PAGES.find(p => p[0] === k);
@@ -233,7 +240,7 @@ function route(){
     PAGES.forEach(p => $(p[1]).classList.toggle("hidden", p[0] !== k));
     $("chips7").innerHTML = PAGES.map(p => `<a href="#/r/${p[0]}"${p[0]===k?' class="on" aria-current="page"':''}>${p[0]==="tojeong"?"토정비결":p[2]}</a>`).join("");
     setAct(true, "answer"); actMode = "answer"; curPage = k;
-    fillAds(); syncCpBar();
+    syncCpBar();
   }
   else if (h === "/today"){
     const q = new URLSearchParams(location.hash.split("?")[1] || ""), a = TTI_SLUG.indexOf(q.get("tti"));
@@ -245,7 +252,7 @@ function route(){
   else return location.replace("#/");
   window.scrollTo(0,0);
   if (h === "/birth/more") $("st3").scrollIntoView({block:"start"});
-  layout(); progress();
+  layout(); progress(); resetBars();
 }
 window.addEventListener("hashchange", route);
 
@@ -469,7 +476,8 @@ function showDaily(a, b){
     <p style="margin:8px 0 0">재미로 보는 번호예요.</p>
     <p class="hint" style="margin-top:2px">${useBirth ? "생년월일" : ANIMALS[a]+"띠"} 기준이고, 오늘 하루 동안 같은 번호가 나와요.</p>`;
   $("dailyBox").classList.remove("hidden");
-  setAct(true, "today"); actMode = "today";
+  $("todayCp").innerHTML = cpCard("today"); syncCpBar();
+  setAct(true, "today"); actMode = "today"; resetBars();
 }
 
 /* ---------- 꿈 검색 ---------- */
@@ -500,7 +508,7 @@ function shareInfo(){
     const {a, f, nums} = lastDaily;
     return {title:"오늘의 운세", url:`${SITE_URL}?from=share#/today?tti=${TTI_SLUG[a]}`, text:`[${f.m}월 ${f.d}일 ${ANIMALS[a]}띠 오늘의 운세] 오늘의 기운 ${f.stars}/5 · ${f.line} 행운의 숫자 ${f.nums.join(", ")} · 행운의 색 ${f.color} · 조심할 것: ${f.care} · 오늘의 행운 번호 ${nums.join(" ")}`};
   }
-  const p = visibleAnswer();
+  const p = actMode === "answer" ? visibleAnswer() : null;
   if (p && p[0] === "tojeong" && R){
     const G = (window.TOJEONG || {})[R.tj.code];
     return {title:"2027 토정비결", url:ttiShareUrl(R.yb), text:`[2027 토정비결] ${ANIMALS[R.yb]}띠 ${R.tj.code}괘${G ? " · " + G.t : ""}`};
@@ -514,12 +522,12 @@ $("aSpeak").addEventListener("click", () => {
     const {a, f, nums} = lastDaily;
     speakText(`${ANIMALS[a]}띠 오늘의 운세. ${f.m}월 ${f.d}일. ${f.line} 행운의 숫자는 ${f.nums.join(", ")}. 행운의 색은 ${f.color}. 오늘 조심할 것은 ${f.care}. 오늘의 행운 번호는 ${nums.join(", ")}. 재미로 보는 번호예요.`, $("aSpeak"));
   } else {
-    const p = visibleAnswer(); if (p) speakText($(p[1]).innerText, $("aSpeak"));
+    const p = visibleAnswer(); if (p) speakText([...$(p[1]).children].filter(e => !e.classList.contains("cpbox")).map(e => e.innerText).join("\n"), $("aSpeak"));   // 쿠팡 카드는 읽지 않음
   }
 });
-$("aShare").addEventListener("click", () => {
-  $("shareSheet").classList.remove("hidden");
-});
+function openShare(){ closeMore(); $("shareSheet").classList.remove("hidden"); }
+$("aShare").addEventListener("click", openShare);
+document.querySelectorAll(".sharebtn").forEach(b => b.addEventListener("click", openShare));
 $("shareSheet").addEventListener("click", e => { if (e.target.id === "shareSheet") closeSheet("shareSheet"); });
 $("sClose").addEventListener("click", () => closeSheet("shareSheet"));
 $("sKakao").addEventListener("click", () => { const s = shareInfo(); closeSheet("shareSheet"); shareResult(s.title, s.text, s.url); });
@@ -548,8 +556,8 @@ function openPages(){
   }).join("");
   $("pageSheet").classList.remove("hidden");
 }
-document.querySelectorAll(".endbtn").forEach(b => b.addEventListener("click", openPages));
-$("aHome").addEventListener("click", () => { location.hash = "#/"; });
+document.querySelectorAll(".pagesbtn").forEach(b => b.addEventListener("click", openPages));
+$("aHome").addEventListener("click", () => { closeMore(); location.hash = "#/"; });
 $("plist").addEventListener("click", e => { if (e.target.closest("a")) closeSheet("pageSheet"); });
 $("pClose").addEventListener("click", () => closeSheet("pageSheet"));
 $("pageSheet").addEventListener("click", e => { if (e.target.id === "pageSheet") closeSheet("pageSheet"); });
@@ -561,6 +569,23 @@ function progress(){
   $("progBar").style.width = (max > 0 ? Math.min(100, window.scrollY / max * 100) : 100) + "%";
 }
 window.addEventListener("scroll", progress, {passive:true});
+
+/* ---------- 읽는 동안 아래 메뉴 숨기기 ----------
+   내리면 메뉴가 숨고, 살짝 올리거나 끝에 닿으면 다시 나와요. */
+let lastY = 0;
+function hideNav(on){ document.body.classList.toggle("nav-off", on); }
+function atEnd(){ return document.documentElement.scrollHeight - window.innerHeight - window.scrollY < 60; }
+function resetBars(){ hideNav(false); lastY = window.scrollY; }
+function onScrollBars(){
+  const y = window.scrollY;
+  if (!actMode || atEnd() || y < 80) { hideNav(false); lastY = y; return; }
+  if (Math.abs(y - lastY) < 12) return;
+  if (y > lastY) closeMore();
+  hideNav(y > lastY);
+  lastY = y;
+}
+window.addEventListener("scroll", onScrollBars, {passive:true});
+$("bnav").addEventListener("focusin", () => hideNav(false));
 
 /* 숫자 입력 중에는 하단 메뉴를 숨겨 '다음' 버튼이 키보드 바로 위에 보이게 */
 const DATE_IDS = ["fy","fm","fd"];

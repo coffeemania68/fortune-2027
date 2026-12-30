@@ -3,7 +3,6 @@
 const APP_URL  = "https://dream.mypawstory.com";       // 꿈해몽 앱
 const BLOG_URL = "https://dream.mypawstory.com/blog/";  // 꿈해몽 블로그
 const SITE_URL = "https://saju.mypawstory.com/";                  // 공유 링크 주소
-const COUPANG_LINK = "https://link.coupang.com/a/jJW777TvC9";    // 쿠팡 파트너스 링크(달력). 가격은 카드에 적지 않아요.
 /* ================================== */
 
 const STEMS = ["갑","을","병","정","무","기","경","신","임","계"];
@@ -237,39 +236,6 @@ const DREAM_Q = [
  ["상사","새 집","시험","옷","물"]
 ];
 const HOT_DREAMS = [["죽는 꿈","죽는"],["이빨 빠지는 꿈","이빨"],["쫓기는 꿈","쫓기는"],["떨어지는 꿈","떨어지는"],["돈 꿈","돈"],["돌아가신 분 꿈","죽은 사람"]];
-/* 광고 자리 + 쿠팡 카드. 입력칸·버튼 바로 옆에는 두지 않도록 위아래 간격을 충분히 둡니다. */
-const AD_BLOCK = `
-    <div class="adzone" aria-label="광고 자리">
-      <p class="adlbl">광고</p>
-      <div class="adslot">
-        <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-7488656479974609" data-ad-slot="4452913457" data-ad-format="auto" data-full-width-responsive="true"></ins>
-      </div>
-    </div>
-    <div class="cpcard">
-      <b>음력까지 크게 보이는 2027 벽걸이 달력</b>
-      <p>좋은 날, 제사 날, 병원 가는 날까지 한눈에 적어두세요</p>
-      <a class="cpbtn" id="cpLink" href="${COUPANG_LINK}" target="_blank" rel="sponsored noopener" data-cp="calendar2027">달력 보러 가기</a>
-    </div>`;
-document.addEventListener("click", e => {
-  const a = e.target.closest && e.target.closest("a[data-cp]");
-  if (a && typeof gtag === "function") gtag("event", "coupang_click", {item: a.dataset.cp, page_path: location.pathname + location.hash});
-});
-/* 광고 단위(saju-result)를 화면에 보이는 자리마다 딱 한 번만 요청합니다.
-   - 숨겨진 탭(너비 0)에서는 요청하지 않고, 보일 때 요청해요.
-   - 같은 <ins>에는 두 번 요청하지 않아요(data-ad-pushed). 탭을 다시 열어 내용을 새로 그리면 새 <ins>라 다시 한 번 요청해요.
-   - 광고가 안 채워지거나(unfilled) 6초 안에 응답이 없으면(광고 차단 등) 자리를 접어요. 나중에 채워지면 다시 펼쳐요. */
-function fillAds(){
-  document.querySelectorAll("ins.adsbygoogle").forEach(ins => {
-    if (ins.dataset.adPushed || !ins.offsetWidth) return;
-    ins.dataset.adPushed = "1";
-    const zone = ins.closest(".adzone");
-    const off = v => { if (zone) zone.classList.toggle("adzone-off", v); };
-    const sync = () => { const st = ins.getAttribute("data-ad-status"); if (st === "unfilled") off(true); else if (st === "filled") off(false); };
-    new MutationObserver(sync).observe(ins, {attributes: true, attributeFilter: ["data-ad-status"]});
-    setTimeout(() => { if (!ins.getAttribute("data-ad-status")) off(true); }, 6000);
-    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch(e) { off(true); }
-  });
-}
 const DREAM_STRIP = `<a class="dstrip" href="#/dream"><b>어젯밤 그 꿈, 무슨 뜻일까요?</b><em>혹시 좋은 징조일지도 몰라요</em><span>내 꿈 풀이 보러 가기 ›</span></a>`;
 const DAEUN_TXT = [
  "자립의 10년이에요. 내 일과 내 자리를 스스로 세우는 시기예요.",
@@ -454,8 +420,8 @@ function render(r){
       <p><b>띠(${BR[r.yb]}) · 바깥 활동과 사회운</b><br>${REL_TXT[r.relYear].replace("{S}","내 띠")}</p>
     </div>
     ${sanjaeTxt}
+    ${cpCard("total", r.yb)}
     <div class="card"><h3>올해의 한 줄 조언</h3><p style="font-size:18px;margin:0">${f.advice}</p></div>
-    ${AD_BLOCK}
     ${DREAM_STRIP}`;
 
   const secs = [["총운",f.total+" "+DM_YEAR[r.ds]+" "+STR_TXT[r.strong?1:0][r.g]],["재물운",f.money+" "+SIP_MONEY[r.sip]+" 노후 자금과 보험, 연금도 이번 기회에 점검해 보세요."],["애정운",f.love+(r.gd?" "+LOVE_G[r.gd][r.g]:"")],["직장·학업운",f.work+" "+SIP_WORK[r.sip]],["건강운",f.health+" "+EL_HEALTH[r.dmEl]+" 40대 이후에는 혈압, 혈당, 관절, 눈 건강 정기검진을 올해 일정에 넣어 두세요."]];
@@ -469,6 +435,7 @@ function render(r){
         <div><small>새 시작·사업</small><b>${r.timing.start}</b></div>
       </div>
     </div>
+    ${cpCard("fields")}
     <div class="card"><h3>올해 이렇게 하세요</h3>
       <div class="two">
         <div class="ok"><b>하면 좋은 일</b><ul class="chk">${f.todo.map(t=>`<li>${t}</li>`).join("")}</ul></div>
@@ -489,7 +456,8 @@ function render(r){
         <div><small>조심할 달</small><b>${r.worst.map(m=>m.label).join(", ")}</b></div>
       </div>
       <p class="hint" style="margin-top:10px">월은 절기 기준이라 양력 월과 4~8일 정도 차이가 날 수 있어요.</p>
-    </div>`;
+    </div>
+    ${cpCard("monthly")}`;
 
   const max = Math.max(...r.cnt, 1);
   const elBars = r.cnt.map((c,i)=>`<div class="el-row"><span class="el${i}">${EL[i]}</span><div class="bar"><i style="width:${Math.round(c/max*100)}%"></i></div><span>${c}</span></div>`).join("");
@@ -511,6 +479,7 @@ function render(r){
         <div style="grid-column:1/-1"><small>행운 아이템</small>${L.item}</div>
       </div>
     </div>
+    ${cpCard("lucky")}
     <div class="card"><h3>올해 나를 도울 귀인 띠</h3><p>${r.helpers.join(", ")}</p><p class="hint">같은 삼합 띠와 육합 띠예요. 이 띠의 사람과 함께하면 일이 부드럽게 풀려요.</p></div>`;
 
   $("t5").innerHTML = `
@@ -528,11 +497,11 @@ function render(r){
       </div>
       <h3 style="margin-top:6px">많이 찾는 꿈</h3>
       <div class="chips">${HOT_DREAMS.filter(([,q])=>dreamHref(q)).map(([n,q])=>`<a href="${dreamHref(q)}" target="_blank" rel="noopener">${n}<span>무슨 뜻일까요? ›</span></a>`).join("")}</div>
-      ${AD_BLOCK}
       <div class="links">
         <a class="app" href="#/dream">어젯밤 꿈 해몽하기</a>
       </div>
-    </div>`;
+    </div>
+    ${cpCard("dream")}`;
 
   if (!r.daeun){
     $("t6").innerHTML = `<div class="card"><h3>10년 흐름(대운)</h3><p>대운은 성별에 따라 흐르는 방향이 달라서, 성별을 선택해야 볼 수 있어요.</p><a class="btn" href="#/birth/more">성별 선택하러 가기</a></div>`;
@@ -549,7 +518,8 @@ function render(r){
       </div>
       <div class="card"><h3>평생 대운 흐름</h3>${D.list.map(row).join("")}
         <p class="hint" style="margin-top:10px">절기 날짜를 근사해 계산해서 시작 나이가 1년 정도 차이 날 수 있어요.</p>
-      </div>`;
+      </div>
+      ${cpCard("daeun")}`;
   }
 
   $("shareText").value = `${ANIMALS[r.yb]}띠 ${STEMS[r.ds]}${BR[r.db]}일주 2027년 운세 ${r.totalScore}점 · ${f.title}`;

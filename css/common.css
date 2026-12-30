@@ -1,7 +1,6 @@
 /* 모든 페이지 공통: 위 머리줄(글자 크기), 아래 고정 메뉴, 붙은 버튼, 스위치, 알림
    색은 각 페이지에 이미 있는 변수(--accent, --line, --card2, --sub, --bg)만 씁니다. */
-.top{position:sticky;top:var(--cpbH,0px);z-index:30;display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg);border-bottom:2px solid var(--line)}
-.top .logo{font-size:18px;font-weight:800;color:var(--accent);text-decoration:none;white-space:nowrap;padding:6px 2px}
+.top{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg);border-bottom:2px solid var(--line)}
 .top .fsbar{flex:1;display:flex;align-items:center;gap:6px;margin:0;font-size:16px;font-weight:700;color:var(--sub)}
 .top .fsbar span{white-space:nowrap}
 .top .fsbar button{flex:1;min-height:54px;padding:4px 6px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--text);font-size:18px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap}
@@ -10,7 +9,15 @@
 .bnav{box-shadow:0 -8px 14px -6px rgba(90,60,20,.22);position:fixed;left:0;right:0;bottom:0;z-index:24;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .bnav a{display:flex;align-items:center;justify-content:center;min-height:64px;padding:4px 2px;text-align:center;text-decoration:none;color:var(--sub);font-size:17px;font-weight:700;line-height:1.25}
 .bnav a.on{color:var(--accent);background:var(--card2)}
-body.has-bnav{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+body.has-bnav{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+.bnav.five{grid-template-columns:repeat(5,1fr)}
+.bnav button{display:flex;align-items:center;justify-content:center;gap:4px;min-height:64px;padding:4px 2px;text-align:center;background:none;border:0;color:var(--sub);font-size:17px;font-weight:700;line-height:1.25;font-family:inherit;cursor:pointer}
+.bnav button .bars{font-size:20px;line-height:1}
+.bnav button[aria-expanded="true"]{color:var(--accent);background:var(--card2)}
+/* 더보기 메뉴: 아래 탭 줄 위로 펼쳐지는 큰 버튼 목록 */
+.moremenu{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:25;background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 -8px 24px rgba(90,60,20,.25);display:grid;gap:10px}
+.moremenu h3{margin:0 0 2px;font-size:20px;color:var(--text)}
+.moremenu .btn{margin:0;min-height:64px;font-size:21px;font-weight:700}
 
 .seg{display:flex;border:2px solid var(--accent);border-radius:14px;overflow:hidden}
 .seg button{flex:1;min-height:60px;border:0;border-left:2px solid var(--accent);background:#fff;color:var(--accent);font-size:20px;font-weight:700;font-family:inherit;cursor:pointer;padding:6px}
@@ -23,7 +30,7 @@ body.has-bnav{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .switch[aria-checked="true"]{background:var(--accent);border-color:var(--accent)}
 .switch[aria-checked="true"] i{left:33px}
 
-.toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:60;max-width:90%;background:var(--text,#2b2220);color:#fff;border-radius:999px;padding:12px 20px;font-size:17px;text-align:center}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:60;max-width:90%;background:var(--text,#2b2220);color:#fff;border-radius:999px;padding:12px 20px;font-size:17px;text-align:center}
 .hidden{display:none!important}
 
 /* 큰 토글 2개 (양력/음력) */
@@ -31,31 +38,20 @@ body.has-bnav{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .gnote{background:#fff1dc;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0 0;font-size:18px;line-height:1.6;color:var(--text)}
 .lab{font-size:19px;font-weight:700;margin:16px 0 8px;color:var(--text)}
 
-/* 광고 자리 · 쿠팡 카드 · 푸터 */
-.adzone{margin:32px 0 16px}
-.adlbl{margin:0 0 4px;font-size:14px;color:var(--sub);text-align:center}
-.adslot{min-height:280px;border-radius:12px;background:rgba(0,0,0,.02)}
-.adzone.adzone-off{display:none}
-.adslot ins.adsbygoogle[data-ad-status="unfilled"]{display:none!important}
-.cpcard{margin:16px 0 32px;padding:16px;border:1px solid var(--line);border-radius:14px;background:#fff;text-align:center}
-.cpcard b{display:block;font-size:20px;line-height:1.4;color:var(--text);word-break:keep-all}
-.cpcard p{margin:6px 0 12px;font-size:18px;line-height:1.5;color:var(--text);word-break:keep-all}
-.cpbtn{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:14px;background:var(--accent);color:#fff;font-size:20px;font-weight:700;text-decoration:none}
+/* 쿠팡 카드 · 푸터 */
+.cpbox{margin:24px 0}
+.cplink{display:block;padding:16px;border:1px solid var(--line);border-radius:18px;background:#fff;color:var(--text);text-decoration:none;word-break:keep-all}
+.cplink:active{background:#f7f2ea}
+.cpsay{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:1.5;font-weight:500;color:var(--text);text-wrap:pretty}
+.cpcard{display:block;margin-top:10px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.cpimg{display:block;width:100%;height:auto;aspect-ratio:1.91/1;object-fit:contain;background:#fff;border-bottom:1px solid var(--line)}
+.cptxt{display:block;padding:10px 12px}
+.cptxt small{display:block;font-size:13px;line-height:1.4;color:#8a817a}
+.cptxt b{display:block;margin-top:2px;font-size:17px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pfoot{margin:24px 0 8px;text-align:center;font-size:16px}
 .pfoot a{color:var(--sub);text-decoration:underline;display:inline-block;padding:10px 12px}
 
-/* 쿠팡 공정위 문구 띠: 화면 맨 위, 헤더 위. 쿠팡 링크가 보이는 화면에서만 켜지고(body.has-cp), 글자 크기 설정과 상관없이 고정 크기 */
-.cpbar{position:sticky;top:0;z-index:40;height:0;overflow:hidden;background:#7a4a1c;color:#fff;font-size:13px;line-height:30px;white-space:nowrap}
-body.has-cp{--cpbH:30px}
-body.has-cp .cpbar{height:30px}
-.cpbar-track{display:flex;width:max-content;animation:cpflow 20s linear infinite}
-.cpbar-track span{flex:none;min-width:100vw;padding-right:48px;box-sizing:border-box}
-@keyframes cpflow{from{transform:translateX(0)}to{transform:translateX(-25%)}}
-@media (prefers-reduced-motion:reduce){
-  /* 움직임 줄이기 설정: 흐르지 않고 고정된 글자(최대 두 줄)로 보여 줘요 */
-  body.has-cp{--cpbH:44px}
-  body.has-cp .cpbar{height:44px;white-space:normal;text-align:center;line-height:1.35;display:flex;align-items:center;justify-content:center;padding:0 10px;box-sizing:border-box}
-  .cpbar-track{animation:none;width:auto;display:block}
-  .cpbar-track span{display:none;min-width:0;padding:0}
-  .cpbar-track span:first-child{display:block}
-}
+/* 쿠팡 안내 띠: 화면 맨 위, 쿠팡 파트너스 전체 문구를 잘리지 않게 두 줄로. 쿠팡 링크가 보이는 화면에서만 켜져요. 카드 아래 문구는 따로 두지 않아요 */
+.cpbar{position:sticky;top:0;z-index:40;height:0;overflow:hidden;box-sizing:border-box;display:flex;align-items:center;justify-content:center;padding:0 12px;background:#7a4a1c;color:#fff;font-size:12.5px;line-height:17px;text-align:center;word-break:keep-all;text-wrap:balance}
+body.has-cp{--cpbH:42px}
+body.has-cp .cpbar{height:42px}
