@@ -88,11 +88,12 @@ window.addEventListener("resize", layout);
 
 /* ---------- 입력 상태 ---------- */
 // cal: S 양력 / L 음력, leap: 윤달, ymd: 8자리, hb: 시(-1 모름), gd: ""|M|F
-const S = Object.assign({cal:"", leap:false, ymd:"", hb:-1, gd:""}, ls.get("birth") || {}, ss.get("input") || {});
+const S = Object.assign({cal:"", leap:false, ymd:"", hb:-1, gd:""}, BirthStore.load() || {}, ss.get("input") || {});
 function currentInput(){ return S.ymd ? S : null; }
 function saveSession(){ ss.set("input", {cal:S.cal, leap:S.leap, ymd:S.ymd, hb:S.hb, gd:S.gd}); }
-function saveRemember(){ if ($("remember").checked && resolve(S).y) { ls.set("birth", {cal:S.cal, leap:S.leap, ymd:S.ymd}); } refreshForget(); }
-function refreshForget(){ $("forget").classList.toggle("hidden", !ls.get("birth")); }
+/* 생년월일·시간·성별은 바꿀 때마다 이 기기(localStorage)에만 자동 저장해요. 서버로 보내지 않아요. */
+function saveRemember(){ if (resolve(S).y) BirthStore.save(S); refreshForget(); }
+function refreshForget(){ $("forget").classList.toggle("hidden", !BirthStore.load()); }
 
 const RES = {};
 function resolve(inp){
@@ -272,7 +273,6 @@ function fromYmd(){
 function fillBirth(){
   if (!F.y && !F.m && !F.d) fromYmd();
   $("fy").value = F.y; $("fm").value = F.m; $("fd").value = F.d;
-  $("remember").checked = !!ls.get("birth");
   refreshForget();
   paintMore();
   refreshBirth({scroll:false});
@@ -312,7 +312,7 @@ function refreshBirth(o){
   $("st3").classList.toggle("hidden", !ok);
   if (ok && !st3Open && o.scroll) { closePick(); $("st3").scrollIntoView({block:"start"}); }
   st3Open = ok;
-  if (ok){ saveSession(); if ($("remember").checked) saveRemember(); }
+  if (ok){ saveSession(); saveRemember(); }
   return ok;
 }
 
@@ -379,18 +379,15 @@ $("pickGrid").addEventListener("click", e => {
 document.querySelectorAll("#calSeg button").forEach(b => b.addEventListener("click", () => {
   S.cal = b.dataset.cal; if (S.cal !== "L") S.leap = false;
   refreshBirth({scroll:true});
-  if ($("remember").checked) saveRemember();
+  saveRemember();
 }));
 $("leap").addEventListener("click", () => {
   S.leap = !S.leap;
   refreshBirth({scroll:true});
-  if ($("remember").checked) saveRemember();
-});
-$("remember").addEventListener("change", () => {
-  if ($("remember").checked) saveRemember(); else { ls.del("birth"); refreshForget(); }
+  saveRemember();
 });
 $("forget").addEventListener("click", () => {
-  ls.del("birth"); $("remember").checked = false; refreshForget();
+  BirthStore.clear(); refreshForget();
   toast("이 휴대폰에 기억한 생년월일을 지웠어요.");
 });
 
@@ -407,8 +404,8 @@ document.querySelector(".redo").addEventListener("click", () => {
   const names = HOURS.map(t => { const [n, time] = t.split(" "); return [n, time.replace(/[()]/g,"")]; });
   $("hgrid").innerHTML = `<button type="button" class="wide" data-h="-1">모름</button>` +
     names.map(([n,t],i) => `<button type="button" data-h="${i}">${n}<small>${t}</small></button>`).join("");
-  $("hgrid").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { S.hb = +b.dataset.h; paintMore(); }));
-  document.querySelectorAll("#gdSeg button").forEach(b => b.addEventListener("click", () => { S.gd = b.dataset.gd; paintMore(); }));
+  $("hgrid").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { S.hb = +b.dataset.h; paintMore(); saveSession(); saveRemember(); }));
+  document.querySelectorAll("#gdSeg button").forEach(b => b.addEventListener("click", () => { S.gd = b.dataset.gd; paintMore(); saveSession(); saveRemember(); }));
 })();
 function paintMore(){
   $("hgrid").querySelectorAll("button").forEach(b => b.classList.toggle("on", +b.dataset.h === S.hb));
@@ -421,7 +418,7 @@ document.addEventListener("keydown", e => {
   else closePick();
 });
 function startLoading(){
-  saveSession();
+  saveSession(); saveRemember();
   show("v-load");
   setBirthBar(false);
   const msgs = ["사주 네 기둥을 세우는 중…","토정비결 괘를 뽑는 중…","2027년 정미년의 기운과 맞춰 보는 중…"];

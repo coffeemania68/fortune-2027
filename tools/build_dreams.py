@@ -151,6 +151,44 @@ def fetch_source():
     return tmp
 
 
+LANG_DIRS = ("ja", "es", "zh-tw")
+
+
+def build_lang_lists(src, today):
+    """언어별 꿈 글 목록 dreams-{ja,es,zh-tw}.json. 배포본의 {lang}/blog/search-index.json(공개된 글만)에서 만든다."""
+    for lang in LANG_DIRS:
+        idx = os.path.join(src, lang, "blog", "search-index.json")
+        if not os.path.isfile(idx):
+            print(f"dreams-{lang}.json: 배포본에 {lang}/blog/search-index.json 없음(아직 공개 전) - 건너뜀")
+            continue
+        data = json.loads(open(idx, encoding="utf8").read())
+        posts = []
+        for p in data.get("posts", []):
+            if p.get("date", "") > today:
+                continue
+            page = os.path.join(src, lang, "blog", p["slug"], "index.html")
+            desc = ""
+            if os.path.isfile(page):
+                m = DESC_RE.search(open(page, encoding="utf8").read())
+                desc = html.unescape(m.group(1)).strip() if m else ""
+            k = [w for w in p.get("keywords", []) if w]
+            if p.get("head") and p["head"] not in k:
+                k.append(p["head"])
+            posts.append({"slug": p["slug"], "title": p.get("title", ""), "url": f"https://dream.mypawstory.com/{lang}/blog/{p['slug']}/",
+                          "date": p.get("date", ""), "k": k, "d": desc})
+        posts.sort(key=lambda x: (x["date"], x["slug"]), reverse=True)
+        out = {"generated": today, "lang": lang, "count": len(posts), "posts": posts}
+        path = os.path.join(ROOT, f"dreams-{lang}.json")
+        new = json.dumps(out, ensure_ascii=False, indent=1) + "\n"
+        old = open(path, encoding="utf8").read() if os.path.exists(path) else ""
+        strip = lambda s: re.sub(r'"generated": "[^"]*"', "", s)
+        if strip(old) != strip(new):
+            open(path, "w", encoding="utf8").write(new)
+            print(f"dreams-{lang}.json 갱신: 글 {len(posts)}개")
+        else:
+            print(f"dreams-{lang}.json 변경 없음: 글 {len(posts)}개")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", help="dream-talisman-pages 폴더 경로 (없으면 내려받음)")
@@ -202,6 +240,7 @@ def main():
         print(f"dreams.json 갱신: 글 {len(posts)}개")
     else:
         print(f"변경 없음: 글 {len(posts)}개")
+    build_lang_lists(src, today)
     if skipped_future:
         print("예약(미래 날짜)이라 뺀 글:", ", ".join(skipped_future))
     if skipped_nodate:
