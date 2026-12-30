@@ -62,6 +62,15 @@
   .seg span{display:flex;align-items:center;justify-content:center;min-height:52px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--sub);font-size:17px;cursor:pointer}
   .seg input:checked+span{background:var(--accent);border-color:var(--accent);color:#fff}
   .seg input:focus-visible+span{outline:3px solid var(--accent2);outline-offset:2px}
+  .calseg{display:flex;border:2px solid var(--accent);border-radius:14px;overflow:hidden}
+  .calseg button{flex:1;min-height:56px;border:0;border-left:2px solid var(--accent);background:#fff;color:var(--accent);font-size:20px;font-weight:700;font-family:inherit;cursor:pointer;padding:6px}
+  .calseg button:first-child{border-left:0}
+  .calseg button.on{background:var(--accent);color:#fff}
+  .switchrow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;margin-top:12px;font-size:18px;font-weight:700}
+  .switch{position:relative;width:68px;height:38px;border-radius:999px;border:2px solid var(--line);background:var(--card2);cursor:pointer;flex:none;padding:0}
+  .switch i{position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;border:1px solid var(--line)}
+  .switch[aria-checked="true"]{background:var(--accent);border-color:var(--accent)}
+  .switch[aria-checked="true"] i{left:33px}
   .btn{display:flex;align-items:center;justify-content:center;width:100%;margin-top:18px;min-height:60px;padding:14px;border:0;border-radius:14px;background:var(--accent);color:#fff;font-size:20px;font-weight:700;text-decoration:none;font-family:inherit;cursor:pointer}
   .btn.ghost{background:#fff;border:2px solid var(--accent);color:var(--accent);margin-top:10px}
   .err{color:#c4262e;font-weight:700;min-height:1.4em;margin-top:10px}
@@ -106,7 +115,12 @@
 
     <form class="card" id="form" novalidate>
       <h2>生年月日を入力してください</h2>
-      <p class="note" style="margin-top:0">新暦(太陽暦)の生年月日です。</p>
+      <div class="lab" id="lab-cal">新暦ですか、旧暦ですか?</div>
+      <div class="calseg" id="calSeg" role="group" aria-labelledby="lab-cal">
+        <button type="button" data-cal="S" class="on" aria-pressed="true">新暦</button><button type="button" data-cal="L" aria-pressed="false">旧暦</button>
+      </div>
+      <p class="note">戸籍や身分証の生年月日は<b>新暦</b>、昔のカレンダーで祝う誕生日は<b>旧暦</b>です。旧暦が閏月の場合はスイッチをオンにしてください。</p>
+      <div class="switchrow hidden" id="leapRow"><span>閏月です</span><button type="button" class="switch" id="leap" role="switch" aria-checked="false" aria-label="閏月"><i></i></button></div>
       <div class="lab" id="lab-date">生年月日</div>
       <div class="dgrid" role="group" aria-labelledby="lab-date">
         <div class="dfield"><input id="fy" type="text" inputmode="numeric" autocomplete="bday-year" maxlength="4" placeholder="1990" aria-label="生まれた年(西暦4桁)"><span class="unit">年</span></div>
@@ -278,7 +292,7 @@
       '<div class="bar"><i style="width:'+r.totalScore+'%"></i></div>'+
       '<p>'+f.summary+'</p>'+
       '<div class="pillars">'+pil+'</div>'+
-      '<p class="note">'+(r.hasH ? "四柱(時・日・月・年)で鑑定しています。" : "生まれた時間がわからないため、時柱なしの三柱で鑑定しています。")+'</p>';
+      '<p class="note">'+(r.lunarNote ? esc(r.lunarNote)+"<br>" : "")+(r.hasH ? "四柱(時・日・月・年)で鑑定しています。" : "生まれた時間がわからないため、時柱なしの三柱で鑑定しています。")+'</p>';
     el("r-self").textContent = SELF_J[r.ds];
     el("r-str").innerHTML = r.strong
       ? "あなたの四柱は、日干を助ける気が多い<b>身強</b>寄りです。力が余るタイプなので、今年のように気を使う年に成果を出しやすいでしょう。"
@@ -321,19 +335,47 @@
     });
   }
 
+  /* 新暦/旧暦の切り替え。旧暦→新暦の変換は ../js/saju.js の lunarToSolar() をそのまま使う(韓国語版 js/app.js の resolve() と同じ条件)。 */
+  var CAL = "S", LEAP = false;
+  function syncCal(){
+    document.querySelectorAll("#calSeg button").forEach(function(b){
+      var on = b.dataset.cal === CAL;
+      b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    el("leapRow").classList.toggle("hidden", CAL !== "L");
+    el("leap").setAttribute("aria-checked", CAL === "L" && LEAP ? "true" : "false");
+  }
+  document.querySelectorAll("#calSeg button").forEach(function(b){
+    b.addEventListener("click", function(){ CAL = b.dataset.cal; if (CAL !== "L") LEAP = false; syncCal(); });
+  });
+  el("leap").addEventListener("click", function(){ LEAP = !LEAP; syncCal(); });
+
   el("form").addEventListener("submit", function(e){
     e.preventDefault();
     var y = parseInt(el("fy").value, 10), m = parseInt(el("fm").value, 10), d = parseInt(el("fd").value, 10);
     var nowY = new Date().getFullYear();
-    var err = "";
+    var err = "", lunarNote = "";
     if (!(y >= 1900 && y <= nowY)) err = "生まれた年を西暦4桁で入力してください(1900〜"+nowY+")。";
     else if (!(m >= 1 && m <= 12)) err = "生まれた月を1〜12で入力してください。";
-    else if (!(d >= 1 && d <= daysIn(y, m))) err = "生まれた日が正しくありません。";
+    else if (CAL === "L") {
+      if (!(d >= 1 && d <= 30)) err = "旧暦の生まれた日を正しく入力してください。";
+      else {
+        var c = null; try { c = lunarToSolar(y, m, d, LEAP); } catch(ex) {}
+        if (!c || c[0] > nowY) err = "存在しない旧暦の日付です。日付と「閏月」を確かめてください。";
+        else {
+          lunarNote = "旧暦 "+y+"."+m+"."+d+(LEAP ? "(閏月)" : "")+" → 新暦 "+c[0]+"."+c[1]+"."+c[2];
+          y = c[0]; m = c[1]; d = c[2];
+        }
+      }
+    }
+    if (!err && !(d >= 1 && d <= daysIn(y, m))) err = "生まれた日が正しくありません。";
     el("err").textContent = err;
     if (err) return;
     var hb = parseInt(el("fh").value, 10);
     var gd = (document.querySelector('input[name="gd"]:checked') || {}).value || "";
-    render(analyze(y, m, d, hb, gd));
+    var res = analyze(y, m, d, hb, gd);
+    res.lunarNote = lunarNote;
+    render(res);
   });
   el("redo").addEventListener("click", function(){ show("v-form"); el("fy").focus(); });
   el("to-blog").addEventListener("click", function(){ if (typeof gtag === "function") gtag("event", "ja_to_dream_blog"); });
