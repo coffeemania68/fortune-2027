@@ -31,12 +31,13 @@ jobs:
 
       - name: Commit if changed
         run: |
-          if git diff --quiet -- dreams.json; then
+          git add -N dreams-*.json 2>/dev/null || true
+          if git diff --quiet -- dreams.json dreams-*.json; then
             echo "No change."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dreams.json
-          git commit -m "Update dreams.json from dream blog"
+          git add dreams.json dreams-*.json
+          git commit -m "Update dreams.json (ko, ja, es, zh-tw) from dream blog"
           git push

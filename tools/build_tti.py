@@ -5,7 +5,10 @@
 결과: tti/index.html, tti/{slug}/index.html, 2027-samjae/, 2027-jeongmi/, sitemap.xml
 문구를 고치려면 아래 ANIMALS 데이터만 수정하고 다시 실행하세요.
 """
-import html, json, os
+import html, json, os, sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "i18n"))
+import common as I18N  # 언어 페이지(ja/es/zh-tw) 주소 규칙. hreflang 과 하단 언어 링크에 쓴다
 
 BASE = "https://saju.mypawstory.com/"
 BLOG = "https://dream.mypawstory.com/blog/"
@@ -191,6 +194,12 @@ def page(title, desc, url, body, ld=None, note=True):
                  '이 풀이는 띠와 2027년 정미년의 관계를 바탕으로 한 재미용 콘텐츠이고, 의학·법률·투자 판단의 근거로 쓸 수 없어요.</p>') if note else ""
     ld_html = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in (ld or []))
     cp_js = f'\n<script src="/js/cp.js?v={ASSET_V}"></script>' if "data-cpslot" in body else ""
+    i18n_key = next((k for k, v in I18N.KO_PATH.items() if BASE.rstrip("/") + v == url), None)
+    hreflang_html = I18N.hreflang_tags(i18n_key) + "\n" if i18n_key else ""
+    langfoot = ""
+    if i18n_key:
+        links = " · ".join(f'<a href="{I18N.path(l, i18n_key)}" hreflang="{I18N.HREFLANG[l]}" lang="{I18N.HREFLANG[l]}">{I18N.LABEL[l]}</a>' for l in I18N.ORDER if l != "ko")
+        langfoot = f'\n<nav class="langfoot" aria-label="Language" style="text-align:center;font-size:15px;margin:10px 0">{links}</nav>'
     return f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -211,7 +220,7 @@ def page(title, desc, url, body, ld=None, note=True):
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
 <link rel="canonical" href="{url}">
-<meta property="og:title" content="{html.escape(title)}">
+{hreflang_html}<meta property="og:title" content="{html.escape(title)}">
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:type" content="article">
 <meta property="og:url" content="{url}">
@@ -235,7 +244,7 @@ def page(title, desc, url, body, ld=None, note=True):
 {body}
 {note_html}
 </div>
-<footer class="pfoot"><a href="/privacy.html">개인정보처리방침</a></footer>
+<footer class="pfoot"><a href="/privacy.html">개인정보처리방침</a></footer>{langfoot}
 <nav class="bnav" aria-label="메뉴">
   <a href="/#/tojeong">토정비결</a>
   <a href="/#/year">신년운세</a>
@@ -516,10 +525,10 @@ def main():
     u, h = build_privacy()
     open(os.path.join(ROOT, "privacy.html"), "w", encoding="utf8").write(h)
     urls.append(u)
-    sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    sm += "".join(f"  <url><loc>{x}</loc><lastmod>{UPDATED}</lastmod></url>\n" for x in urls) + "</urlset>\n"
-    open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf8").write(sm)
-    print(f"built {len(urls) - 2} pages + sitemap ({len(urls)} urls)")
+    # sitemap.xml 은 한국어 + ja/es/zh-tw 를 hreflang 으로 묶어 tools/build_i18n.py 가 만든다
+    import build_i18n
+    open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf8").write(build_i18n.build_sitemap())
+    print(f"built {len(urls) - 2} pages + sitemap ({len(urls)} ko urls; language pages: python3 tools/build_i18n.py)")
 
 
 if __name__ == "__main__":

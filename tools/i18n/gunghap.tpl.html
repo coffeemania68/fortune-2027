@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="{{LANG_HTML}}">
+<head>
+{{HEAD}}<style>{{KO_STYLE}}{{LANGBAR_CSS}}</style>
+<link rel="stylesheet" href="/css/common.css?v=2026122905">
+</head>
+<body class="has-bnav">
+<header class="top">
+  {{FSBAR}}
+</header>
+{{LANGBAR}}
+<div class="wrap">
+  <div class="crumb"><a href="{{HOME}}">{{CRUMB_HOME}}</a> › {{CRUMB}}</div>
+
+  <div id="inputView">
+    <h1>{{H1}}</h1>
+    <p class="lead">{{LEAD}}</p>
+    <div class="card" id="pA"><h2>{{LABEL_A}}</h2></div>
+    <div class="card" id="pB"><h2>{{LABEL_B}}</h2></div>
+    <button class="btn" id="go">{{BTN_GO}}</button>
+    <div class="err" id="err" role="alert"></div>
+  </div>
+
+  <div id="resultView" class="hidden">
+    <div id="out"></div>
+    <div class="adzone" style="margin:18px 0;min-height:100px" aria-label="{{AD}}">
+      <p style="font-size:12px;color:var(--sub);margin:0 0 4px">{{AD}}</p>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-7488656479974609" data-ad-slot="4452913457" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </div>
+    <div class="card"><h2>{{MENU_H}}</h2>{{MENU_LINKS}}</div>
+    <button class="btn" id="share" type="button">{{BTN_SHARE}}</button>
+    <p class="err" id="shareMsg" role="status" aria-live="polite" style="color:var(--accent)"></p>
+    <button class="btn ghost" id="again">{{BTN_AGAIN}}</button>
+  </div>
+
+  <p class="note">{{NOTE}}</p>
+</div>
+{{FOOTER}}
+{{BNAV}}
+
+<script>
+const T = {{T_JSON}};
+const BLOG_URL = "{{BLOG}}";
+const TTI_BASE = "{{TTI}}";
+const HOME_URL = "{{HOME}}";
+const SHARE_URL = "https://saju.mypawstory.com{{GUNGHAP}}?from=share";
+/* see ../../js/saju.js: calculation is shared with the Korean page */
+const STEMS = "甲乙丙丁戊己庚辛壬癸", BR = "子丑寅卯辰巳午未申酉戌亥";
+const STEM_EL = [0,0,1,1,2,2,3,3,4,4];
+const BR_EL   = [4,2,0,0,2,1,1,2,3,3,2,4];
+const SLUG = ["rat","cow","tiger","rabbit","dragon","snake","horse","sheep","monkey","chicken","dog","pig"];
+const HAP = {0:1,1:0,2:11,11:2,3:10,10:3,4:9,9:4,5:8,8:5,6:7,7:6};
+const SAM = [[8,0,4],[11,3,7],[2,6,10],[5,9,1]];
+const WONJIN = [[0,7],[1,6],[2,9],[3,8],[4,11],[5,10]];
+const HAE = [[0,7],[1,6],[2,5],[3,4],[8,11],[9,10]];
+const HYEONG = [[2,5,8],[1,7,10],[0,3]];
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+const fmt = (s, o) => String(s).replace(/\{(\w+)\}/g, (m, k) => (o && k in o) ? o[k] : m);
+const AN = i => fmt(T.tag, {n: T.animals[i]});
+
+function jdn(y,m,d){
+  const a = Math.floor((14-m)/12), yy = y+4800-a, mm = m+12*a-3;
+  return d + Math.floor((153*mm+2)/5) + 365*yy + Math.floor(yy/4) - Math.floor(yy/100) + Math.floor(yy/400) - 32045;
+}
+function lunarToSolar(ly,lm,ld,leap){
+  const f = new Intl.DateTimeFormat("en-u-ca-chinese",{year:"numeric",month:"numeric",day:"numeric"});
+  const end = new Date(ly+1,2,1,12);
+  for (let t=new Date(ly,0,1,12); t<end; t.setDate(t.getDate()+1)){
+    const o = {};
+    f.formatToParts(t).forEach(p => o[p.type]=p.value);
+    if (+(o.relatedYear||o.year)===ly && parseInt(o.month,10)===lm && +o.day===ld && /bis/.test(o.month||"")===!!leap)
+      return [t.getFullYear(), t.getMonth()+1, t.getDate()];
+  }
+  return null;
+}
+function person(y,m,d){
+  const sajuYear = (m < 2 || (m === 2 && d < 4)) ? y-1 : y;
+  const ys = ((sajuYear-4)%10+10)%10, yb = ((sajuYear-4)%12+12)%12;
+  const idx = ((((jdn(y,m,d)-2451545)+54)%60)+60)%60;
+  const ds = idx%10, db = idx%12;
+  const TH=[[1,6,1],[2,4,2],[3,6,3],[4,5,4],[5,6,5],[6,6,6],[7,7,7],[8,8,8],[9,8,9],[10,8,10],[11,7,11],[12,7,0]];
+  let mb = 0; for (const [tm,td,b] of TH){ if (m>tm || (m===tm && d>=td)) mb = b; }
+  const ms = ((ys%5)*2 + 2 + ((mb-2+12)%12)) % 10;
+  const cnt = [0,0,0,0,0];
+  [[ys,yb],[ms,mb],[ds,db]].forEach(([s,b]) => { cnt[STEM_EL[s]]++; cnt[BR_EL[b]]++; });
+  return {y,m,d,ys,yb,ds,db,el:STEM_EL[ds],cnt};
+}
+
+function ttiRel(a,b){
+  const has = (L) => L.some(p => p.includes(a) && p.includes(b) && a!==b);
+  if (HAP[a]===b) return "he6";
+  if (a!==b && SAM.some(g => g.includes(a) && g.includes(b))) return "he3";
+  if ((a+6)%12===b) return "chong";
+  if (has(HYEONG)) return "xing";
+  if (has(WONJIN)) return "yuanjin";
+  if (has(HAE)) return "hai";
+  if (a===b) return "same";
+  return "flat";
+}
+const TTI_SCORE = {he6:14, he3:11, same:4, chong:-10, xing:-6, yuanjin:-6, hai:-4, flat:0};
+const toScore = v => clamp(70 + v*2, 40, 99);
+const cls = s => s>=85?"":(s>=72?"g":(s>=60?"m":"l"));
+const bar = s => `<div class="bar ${cls(s)}"><i style="width:${s}%"></i></div>`;
+const EL = i => T.el[i];
+
+function analyze(A,B){
+  const tr = ttiRel(A.yb,B.yb);
+  const tv = TTI_SCORE[tr];
+  let sv, st;
+  const o = {aL: fmt(T.who_a, {e: EL(A.el)}), bL: fmt(T.who_b, {e: EL(B.el)}), e: EL(A.el), sa: STEMS[A.ds], sb: STEMS[B.ds]};
+  if (Math.abs(A.ds-B.ds)===5){ sv = 14; st = fmt(T.sv.tianhe, o); }
+  else if (B.el===(A.el+1)%5){ sv = 9; st = fmt(T.sv.aToB, o); }
+  else if (A.el===(B.el+1)%5){ sv = 9; st = fmt(T.sv.bToA, o); }
+  else if (A.el===B.el){ sv = 3; st = fmt(T.sv.same, o); }
+  else if (B.el===(A.el+2)%5){ sv = -4; st = fmt(T.sv.aOverB, o); }
+  else { sv = -4; st = fmt(T.sv.bOverA, o); }
+
+  let iv, it;
+  if (HAP[A.db]===B.db){ iv = 10; it = T.iv.he; }
+  else if ((A.db+6)%12===B.db){ iv = -8; it = T.iv.chong; }
+  else if (A.db===B.db){ iv = 3; it = T.iv.same; }
+  else { iv = 0; it = T.iv.flat; }
+
+  const minA = Math.min(...A.cnt), minB = Math.min(...B.cnt), maxA = Math.max(...A.cnt), maxB = Math.max(...B.cnt);
+  const fillA = A.cnt.map((c,i)=>[c,i]).filter(([c,i]) => c===minA && B.cnt[i]===maxB && maxB>=2).map(([,i])=>i);
+  const fillB = B.cnt.map((c,i)=>[c,i]).filter(([c,i]) => c===minB && A.cnt[i]===maxA && maxA>=2).map(([,i])=>i);
+  let ev = 0, et = [];
+  if (fillA.length){ ev += 6; et.push(fmt(T.ev.fillA, {l: fillA.map(EL).join(T.sep)})); }
+  if (fillB.length){ ev += 6; et.push(fmt(T.ev.fillB, {l: fillB.map(EL).join(T.sep)})); }
+  if (!et.length) et.push(T.ev.none);
+
+  const total = clamp(72 + Math.round((tv + sv + iv + ev) * 0.8), 45, 99);
+  const gi = total>=90?0:total>=80?1:total>=70?2:total>=60?3:4;
+  return {tr,total,grade:T.grade[gi],adv:T.adv[gi],secs:[
+    [fmt(T.sec.tti, {a: AN(A.yb), b: AN(B.yb)}), toScore(tv/2), T.tti[tr]],
+    [T.sec.sv, toScore(sv/2), st],
+    [T.sec.iv, toScore(iv/2), it],
+    [T.sec.ev, toScore(ev/2), et.join(" ")]
+  ]};
+}
+
+function formHTML(p){
+  return `<label>${T.birth}</label>
+    <div class="seg" id="${p}cal" role="group" aria-label="${T.cal_aria}"><button type="button" data-cal="S" class="on">${T.cal[0]}</button><button type="button" data-cal="L">${T.cal[1]}</button></div>
+    <div class="switchrow hidden" id="${p}leapW"><span>${T.leap}</span><button type="button" class="switch" id="${p}leap" role="switch" aria-checked="false" aria-label="${T.leap_aria}"><i></i></button></div>
+    <div style="height:10px"></div>
+    <div class="row">
+      <input id="${p}y" type="number" inputmode="numeric" placeholder="${T.ph[0]}" aria-label="${T.ph[0]}">
+      <input id="${p}m" type="number" inputmode="numeric" placeholder="${T.ph[1]}" aria-label="${T.ph[1]}">
+      <input id="${p}d" type="number" inputmode="numeric" placeholder="${T.ph[2]}" aria-label="${T.ph[2]}">
+    </div>`;
+}
+$("pA").insertAdjacentHTML("beforeend", formHTML("a"));
+$("pB").insertAdjacentHTML("beforeend", formHTML("b"));
+const CAL = {a:"S", b:"S"}, LEAP = {a:false, b:false};
+["a","b"].forEach(p => {
+  $(p+"cal").querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => {
+    CAL[p] = btn.dataset.cal;
+    $(p+"cal").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === btn));
+    $(p+"leapW").classList.toggle("hidden", CAL[p] !== "L");
+    if (CAL[p] !== "L"){ LEAP[p] = false; $(p+"leap").setAttribute("aria-checked","false"); }
+  }));
+  $(p+"leap").addEventListener("click", () => { LEAP[p] = !LEAP[p]; $(p+"leap").setAttribute("aria-checked", LEAP[p] ? "true" : "false"); });
+});
+
+function readPerson(p, who){
+  let y = +$(p+"y").value, m = +$(p+"m").value, d = +$(p+"d").value;
+  if (CAL[p]==="L"){
+    if (!(y>=1900 && y<=2026 && m>=1 && m<=12 && d>=1 && d<=30)) throw fmt(T.err.lunar, {w: who});
+    let c = null; try { c = lunarToSolar(y,m,d,LEAP[p]); } catch(e) {}
+    if (!c || c[0] > 2026) throw fmt(T.err.lunarNone, {w: who});
+    [y,m,d] = c;
+  }
+  const dt = new Date(y,m-1,d);
+  if (!(y>=1900 && y<=2026 && dt.getFullYear()===y && dt.getMonth()===m-1 && dt.getDate()===d)) throw fmt(T.err.date, {w: who});
+  return person(y,m,d);
+}
+
+function adFill(){
+  document.querySelectorAll("ins.adsbygoogle").forEach(function(ins){
+    if (ins.dataset.adPushed || !ins.offsetWidth) return;
+    ins.dataset.adPushed = "1";
+    var zone = ins.closest(".adzone");
+    function off(v){ if (zone) zone.style.display = v ? "none" : ""; }
+    new MutationObserver(function(){ var st = ins.getAttribute("data-ad-status"); if (st === "unfilled") off(true); else if (st === "filled") off(false); }).observe(ins, {attributes:true, attributeFilter:["data-ad-status"]});
+    setTimeout(function(){ if (!ins.getAttribute("data-ad-status")) off(true); }, 6000);
+    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch(e) { off(true); }
+  });
+}
+
+let shareData = null;
+$("go").addEventListener("click", () => {
+  let A, B;
+  try { A = readPerson("a", T.a); B = readPerson("b", T.b); }
+  catch(msg){ $("err").textContent = msg; return; }
+  $("err").textContent = "";
+  const r = analyze(A,B);
+  shareData = {title:T.title_short, text: fmt(T.share, {a: AN(A.yb), b: AN(B.yb), t: r.total, g: r.grade}), url:SHARE_URL};
+  $("shareMsg").textContent = "";
+  $("out").innerHTML = `
+    <div class="card hero">
+      <div class="pair"><span>${T.a} · ${AN(A.yb)} ${STEMS[A.ds]}${BR[A.db]}</span></div>
+      <div style="font-size:26px;color:var(--accent);margin:4px 0">♥</div>
+      <div class="pair"><span>${T.b} · ${AN(B.yb)} ${STEMS[B.ds]}${BR[B.db]}</span></div>
+      <div class="big">${r.total}<small>${T.out_of}</small></div>
+      <div class="grade">${r.grade}</div>
+      ${bar(r.total)}
+      <p>${r.adv}</p>
+    </div>
+    <div class="card">${r.secs.map(([t,s,x]) => `<div class="sec"><div class="sec-h"><h3>${t}</h3><span>${fmt(T.pt, {s})}</span></div>${bar(s)}<p>${x}</p></div>`).join("")}</div>
+    <div class="card"><h2>${T.tti_h}</h2>
+      <a class="btn ghost" href="${TTI_BASE}${SLUG[A.yb]}/">${T.a} · ${fmt(T.tti_btn, {n: AN(A.yb)})}</a>
+      ${A.yb!==B.yb?`<a class="btn ghost" href="${TTI_BASE}${SLUG[B.yb]}/">${T.b} · ${fmt(T.tti_btn, {n: AN(B.yb)})}</a>`:""}
+      <a class="btn" href="${HOME_URL}">${T.home_btn}</a>
+    </div>
+    <div class="card"><h2>${T.dream_h}</h2>
+      <p>${T.dream_p}</p>
+      <div class="links"><a class="btn ghost" href="${BLOG_URL}?from=saju" target="_blank" rel="noopener">${T.dream_btn}</a></div>
+    </div>`;
+  $("inputView").classList.add("hidden");
+  $("resultView").classList.remove("hidden");
+  window.scrollTo(0,0);
+  if (typeof gtag === "function") gtag("event", "{{LANG_CODE}}_gunghap_result", {total: r.total});
+  adFill();
+});
+/* share sheet, or copy text + link; birth dates are never sent */
+$("share").addEventListener("click", async () => {
+  if (!shareData) return;
+  try {
+    if (navigator.share) await navigator.share(shareData);
+    else { await navigator.clipboard.writeText(shareData.text + " " + shareData.url); $("shareMsg").textContent = T.copied; }
+  } catch(e){ if (e && e.name !== "AbortError") $("shareMsg").textContent = T.shareFail; }
+});
+$("again").addEventListener("click", () => {
+  $("resultView").classList.add("hidden");
+  $("inputView").classList.remove("hidden");
+  window.scrollTo(0,0);
+});
+</script>
+<script src="/js/fontsize.js?v=2026122905"></script>
+</body>
+</html>
