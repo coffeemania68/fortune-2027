@@ -57,7 +57,35 @@ def css(lang):
     extra = ".pfoot{margin-top:24px;text-align:center;font-size:15px;color:var(--sub)}.pfoot a{color:var(--sub)}"
     if lang != "es":
         extra += "body{word-break:normal;overflow-wrap:anywhere;line-break:strict}"
-    return base + C.LANGBAR_CSS + extra
+    return base + C.LANGBAR_CSS + ADZONE_CSS + extra
+
+
+AD_LABEL = {"ja": "\u5e83\u544a", "es": "Publicidad", "zh-tw": "\u5ee3\u544a"}   # same wording as the AD key in g_*.py / x_*.py
+ADZONE_CSS = ".adzone{margin:18px 0;min-height:100px}.adzone.adzone-off{display:none}.adlbl{font-size:12px;color:var(--sub);margin:0 0 4px}"
+ADFILL_JS = """<script>
+(function(){
+  function adFill(){
+    document.querySelectorAll("ins.adsbygoogle").forEach(function(ins){
+      if (ins.dataset.adPushed || !ins.offsetWidth) return;
+      ins.dataset.adPushed = "1";
+      var zone = ins.closest(".adzone");
+      function off(v){ if (zone) zone.classList.toggle("adzone-off", v); }
+      new MutationObserver(function(){ var st = ins.getAttribute("data-ad-status"); if (st === "unfilled") off(true); else if (st === "filled") off(false); }).observe(ins, {attributes:true, attributeFilter:["data-ad-status"]});
+      setTimeout(function(){ if (!ins.getAttribute("data-ad-status")) off(true); }, 6000);
+      try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch(e) { off(true); }
+    });
+  }
+  adFill(); window.addEventListener("load", adFill);
+})();
+</script>"""
+
+
+def ad_zone(lang):
+    """AdSense slot at the same spot as the Korean pages' Coupang card; same slot id as the result screens of the home / gunghap pages."""
+    lbl = e(AD_LABEL[lang])
+    return (f'<div class="adzone" aria-label="{lbl}"><p class="adlbl">{lbl}</p>'
+            '<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-7488656479974609" '
+            'data-ad-slot="4452913457" data-ad-format="auto" data-full-width-responsive="true"></ins></div>')
 
 
 def page(lang, S, key, title, desc, body, ld=None, og_type="article", note=""):
@@ -81,6 +109,7 @@ def page(lang, S, key, title, desc, body, ld=None, og_type="article", note=""):
 {C.footer(lang, S, key)}
 {C.bnav(lang, S, key)}
 <script src="/js/fontsize.js?v={C.ASSET_V}"></script>
+{ADFILL_JS}
 </body>
 </html>
 """
@@ -154,6 +183,7 @@ def build_hub(lang, S):
 <div class="card"><h2>{e(H['pick'])}</h2>{grid(lang, S, -1)}</div>
 <div class="card"><h2>{e(H['overview'])}</h2><table>{rows}</table>
 <p style="color:var(--sub);font-size:16px;margin-top:10px">{e(H['sam_note'])}</p></div>
+{ad_zone(lang)}
 {precise_card(lang, S, H['precise_p'], f'<a class="btn ghost" href="{C.path(lang, "gunghap")}">{e(H["btn_gh"])}</a>')}
 <div class="card"><h2>{e(H['more'])}</h2>
 <a class="btn ghost" href="{C.path(lang, "samjae")}">{e(H['t_samjae'])}</a>
@@ -214,6 +244,7 @@ def build_animal(lang, S, i):
 <div class="card"><h2>{e(T['age_h'].format(n=n))}</h2>
 <p style="color:var(--sub);font-size:16px">{e(T['age_note'].format(n=n))}</p>
 <table>{''.join(rows)}</table></div>
+{ad_zone(lang)}
 {precise_card(lang, S, T['precise_p'])}
 <div class="card"><h2>{e(T['dream_h'].format(n=n))}</h2>
 <p>{e(T['dream_p'])}</p>
@@ -249,6 +280,7 @@ def build_samjae(lang, S):
 <div class="card"><h2>{e(J['how_h'])}</h2>{how}<p style="color:var(--sub);font-size:16px">{e(J['how_note'])}</p></div>
 <div class="card"><h2>{e(J['cycle_h'])}</h2><table>{crow}</table></div>
 {faq_card(S, J['faq'], J['faq_h'])}
+{ad_zone(lang)}
 {precise_card(lang, S, J['precise_p'], f'<a class="btn ghost" href="{C.path(lang, "tti")}">{e(J["btn_tti"])}</a>')}
 """
     u = C.url(lang, "samjae")
@@ -277,6 +309,7 @@ def build_jeongmi(lang, S):
 <p style="color:var(--sub);font-size:16px">{e(J['energy_note'])} <a href="{C.path(lang, 'samjae')}">{e(J['energy_link'])}</a></p></div>
 <div class="card"><h2>{e(J['tti_h'])}</h2><table>{rows}</table></div>
 {faq_card(S, J['faq'], J['faq_h'])}
+{ad_zone(lang)}
 {precise_card(lang, S, J['precise_p'])}
 """
     u = C.url(lang, "jeongmi")
