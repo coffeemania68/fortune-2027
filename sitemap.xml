@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://saju.mypawstory.com/</loc><lastmod>2026-12-20</lastmod></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url><loc>https://saju.mypawstory.com/</loc><lastmod>2026-12-20</lastmod><xhtml:link rel="alternate" hreflang="ko" href="https://saju.mypawstory.com/" /><xhtml:link rel="alternate" hreflang="ja" href="https://saju.mypawstory.com/ja/" /></url>
+  <url><loc>https://saju.mypawstory.com/ja/</loc><lastmod>2026-12-30</lastmod><xhtml:link rel="alternate" hreflang="ko" href="https://saju.mypawstory.com/" /><xhtml:link rel="alternate" hreflang="ja" href="https://saju.mypawstory.com/ja/" /></url>
   <url><loc>https://saju.mypawstory.com/gunghap.html</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://saju.mypawstory.com/tti/</loc><lastmod>2026-12-20</lastmod></url>
   <url><loc>https://saju.mypawstory.com/tti/rat/</loc><lastmod>2026-12-20</lastmod></url>
