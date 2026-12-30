@@ -105,6 +105,7 @@
 </div>
 
 <script src="js/cp.js?v=2026122905"></script>
+<script src="js/birthstore.js?v=2026122905"></script>
 <script>
 const BLOG_URL = "https://dream.mypawstory.com/blog/";
 const APP_URL  = "https://dream.mypawstory.com";
@@ -243,6 +244,33 @@ const CAL = {a:"S", b:"S"}, LEAP = {a:false, b:false};
   }));
   $(p+"leap").addEventListener("click", () => { LEAP[p] = !LEAP[p]; $(p+"leap").setAttribute("aria-checked", LEAP[p] ? "true" : "false"); });
 });
+
+/* 저장된 생년월일 불러오기 / 바꾸면 갱신. 이 기기의 localStorage 에만 저장하고 서버로 보내지 않아요. */
+function applyPerson(p, s){
+  CAL[p] = s.cal; LEAP[p] = s.leap;
+  $(p+"cal").querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.cal === s.cal));
+  $(p+"leapW").classList.toggle("hidden", s.cal !== "L");
+  $(p+"leap").setAttribute("aria-checked", s.leap ? "true" : "false");
+  $(p+"y").value = +s.ymd.slice(0,4); $(p+"m").value = +s.ymd.slice(4,6); $(p+"d").value = +s.ymd.slice(6,8);
+}
+function persistPerson(p){
+  const y = +$(p+"y").value, m = +$(p+"m").value, d = +$(p+"d").value;
+  const maxD = CAL[p] === "L" ? 30 : new Date(y, m, 0).getDate();
+  if (!(y >= 1900 && y <= new Date().getFullYear() && m >= 1 && m <= 12 && d >= 1 && d <= maxD)) return;
+  BirthStore.save({cal:CAL[p], leap:LEAP[p], ymd:BirthStore.ymd(y,m,d), hb:-1, gd:""}, "birthGh" + p.toUpperCase());
+}
+(function(){
+  const me = BirthStore.load();
+  const sa = BirthStore.load("birthGhA") || (me && me.gd !== "F" ? me : null);
+  const sb = BirthStore.load("birthGhB") || (me && me.gd === "F" ? me : null);
+  if (sa) applyPerson("a", sa);
+  if (sb) applyPerson("b", sb);
+  ["a","b"].forEach(p => {
+    ["y","m","d"].forEach(k => $(p+k).addEventListener("input", () => persistPerson(p)));
+    $(p+"cal").querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => persistPerson(p)));
+    $(p+"leap").addEventListener("click", () => persistPerson(p));
+  });
+})();
 
 function readPerson(p, who){
   let y = +$(p+"y").value, m = +$(p+"m").value, d = +$(p+"d").value;

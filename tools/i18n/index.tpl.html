@@ -79,6 +79,7 @@
 </main>
 {{BNAV}}
 
+<script src="../js/birthstore.js?v=20261225"></script>
 <script src="../js/saju.js?v=20261225"></script>
 <script>
 (function(){
@@ -167,6 +168,29 @@
   });
   el("leap").addEventListener("click", function(){ LEAP = !LEAP; syncCal(); });
 
+  /* 저장된 생년월일 불러오기 / 바꾸면 갱신 (this device only: localStorage, never sent to a server) */
+  function persist(){
+    var y = parseInt(el("fy").value, 10), m = parseInt(el("fm").value, 10), d = parseInt(el("fd").value, 10);
+    var maxD = CAL === "L" ? 30 : daysIn(y, m);
+    if (!(y >= 1900 && y <= new Date().getFullYear() && m >= 1 && m <= 12 && d >= 1 && d <= maxD)) return;
+    var g = document.querySelector('input[name="gd"]:checked');
+    BirthStore.save({cal: CAL, leap: LEAP, ymd: BirthStore.ymd(y, m, d), hb: parseInt(el("fh").value, 10), gd: g ? g.value : ""});
+  }
+  (function(){
+    var s = BirthStore.load();
+    if (s){
+      CAL = s.cal; LEAP = s.leap; syncCal();
+      el("fy").value = +s.ymd.slice(0,4); el("fm").value = +s.ymd.slice(4,6); el("fd").value = +s.ymd.slice(6,8);
+      el("fh").value = String(s.hb);
+      var r = document.querySelector('input[name="gd"][value="' + s.gd + '"]'); if (r) r.checked = true;
+    }
+    ["fy","fm","fd"].forEach(function(id){ el(id).addEventListener("input", persist); });
+    el("fh").addEventListener("change", persist);
+    document.querySelectorAll('input[name="gd"]').forEach(function(r){ r.addEventListener("change", persist); });
+    document.querySelectorAll("#calSeg button").forEach(function(b){ b.addEventListener("click", persist); });
+    el("leap").addEventListener("click", persist);
+  })();
+
   el("form").addEventListener("submit", function(e){
     e.preventDefault();
     var y = parseInt(el("fy").value, 10), m = parseInt(el("fm").value, 10), d = parseInt(el("fd").value, 10);
@@ -188,6 +212,7 @@
     if (!err && !(d >= 1 && d <= daysIn(y, m))) err = T.err.day;
     el("err").textContent = err;
     if (err) return;
+    persist();
     var hb = parseInt(el("fh").value, 10);
     var gd = (document.querySelector('input[name="gd"]:checked') || {}).value || "";
     var res = analyze(y, m, d, hb, gd);
