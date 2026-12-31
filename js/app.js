@@ -660,6 +660,16 @@ document.addEventListener("focusout", e => { if (DATE_IDS.includes(e.target.id))
   document.addEventListener("visibilitychange", () => box.classList.toggle("paused", document.hidden));
 })();
 
+/* ---------- 홈: 띠 얼굴 12개 (누르면 그 띠 오늘 운세) ----------
+   얼굴 위치(cx,cy)와 크기(d)는 그림 가로세로 대비 %, 얼굴이 원에 꽉 차고 귀·뿔은 원 밖으로 살짝 나와요 */
+(function renderHome(){
+  const box = $("hmFaces");
+  if (!box) return;
+  const SL = ["rat","ox","tiger","rabbit","dragon","snake","horse","goat","monkey","rooster","dog","pig"];
+  const FC = [[47,36,48],[51,36,48],[51,32,52],[50,44,46],[49,38,46],[53,46,58],[49,45,58],[51,42,44],[49,42,48],[50,38,50],[51,39,48],[49,42,48]];
+  box.innerHTML = ANIMALS.map((n,i) => `<a class="hm-f" href="#/today?tti=${TTI_SLUG[i]}" aria-label="${n}띠 오늘의 운세"><span class="hm-c" style="--cx:${FC[i][0]};--cy:${FC[i][1]};--d:${FC[i][2]}"><i></i><span class="hm-a"><img src="img/zodiac-bright/${SL[i]}.webp" alt="" width="700" height="700" decoding="async"></span><span class="hm-x"><img src="img/zodiac-bright/${SL[i]}.webp" alt="" width="700" height="700" decoding="async"></span></span><span>${ttiYears(i)}년생</span></a>`).join("");
+})();
+
 /* ---------- 시작 ---------- */
 try { localStorage.removeItem("lastTti"); } catch(e) {}
 let z0 = "1"; try { z0 = localStorage.getItem("fz") || "1"; } catch(e) {}
