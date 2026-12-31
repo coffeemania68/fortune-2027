@@ -437,8 +437,7 @@ function renderToday(){
   const b = myBirth();
   const sel = todaySel;          // 직접 누르기 전에는 아무 띠도 미리 고르지 않음
   const ZSLUG = ["rat","ox","tiger","rabbit","dragon","snake","horse","goat","monkey","rooster","dog","pig"];
-  const ZFOC = [[30,42],[76,45],[46,45],[46,42],[27,42],[40,25],[39,25],[55,42],[26,37],[48,26],[28,50],[60,60]].map(([x,y]) => [Math.max(0,Math.min(100,Math.round((x-8)/.84))), Math.max(0,Math.min(100,Math.round((y-19)/.615)))]);
-  $("tgrid").innerHTML = ANIMALS.map((n,i) => { const yy = ttiYears(i); return `<button type="button" data-a="${i}" aria-label="${n}띠 출생연도 ${String(yy).replace(/[^0-9]+/g,", ")}"${i===sel?' class="last" aria-pressed="true"':''}><span class="zi" style="--img:url(img/zodiac/${ZSLUG[i]}.webp);--x:${ZFOC[i][0]}%;--y:${ZFOC[i][1]}%" aria-hidden="true"></span><span class="zt">${n}띠<small>${yy}</small></span></button>`; }).join("");
+  $("tgrid").innerHTML = ANIMALS.map((n,i) => { const yy = ttiYears(i); return `<button type="button" data-a="${i}" aria-label="${n}띠 출생연도 ${String(yy).replace(/[^0-9]+/g,", ")}"${i===sel?' class="last" aria-pressed="true"':''}><span class="zi" style="--img:url(img/zodiac-bright/${ZSLUG[i]}.webp)" aria-hidden="true"></span><span class="zt">${yy}?</span></button>`; }).join("");
   $("tgrid").querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => {
     todaySel = +btn.dataset.a; renderToday();
     $("dailyBox").scrollIntoView({block:"start"});
