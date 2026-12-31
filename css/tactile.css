@@ -91,7 +91,7 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:inset 0 3px 6px r
 .cpcard{margin-top:0;border:2px solid var(--tk-soft);border-radius:20px;background:#fff;box-shadow:0 4px 0 var(--tk-edge)}
 .cpimg{aspect-ratio:1.6/1;border-bottom:2px solid var(--tk-soft)}
 .cptxt{padding:12px 14px}
-.cptxt small{font-size:15px;color:#5a4f48}
+.cptxt small{font-size:17px;color:#4a3f38}
 .cptxt b{margin-top:2px;font-size:20px;line-height:1.4;white-space:normal;overflow:visible}
 .cplink::after{content:"쿠팡에서 보기 ›";display:flex;align-items:center;justify-content:center;min-height:62px;border-radius:18px;background:var(--accent);color:#fff;font-size:22px;font-weight:800;box-shadow:0 5px 0 var(--tk-ink),inset 0 2px 0 rgba(255,255,255,.3)}
 
