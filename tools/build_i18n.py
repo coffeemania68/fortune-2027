@@ -229,7 +229,7 @@ def build_animal(lang, S, i):
 <p class="lead">{e(A['advice'])}</p>
 <div class="card zcard" style="text-align:center">
   {K.zodiac_img(a['slug'])}
-  <span class="badge">{e(n)}({BH[i]})</span><span class="badge">{e(T['badge_rel'].format(rel=rel))}</span>{'<span class="badge">' + e(T['badge_sam']) + '</span>' if a['sanjae'] else ''}
+  <div class="zb"><span class="badge">{e(n)}({BH[i]})</span><span class="badge">{e(T['badge_rel'].format(rel=rel))}</span>{'<span class="badge">' + e(T['badge_sam']) + '</span>' if a['sanjae'] else ''}</div>
   <div class="stars">{stars(a['stars'])}</div>
 </div>
 <div class="card"><h2>{e(T['self_h'].format(n=n))}</h2><p>{e(A['self'])}</p></div>
