@@ -105,7 +105,18 @@
   .links a{display:flex;align-items:center;justify-content:center;min-height:52px;padding:8px 12px;border-radius:12px;border:2px solid var(--accent);color:var(--accent);font-weight:700;text-decoration:none;text-align:center}
   footer{margin-top:24px;font-size:13px;color:var(--sub)}
   footer a{color:var(--sub)}
-.langbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px 10px;background:var(--bg);border-bottom:1px solid var(--line);font-size:15px}.langbar a,.langbar span{padding:4px 12px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--sub);background:#fff}.langbar .on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}.bnav.five a{font-size:14px;overflow-wrap:anywhere}.bnav{box-shadow:0 -8px 14px -6px rgba(90,60,20,.22);position:fixed;left:0;right:0;bottom:0;z-index:24;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}.bnav a{display:flex;align-items:center;justify-content:center;min-height:64px;padding:4px 2px;text-align:center;text-decoration:none;color:var(--sub);font-weight:700;line-height:1.25}.bnav a.on{color:var(--accent);background:var(--card2)}.bnav.five{grid-template-columns:repeat(5,1fr)}body.has-bnav{padding-bottom:calc(80px + env(safe-area-inset-bottom))}.pfoot{margin:24px 0 8px;text-align:center;font-size:15px}.pfoot a{color:var(--sub);display:inline-block;padding:10px 12px}.fsbar{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:700;color:var(--sub)}.fsbar button{flex:1;min-height:48px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--text);font-size:17px;font-weight:700;font-family:inherit;cursor:pointer}.fsbar button.on{background:var(--accent);border-color:var(--accent);color:#fff}.menu-links{display:grid;gap:8px}.menu-links a{display:flex;align-items:center;justify-content:center;min-height:52px;padding:8px 12px;border-radius:12px;border:2px solid var(--accent);color:var(--accent);font-weight:700;text-decoration:none;text-align:center;background:#fff}</style>
+﻿.zhero{position:relative;overflow:hidden;isolation:isolate;border-radius:18px;margin:0 0 14px;aspect-ratio:3/2;background:#0b0705;box-shadow:0 6px 22px rgba(0,0,0,.35)}
+.zhero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:38% 50%;transform-origin:40% 50%;animation:zslow 28s ease-in-out infinite alternate}
+.zhero::after{content:"";position:absolute;inset:0;border-radius:18px;box-shadow:inset 0 0 0 1px rgba(255,220,160,.35);pointer-events:none}
+@keyframes zslow{from{transform:scale(1)}to{transform:scale(1.14)}}
+@media (prefers-reduced-motion:reduce){.zhero img{animation:none}}
+  .langbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px 10px;background:var(--bg);border-bottom:1px solid var(--line);font-size:15px}.langbar a,.langbar span{padding:4px 12px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--sub);background:#fff}.langbar .on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}.bnav.five a{font-size:14px;overflow-wrap:anywhere}.bnav{box-shadow:0 -8px 14px -6px rgba(90,60,20,.22);position:fixed;left:0;right:0;bottom:0;z-index:24;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}.bnav a{display:flex;align-items:center;justify-content:center;min-height:64px;padding:4px 2px;text-align:center;text-decoration:none;color:var(--sub);font-weight:700;line-height:1.25}.bnav a.on{color:var(--accent);background:var(--card2)}.bnav.five{grid-template-columns:repeat(5,1fr)}body.has-bnav{padding-bottom:calc(80px + env(safe-area-inset-bottom))}.pfoot{margin:24px 0 8px;text-align:center;font-size:15px}.pfoot a{color:var(--sub);display:inline-block;padding:10px 12px}.fsbar{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:700;color:var(--sub)}.fsbar button{flex:1;min-height:48px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--text);font-size:17px;font-weight:700;font-family:inherit;cursor:pointer}.fsbar button.on{background:var(--accent);border-color:var(--accent);color:#fff}.menu-links{display:grid;gap:8px}.menu-links a{display:flex;align-items:center;justify-content:center;min-height:52px;padding:8px 12px;border-radius:12px;border:2px solid var(--accent);color:var(--accent);font-weight:700;text-decoration:none;text-align:center;background:#fff}﻿.zhero{position:relative;overflow:hidden;isolation:isolate;border-radius:18px;margin:0 0 14px;aspect-ratio:3/2;background:#0b0705;box-shadow:0 6px 22px rgba(0,0,0,.35)}
+.zhero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:38% 50%;transform-origin:40% 50%;animation:zslow 28s ease-in-out infinite alternate}
+.zhero::after{content:"";position:absolute;inset:0;border-radius:18px;box-shadow:inset 0 0 0 1px rgba(255,220,160,.35);pointer-events:none}
+@keyframes zslow{from{transform:scale(1)}to{transform:scale(1.14)}}
+@media (prefers-reduced-motion:reduce){.zhero img{animation:none}}
+  </style>
+<link rel="stylesheet" href="/css/tactile.css?v=2026122905">
 </head>
 <body class="has-bnav">
 <main class="wrap">
@@ -153,6 +164,7 @@
   </section>
 
   <section id="v-result" class="hidden" aria-live="polite">
+    <div class="zhero"><img id="r-zimg" src="" alt="" width="1200" height="571" decoding="async"></div>
     <div class="card hero" id="r-hero"></div>
     <div class="card"><h3>¿Cómo eres?</h3><p id="r-self"></p><p id="r-str"></p></div>
     <div class="card"><h3>Tu relación con la energía del año (estrellas)</h3><p id="r-sip"></p><p id="r-fav"></p></div>
@@ -207,6 +219,8 @@
       if (p.s < 0) return '<div class="pil"><small>'+T.PIL[i]+'</small><b>-</b><i>'+T.unknown+'</i></div>';
       return '<div class="pil"><small>'+T.PIL[i]+'</small><b class="el'+STEM_EL[p.s]+'">'+STEM_H[p.s]+'</b><b class="el'+BR_EL[p.b]+'">'+BR_H[p.b]+'</b><i>'+EL_H[STEM_EL[p.s]]+'・'+EL_H[BR_EL[p.b]]+'</i></div>';
     }).join("");
+    var ZOD = ["rat","ox","tiger","rabbit","dragon","snake","horse","goat","monkey","rooster","dog","pig"];
+    el("r-zimg").src = "/img/zodiac/" + ZOD[r.yb] + ".webp";
     el("r-hero").innerHTML =
       '<span class="badge">'+esc(fmt(T.badge_year, {a: T.ETO[r.yb]}))+'</span>'+
       (r.gd ? '<span class="badge">'+(r.gd==="M"?T.male:T.female)+'</span>' : "")+

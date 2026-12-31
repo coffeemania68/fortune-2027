@@ -1,0 +1,120 @@
+/* 택타일 · 벤토 그리드 · 글래스 스타일 (모든 페이지, 모든 언어 공통)
+   - 반드시 각 페이지 <style> 뒤에 읽혀야 해요(같은 우선순위에서 뒤에 오는 쪽이 이겨요).
+   - 택타일: 두꺼운 아래 가장자리(box-shadow)가 있는 통통한 버튼·타일. 누르면 쑥 들어가요(:active).
+   - 벤토: 타일 하나에 기능 하나, 크기와 색 진하기로 위계를 줘요.
+   - 글래스: 반투명 + 블러. 글자 뒤는 항상 85% 이상 불투명해서 글자 대비는 그대로예요.
+   - 시니어 가독성: 본문 18px 이상, 어두운 글자(#2b2220)와 밝은 바탕을 유지해요. */
+:root{--tk-ink:#7a2c06;--tk-edge:#d9c19a;--tk-soft:#ecdcc0;--glass:rgba(255,252,246,.88);--glass-line:rgba(227,210,184,.9)}
+
+/* 배경: 글래스 뒤로 은은하게 비치는 따뜻한 빛 (고정, 글자와 겹치지 않음) */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(60vmax 40vmax at 8% 4%,rgba(255,196,120,.38),transparent 70%),
+             radial-gradient(55vmax 40vmax at 100% 38%,rgba(255,160,110,.22),transparent 70%),
+             radial-gradient(60vmax 40vmax at 0% 100%,rgba(255,214,150,.3),transparent 70%)}
+:focus-visible{outline:3px solid #1f5fbf;outline-offset:2px}
+
+/* ── 택타일: 버튼 ── */
+.btn,.redo,.ybtn,.links a,.tabs button,.chips7 a,.qchips button,.hgrid button,.pgrid button,.sgrid button,.fsbar button,.top .fsbar button,.moremenu .btn,.linkbtn.chunky{
+  transition:transform .08s ease,box-shadow .08s ease}
+.btn,.links .app,.links .blog,.redo,.ybtn{box-shadow:0 6px 0 var(--tk-ink),0 11px 16px -2px rgba(90,40,10,.3),inset 0 2px 0 rgba(255,255,255,.3)}
+.btn{border-radius:18px;min-height:64px}
+.btn.ghost,.links .blog,.redo,.ybtn{box-shadow:0 6px 0 #cfae7c,0 11px 16px -2px rgba(90,40,10,.2),inset 0 2px 0 rgba(255,255,255,.7)}
+.ybtn,.redo{border-radius:16px}
+.btn:active,.links a:active,.redo:active,.ybtn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--tk-ink),0 2px 4px rgba(90,40,10,.3),inset 0 3px 8px rgba(0,0,0,.28)}
+.btn.ghost:active,.links .blog:active,.redo:active,.ybtn:active{box-shadow:0 1px 0 #cfae7c,0 2px 4px rgba(90,40,10,.2),inset 0 3px 8px rgba(120,80,20,.25)}
+.links{gap:12px}
+.links a{border-radius:16px}
+
+/* 작은 버튼(탭·칩·선택칸): 가장자리 4px */
+.tabs button,.chips7 a,.qchips button,.hgrid button,.pgrid button,.sgrid button,.fsbar button,.top .fsbar button{box-shadow:0 4px 0 var(--tk-edge),inset 0 1px 0 rgba(255,255,255,.8)}
+.tabs button.on,.chips7 a.on,.qchips button.on,.hgrid button.on,.pgrid button.on,.fsbar button.on,.top .fsbar button.on{box-shadow:0 4px 0 var(--tk-ink),inset 0 1px 0 rgba(255,255,255,.3)}
+.tabs button:active,.chips7 a:active,.qchips button:active,.hgrid button:active,.pgrid button:active,.sgrid button:active,.fsbar button:active,.top .fsbar button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--tk-edge),inset 0 2px 5px rgba(120,80,20,.25)}
+.chips7{gap:10px}
+.hgrid,.pgrid,.sgrid{gap:10px}
+.chips7 a,.hgrid button,.pgrid button,.sgrid button{border-radius:16px}
+.seg button:active{filter:brightness(.92)}
+.step{border-radius:20px;box-shadow:0 4px 0 var(--tk-edge)}
+input,select{box-shadow:inset 0 3px 6px rgba(120,80,20,.14)}
+input:focus,select:focus{border-color:var(--accent);box-shadow:inset 0 3px 6px rgba(120,80,20,.14),0 0 0 3px rgba(180,68,15,.25)}
+
+/* ── 택타일: 카드(글 블록) ── */
+.card{border:2px solid var(--tk-soft);border-radius:24px;margin-bottom:22px;background:rgba(255,255,255,.9);
+  box-shadow:0 5px 0 var(--tk-edge),0 14px 22px -10px rgba(120,80,20,.4)}
+.card h3,.card h2{letter-spacing:-.01em}
+/* 긴 글 안의 달·항목 줄은 작은 타일로 */
+.month,.month:first-of-type{border:1px solid var(--tk-soft);border-radius:16px;padding:12px 14px;margin:10px 0 0;background:#fffaf1;box-shadow:0 3px 0 var(--tk-soft)}
+.month p{font-size:18px;line-height:1.7}
+.mh span{font-size:17px}
+.sec{border-top:2px dashed var(--tk-soft)}
+.sec:first-of-type{border-top:0}
+
+/* ── 벤토: 한 칸에 기능 하나, 크기로 위계 ── */
+.tiles{gap:12px}
+.tile{border:2px solid var(--tk-soft);border-radius:22px;padding:12px 14px 10px;background:rgba(255,255,255,.92);box-shadow:0 5px 0 var(--tk-edge),0 12px 18px -10px rgba(120,80,20,.4);transition:transform .08s ease,box-shadow .08s ease}
+.tile b{font-size:21px}
+.tile p{font-size:18px}
+.tile small{font-size:17px}
+.tile.wide{padding:16px 18px 14px;border-color:var(--accent);background:linear-gradient(150deg,#fff3dc,#ffe2b4);box-shadow:0 6px 0 var(--tk-ink),0 14px 22px -8px rgba(120,60,10,.4)}
+.tile.wide b{font-size:25px}
+.tile.wide p{font-size:19px;-webkit-line-clamp:3}
+.tile:active{transform:translateY(4px);box-shadow:0 1px 0 var(--tk-edge),inset 0 3px 8px rgba(120,80,20,.2)}
+.tile.wide:active{box-shadow:0 1px 0 var(--tk-ink),inset 0 3px 8px rgba(0,0,0,.2)}
+.lucky,.lucky3,.pick,.two{gap:12px}
+.lucky div,.lucky3 div,.pick div,.two>div,.dbox,.pair span,.pil{border:2px solid var(--tk-soft);box-shadow:0 3px 0 var(--tk-soft);border-radius:16px}
+.pil{border-radius:14px}
+.pil small,.pil i,.pick small,.lucky small{font-size:17px}
+.dbox{margin-top:12px}
+.grid{gap:10px}
+.grid a{border:2px solid var(--tk-soft);border-radius:16px;background:#fffaf1;box-shadow:0 4px 0 var(--tk-edge);transition:transform .08s ease,box-shadow .08s ease}
+.grid a:active{transform:translateY(3px);box-shadow:0 1px 0 var(--tk-edge)}
+.grid a.on{border-color:var(--accent);background:var(--accent);box-shadow:0 4px 0 var(--tk-ink)}
+.grid a small{font-size:17px}
+.badge,.opt{font-size:17px}
+.tcap,.endnote{font-size:17px}
+.chips div,.chips a,.plist a,.rlist a{border:2px solid var(--tk-soft);box-shadow:0 4px 0 var(--tk-edge)}
+.chips a,.plist a,.rlist a{transition:transform .08s ease,box-shadow .08s ease}
+.chips a:active,.plist a:active,.rlist a:active{transform:translateY(3px);box-shadow:0 1px 0 var(--tk-edge)}
+.rlist a{border-color:var(--accent);box-shadow:0 4px 0 var(--tk-ink)}
+.rlist a:active{box-shadow:0 1px 0 var(--tk-ink)}
+.dstrip{border-radius:20px;box-shadow:0 5px 0 var(--tk-ink),0 12px 18px -8px rgba(120,60,10,.35);transition:transform .08s ease,box-shadow .08s ease}
+.dstrip:active{transform:translateY(4px);box-shadow:0 1px 0 var(--tk-ink)}
+
+/* ── 벤토: 쿠팡 링크 카드 = 이 화면에서 가장 큰 타일 ── */
+.cpbox{margin:32px -6px}
+.cplink{position:relative;display:flex;flex-direction:column;gap:12px;padding:18px 18px 20px;border:3px solid var(--accent);border-radius:28px;
+  background:linear-gradient(155deg,#fff6e3 0%,#ffe0ac 100%);color:var(--text);
+  box-shadow:0 8px 0 var(--tk-ink),0 18px 28px -8px rgba(120,60,10,.45),inset 0 2px 0 rgba(255,255,255,.7);
+  transition:transform .08s ease,box-shadow .08s ease}
+.cplink:active{background:linear-gradient(155deg,#fff6e3,#ffe0ac);transform:translateY(6px);box-shadow:0 2px 0 var(--tk-ink),0 4px 8px rgba(120,60,10,.35),inset 0 4px 10px rgba(0,0,0,.18)}
+.cplink::before{content:"선물 추천";align-self:flex-start;padding:4px 14px;border-radius:999px;background:var(--accent);color:#fff;font-size:17px;font-weight:800;line-height:1.5}
+.cpsay{display:block;-webkit-line-clamp:unset;overflow:visible;font-size:21px;line-height:1.5;font-weight:800;color:var(--text);word-break:keep-all}
+.cpcard{margin-top:0;border:2px solid var(--tk-soft);border-radius:20px;background:#fff;box-shadow:0 4px 0 var(--tk-edge)}
+.cpimg{aspect-ratio:1.6/1;border-bottom:2px solid var(--tk-soft)}
+.cptxt{padding:12px 14px}
+.cptxt small{font-size:17px;color:#4a3f38}
+.cptxt b{margin-top:2px;font-size:20px;line-height:1.4;white-space:normal;overflow:visible}
+.cplink::after{content:"쿠팡에서 보기 ›";display:flex;align-items:center;justify-content:center;min-height:62px;border-radius:18px;background:var(--accent);color:#fff;font-size:22px;font-weight:800;box-shadow:0 5px 0 var(--tk-ink),inset 0 2px 0 rgba(255,255,255,.3)}
+
+/* ── 글래스: 떠 있는 패널(헤더·탭·아래 메뉴·시트) ── */
+.tabs{background:rgba(255,248,238,.88);border-radius:18px}
+.bnav{background:var(--glass);border-top:1px solid var(--glass-line)}
+.bnav a,.bnav button{border-radius:16px;margin:0 3px}
+.bnav a:active,.bnav button:active{background:var(--card2);transform:scale(.96)}
+.actbar{background:rgba(255,248,238,.9);border-top:1px solid var(--glass-line)}
+.moremenu{background:rgba(255,252,246,.94);border-radius:24px;border:2px solid var(--tk-soft)}
+.sheet{background:rgba(30,18,8,.45)}
+.sheet-p{background:rgba(255,252,246,.94);border-top:2px solid var(--tk-soft)}
+.top{background:rgba(255,248,238,.9)}
+.langbar{background:rgba(255,248,238,.9)}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  .tabs,.bnav,.actbar,.moremenu,.sheet-p,.top,.langbar{-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}
+  .sheet{-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+}
+/* 블러를 못 쓰는 브라우저: 완전 불투명으로 바꿔 글자 대비를 지켜요 */
+@supports not ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  .tabs,.bnav,.actbar,.moremenu,.sheet-p,.top,.langbar{background-color:#fffaf1}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .btn,.redo,.ybtn,.links a,.tabs button,.chips7 a,.qchips button,.hgrid button,.pgrid button,.sgrid button,.tile,.grid a,.chips a,.plist a,.rlist a,.dstrip,.cplink{transition:none}
+}
