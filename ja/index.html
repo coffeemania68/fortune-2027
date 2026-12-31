@@ -57,10 +57,12 @@
   input,select{width:100%;min-height:56px;padding:8px;border-radius:12px;border:2px solid #cdb893;background:#fff;color:var(--text);font-size:20px;font-family:inherit}
   input{text-align:center}
   .unit{flex:none;font-weight:700}
+  .dfield input{flex:1;min-width:0;width:auto;padding:8px 4px;text-align:center}
   .opt{font-size:13px;font-weight:400;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:6px}
   .seg{display:flex;gap:8px}
   .seg label{flex:1;margin:0;font-weight:700}
-  .seg input{position:absolute;opacity:0;pointer-events:none}
+  .seg label{position:relative}
+  .seg input{position:absolute;left:0;top:0;width:1px;height:1px;min-height:0;padding:0;border:0;opacity:0;pointer-events:none}
   .seg span{display:flex;align-items:center;justify-content:center;min-height:52px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--sub);font-size:17px;cursor:pointer}
   .seg input:checked+span{background:var(--accent);border-color:var(--accent);color:#fff}
   .seg input:focus-visible+span{outline:3px solid var(--accent2);outline-offset:2px}
@@ -103,16 +105,34 @@
   .links a{display:flex;align-items:center;justify-content:center;min-height:52px;padding:8px 12px;border-radius:12px;border:2px solid var(--accent);color:var(--accent);font-weight:700;text-decoration:none;text-align:center}
   footer{margin-top:24px;font-size:13px;color:var(--sub)}
   footer a{color:var(--sub)}
-﻿.zhero{position:relative;overflow:hidden;isolation:isolate;border-radius:18px;margin:0 0 14px;aspect-ratio:3/2;background:#0b0705;box-shadow:0 6px 22px rgba(0,0,0,.35)}
+.zhero{position:relative;overflow:hidden;isolation:isolate;border-radius:18px;margin:0 0 14px;width:100%;aspect-ratio:3/2;max-height:40vh;max-height:40dvh;background:#0b0705;box-shadow:0 6px 22px rgba(0,0,0,.35)}
 .zhero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:38% 50%;transform-origin:40% 50%;animation:zslow 28s ease-in-out infinite alternate}
 .zhero::after{content:"";position:absolute;inset:0;border-radius:18px;box-shadow:inset 0 0 0 1px rgba(255,220,160,.35);pointer-events:none}
 @keyframes zslow{from{transform:scale(1)}to{transform:scale(1.14)}}
 @media (prefers-reduced-motion:reduce){.zhero img{animation:none}}
   </style>
 
-<link rel="stylesheet" href="/css/tactile.css?v=2026122905">
+
+
+
+
+
+
+<style id="i18n-css">.langbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px 10px;background:var(--bg);border-bottom:1px solid var(--line);font-size:15px}.langbar a,.langbar span{padding:4px 12px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--sub);background:#fff}.langbar .on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}.bnav.five a{font-size:14px;overflow-wrap:normal}.bnav{box-shadow:0 -8px 14px -6px rgba(90,60,20,.22);position:fixed;left:0;right:0;bottom:0;z-index:24;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}.bnav a{display:flex;align-items:center;justify-content:center;min-height:64px;padding:4px 2px;text-align:center;text-decoration:none;color:var(--sub);font-weight:700;line-height:1.25}.bnav a.on{color:var(--accent);background:var(--card2)}.bnav.five{grid-template-columns:repeat(5,1fr)}body.has-bnav{padding-bottom:calc(80px + env(safe-area-inset-bottom))}.pfoot{margin:24px 0 8px;text-align:center;font-size:15px}.pfoot a{color:var(--sub);display:inline-block;padding:10px 12px}.fsbar{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:700;color:var(--sub)}.fsbar button{flex:1;min-height:48px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--text);font-size:17px;font-weight:700;font-family:inherit;cursor:pointer}.fsbar button.on{background:var(--accent);border-color:var(--accent);color:#fff}.menu-links{display:grid;gap:8px}.menu-links a{display:flex;align-items:center;justify-content:center;min-height:52px;padding:8px 12px;border-radius:12px;border:2px solid var(--accent);color:var(--accent);font-weight:700;text-decoration:none;text-align:center;background:#fff}</style>
+<link rel="stylesheet" href="/css/tactile.css?v=2026123101">
 </head>
 <body class="has-bnav">
+
+
+
+
+
+
+
+
+
+
+<!--i18n-nav--><div class="navtop" role="navigation" aria-label="移動"><a class="nt-btn nt-back" href="/ja/" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>戻る</span></a><a class="nt-btn nt-home" href="/ja/" data-home><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5.5 9.5V20h4.5v-6h4v6h4.5V9.5"/></svg><span>ホーム</span></a></div><script src="/js/navtop.js?v=2026123102" defer></script><!--/i18n-nav-->
 <main class="wrap">
   <!--i18n-head--><header class="top"><b>2027年 四柱推命</b></header><nav class="langbar" aria-label="Language"><a href="/" hreflang="ko" lang="ko">한국어</a><span class="on" aria-current="true">日本語</span><a href="/es/" hreflang="es" lang="es">Español</a><a href="/zh-tw/" hreflang="zh-TW" lang="zh-TW">繁體中文</a></nav><!--/i18n-head-->
 
@@ -162,7 +182,9 @@
 
   <!-- 結果 -->
   <section id="v-result" class="hidden" aria-live="polite">
+    <button class="btn editbirth" type="button" id="editTop"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1z"/></svg><span>生年月日を修正</span></button>
     <div class="zhero"><img id="r-zimg" src="" alt="" width="1200" height="571" decoding="async"></div>
+    <a class="btn ghost wpbtn" id="r-wp" href="/img/wall/tiger.jpg" download="najeon-wallpaper.jpg">干支の螺鈿壁紙をダウンロード</a>
     <div class="card hero" id="r-hero"></div>
     <div class="card"><h3>あなたはどんな人?</h3><p id="r-self"></p><p id="r-str"></p></div>
     <div class="card"><h3>今年の気とあなたの関係(通変星)</h3><p id="r-sip"></p><p id="r-fav"></p></div>
@@ -176,6 +198,17 @@
       <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-7488656479974609" data-ad-slot="4452913457" data-ad-format="auto" data-full-width-responsive="true"></ins>
     </div>
 
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
     
     
     
@@ -210,12 +243,23 @@
 
 
 
-<script src="../js/birthstore.js?v=20261225"></script>
+<script src="../js/birthstore.js?v=2026123101"></script>
+
+
+
+
+
+
+
+
+
+
+
 
 
 
 <!--i18n-bnav--><nav class="bnav five" aria-label="メニュー"><a href="/ja/" class="on" aria-current="page">新年運勢</a><a href="/ja/gunghap.html">相性</a><a href="/ja/tti/">干支別</a><a href="/ja/2027-samjae/">三災</a><a href="/ja/2027-jeongmi/">丁未年</a></nav><!--/i18n-bnav-->
-<script src="../js/saju.js?v=20261225"></script>
+<script src="../js/saju.js?v=2026123101"></script>
 <script>
 (function(){
   /* 計算は ../js/saju.js の analyze() をそのまま使い、表示文だけを日本語にします。 */
@@ -319,6 +363,8 @@
     }).join("");
     var ZOD = ["rat","ox","tiger","rabbit","dragon","snake","horse","goat","monkey","rooster","dog","pig"];
     el("r-zimg").src = "/img/zodiac/" + ZOD[r.yb] + ".webp";
+    el("r-wp").href = "/img/wall/" + ZOD[r.yb] + ".jpg";
+    el("r-wp").setAttribute("download", ZOD[r.yb] + "-najeon-wallpaper.jpg");
     el("r-hero").innerHTML =
       '<span class="badge">'+esc(ETO[r.yb])+'年</span>'+
       (r.gd ? '<span class="badge">'+(r.gd==="M"?"男性":"女性")+'</span>' : "")+
@@ -439,7 +485,9 @@
     res.lunarNote = lunarNote;
     render(res);
   });
-  el("redo").addEventListener("click", function(){ show("v-form"); el("fy").focus(); });
+  function goEdit(){ show("v-form"); el("fy").scrollIntoView({block:"center"}); el("fy").focus(); el("fy").select(); }
+  el("redo").addEventListener("click", goEdit);
+  el("editTop").addEventListener("click", goEdit);
   el("to-blog").addEventListener("click", function(){ if (typeof gtag === "function") gtag("event", "ja_to_dream_blog"); });
 })();
 </script>

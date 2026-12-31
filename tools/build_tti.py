@@ -13,7 +13,7 @@ import common as I18N  # 언어 페이지(ja/es/zh-tw) 주소 규칙. hreflang �
 BASE = "https://saju.mypawstory.com/"
 BLOG = "https://dream.mypawstory.com/blog/"
 APP = "https://dream.mypawstory.com"
-ASSET_V = "20261231"   # css/js 주소 뒤 ?v= 값. 파일을 고치면 tools/bump_version.py 로 바꿔 주세요(옛 캐시와 섞여 보이는 것을 막아요)
+ASSET_V = "2026123102"   # css/js 주소 뒤 ?v= 값. 파일을 고치면 tools/bump_version.py 로 바꿔 주세요(옛 캐시와 섞여 보이는 것을 막아요)
 UPDATED = "2026-12-27"   # 문구를 고치면 이 날짜도 바꿔 주세요 (sitemap lastmod, 구조화 데이터 dateModified)
 SITE_NAME = "2027 토정비결 · 신년운세"
 OG_IMG = "https://saju.mypawstory.com/img/og-share.jpg"
@@ -197,6 +197,16 @@ td small{display:block;color:var(--sub);font-size:17px}
 """
 
 
+def y2(y):
+    """출생연도는 두 자리로 통일한다: 1960 -> 60"""
+    return f"{y % 100:02d}"
+
+
+def ylist(years):
+    """60·72·84년생 모양으로 묶는다."""
+    return "·".join(y2(y) for y in years) + "년생"
+
+
 ZIMG = {"cow": "ox", "sheep": "goat", "chicken": "rooster"}
 
 
@@ -204,11 +214,12 @@ def zodiac_img(slug):
     return f'<img class="zimg" src="/img/zodiac/{ZIMG.get(slug, slug)}.webp" alt="" width="1200" height="571" decoding="async">'
 
 
-def page(title, desc, url, body, ld=None, note=True):
+def page(title, desc, url, body, ld=None, note=True, og=None):
     note_html = ('<p class="note">※ 띠는 양력 2월 4일경(입춘)을 기준으로 바뀌어요. 1월이나 2월 초에 태어났다면 전년도 띠일 수 있어요. '
                  '이 풀이는 띠와 2027년 정미년의 관계를 바탕으로 한 재미용 콘텐츠이고, 의학·법률·투자 판단의 근거로 쓸 수 없어요.</p>') if note else ""
     ld_html = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in (ld or []))
     cp_js = f'\n<script src="/js/cp.js?v={ASSET_V}"></script>' if "data-cpslot" in body else ""
+    og_alt = html.escape(title) if og else "황금빛 양과 돼지 새끼들이 한옥 마당에서 금 동전 사이를 뛰노는 그림"
     i18n_key = next((k for k, v in I18N.KO_PATH.items() if BASE.rstrip("/") + v == url), None)
     hreflang_html = I18N.hreflang_tags(i18n_key) + "\n" if i18n_key else ""
     langfoot = ""
@@ -240,19 +251,20 @@ def page(title, desc, url, body, ld=None, note=True):
 <meta property="og:type" content="article">
 <meta property="og:url" content="{url}">
 <meta property="og:site_name" content="2027 토정비결 · 신년운세">
-<meta property="og:image" content="https://saju.mypawstory.com/img/og-share.jpg">
+<meta property="og:image" content="{og or OG_IMG}">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="황금빛 양과 돼지 새끼들이 한옥 마당에서 금 동전 사이를 뛰노는 그림">
+<meta property="og:image:alt" content="{og_alt}">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://saju.mypawstory.com/img/og-share.jpg">
+<meta name="twitter:image" content="{og or OG_IMG}">
 {ld_html}<style>{CSS}</style>
 <link rel="stylesheet" href="/css/common.css?v={ASSET_V}">
 <link rel="stylesheet" href="/css/tactile.css?v={ASSET_V}">
 </head>
 <body class="has-bnav">
+{I18N.navtop("ko")}
 <header class="top">
   <div class="fsbar"><span>글자</span><button data-z="1">보통</button><button data-z="1.2">크게</button><button data-z="1.4">아주 크게</button></div>
 </header>
@@ -261,12 +273,7 @@ def page(title, desc, url, body, ld=None, note=True):
 {note_html}
 </div>
 <footer class="pfoot"><a href="/privacy.html">개인정보처리방침</a></footer>{langfoot}
-<nav class="bnav" aria-label="메뉴">
-  <a href="/#/tojeong">토정비결</a>
-  <a href="/#/year">신년운세</a>
-  <a href="/#/today">오늘 운세</a>
-  <a href="/gunghap.html">궁합</a>
-</nav>
+{I18N.ko_bnav("tti" if "/tti/" in url else "gunghap" if "gunghap" in url else "")}
 <script src="/js/fontsize.js?v={ASSET_V}"></script>{cp_js}
 </body>
 </html>
@@ -312,12 +319,12 @@ def build_animal(i):
     for y in sorted(years):
         s = (y - 4) % 10
         sip = sip_of(s, 3)
-        rows.append(f'<tr><th>{y}년생<small style="font-weight:400;color:var(--sub);display:block;font-size:17px">만 {2027 - y}세</small></th>'
+        rows.append(f'<tr><th>{y2(y)}년생<small style="font-weight:400;color:var(--sub);display:block;font-size:17px">만 {2027 - y}세</small></th>'
                     f'<td><b>{STEMS[s]}{BR[i]}년 · {COLOR[s]} {n}</b><small>{YEAR_LINE[sip]}</small></td></tr>')
     sanjae = (f'<div class="card"><h2>삼재 안내</h2><p>{n}띠는 2025년부터 2027년까지 삼재 구간이고, 2027년은 마지막 해인 날삼재예요. '
               f'삼재는 전통 민속의 관점이라 참고만 하시고, 무리한 확장보다 정리와 마무리에 집중하면 좋아요.</p>'
               f'<a class="btn ghost" href="/2027-samjae/">2027년 삼재띠 자세히 보기</a></div>') if a["sanjae"] else ""
-    year_list = ", ".join(f"{y}년생" for y in sorted(years) if 2027 - y >= 40)
+    year_list = ylist([y for y in sorted(years) if 2027 - y >= 40])
     title = f"2027년 {n}띠 운세 | 정미년 {n}띠 신년운세와 나이별 풀이"
     desc = f"2027년 정미년 {n}띠 운세. {a['rel']} 관계로 보는 총운, 재물운, 직장운, 가정운, 건강운과 {year_list} 나이별 풀이."
     url = f"{BASE}tti/{a['slug']}/"
@@ -330,6 +337,7 @@ def build_animal(i):
   <div class="zb"><span class="badge">{n}띠({BR[i]})</span><span class="badge">올해와의 관계: {a['rel']}</span>{'<span class="badge">날삼재</span>' if a['sanjae'] else ''}</div>
   <div class="stars">{"★" * a['stars']}{"☆" * (5 - a['stars'])}</div>
 </div>
+<a class="btn ghost wpbtn" href="/img/wall/{ZIMG.get(a['slug'], a['slug'])}.jpg" download="{a['slug']}-najeon-wallpaper.jpg">내 띠 자개 배경화면 받기</a>
 <div class="card"><h2>{n}띠는 어떤 사람일까요</h2><p>{a['self']}</p></div>
 <div class="card">
   <div class="sec"><h3>총운</h3><p>{a['total']}</p></div>
@@ -356,7 +364,7 @@ def build_animal(i):
 """
     ld = [ld_article(title, desc, url),
           ld_crumbs((SITE_NAME, BASE), ("띠별 운세", BASE + "tti/"), (f"{n}띠", url))]
-    return url, page(title, desc, url, body, ld)
+    return url, page(title, desc, url, body, ld, og=f"https://saju.mypawstory.com/img/og/{ZIMG.get(a['slug'], a['slug'])}.jpg")
 
 
 def build_hub():
@@ -403,7 +411,7 @@ def build_samjae():
     sam.sort(key=lambda i: [11, 3, 7].index(i))
     rows = "".join(
         f'<tr><th><a href="/tti/{ANIMALS[i]["slug"]}/">{ANIMALS[i]["name"]}띠</a></th>'
-        f'<td>{", ".join(f"{y}년생" for y in birth_years(i))}<small>2027년은 날삼재(삼재의 마지막 해)</small></td></tr>'
+        f'<td>{ylist(birth_years(i))}<small>2027년은 날삼재(삼재의 마지막 해)</small></td></tr>'
         for i in sam)
     cycle = [("2025~2027년", "돼지띠, 토끼띠, 양띠", "2027년 날삼재"),
              ("2028~2030년", "호랑이띠, 말띠, 개띠", "2028년 들삼재 시작"),

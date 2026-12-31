@@ -77,10 +77,11 @@ td small{display:block;color:var(--sub);font-size:17px}
 @keyframes zslow{from{transform:scale(1)}to{transform:scale(1.14)}}
 @media (prefers-reduced-motion:reduce){.zimg{animation:none}}
 </style>
-<link rel="stylesheet" href="/css/common.css?v=20261231">
-<link rel="stylesheet" href="/css/tactile.css?v=20261231">
+<link rel="stylesheet" href="/css/common.css?v=2026123102">
+<link rel="stylesheet" href="/css/tactile.css?v=2026123102">
 </head>
 <body class="has-bnav">
+<div class="navtop" role="navigation" aria-label="이동"><a class="nt-btn nt-back" href="/#/" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>뒤로</span></a><a class="nt-btn nt-home" href="/#/" data-home><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5.5 9.5V20h4.5v-6h4v6h4.5V9.5"/></svg><span>홈</span></a></div><script src="/js/navtop.js?v=2026123102" defer></script>
 <header class="top">
   <div class="fsbar"><span>글자</span><button data-z="1">보통</button><button data-z="1.2">크게</button><button data-z="1.4">아주 크게</button></div>
 </header>
@@ -96,7 +97,7 @@ td small{display:block;color:var(--sub);font-size:17px}
 <div class="card"><h2>삼재란 무엇일까요</h2>
 <p>삼재(三災)는 9년마다 찾아와 3년 동안 머문다는 세 가지 어려움에 대한 전통 민속 신앙이에요. 첫해를 들삼재, 둘째 해를 눌삼재, 셋째 해를 날삼재라고 불러요.</p>
 <p>서로 잘 맞는 삼합 띠 세 개가 함께 삼재를 맞아요. 돼지띠, 토끼띠, 양띠는 뱀·말·양의 해(2025~2027년)에 삼재가 들어요.</p></div>
-<div class="card"><h2>2027년 삼재띠 출생연도</h2><table><tr><th><a href="/tti/pig/">돼지띠</a></th><td>1947년생, 1959년생, 1971년생, 1983년생, 1995년생, 2007년생, 2019년생<small>2027년은 날삼재(삼재의 마지막 해)</small></td></tr><tr><th><a href="/tti/rabbit/">토끼띠</a></th><td>1939년생, 1951년생, 1963년생, 1975년생, 1987년생, 1999년생, 2011년생, 2023년생<small>2027년은 날삼재(삼재의 마지막 해)</small></td></tr><tr><th><a href="/tti/sheep/">양띠</a></th><td>1943년생, 1955년생, 1967년생, 1979년생, 1991년생, 2003년생, 2015년생<small>2027년은 날삼재(삼재의 마지막 해)</small></td></tr></table></div>
+<div class="card"><h2>2027년 삼재띠 출생연도</h2><table><tr><th><a href="/tti/pig/">돼지띠</a></th><td>47·59·71·83·95·07·19년생<small>2027년은 날삼재(삼재의 마지막 해)</small></td></tr><tr><th><a href="/tti/rabbit/">토끼띠</a></th><td>39·51·63·75·87·99·11·23년생<small>2027년은 날삼재(삼재의 마지막 해)</small></td></tr><tr><th><a href="/tti/sheep/">양띠</a></th><td>43·55·67·79·91·03·15년생<small>2027년은 날삼재(삼재의 마지막 해)</small></td></tr></table></div>
 <div class="card"><h2>날삼재, 이렇게 보내세요</h2>
 <div class="sec"><h3>정리와 마무리</h3><p>새로 크게 벌이기보다 2025년부터 이어 온 일을 마무리하기 좋은 해예요. 미뤄 둔 서류, 빚, 집안 정리를 끝내 보세요.</p></div>
 <div class="sec"><h3>돈은 지키는 쪽으로</h3><p>보증, 무리한 대출, 큰 투자는 한 번 더 생각해 보세요.</p></div>
@@ -114,13 +115,8 @@ td small{display:block;color:var(--sub);font-size:17px}
 </div>
 <footer class="pfoot"><a href="/privacy.html">개인정보처리방침</a></footer>
 <nav class="langfoot" aria-label="Language" style="text-align:center;font-size:15px;margin:10px 0"><a href="/ja/2027-samjae/" hreflang="ja" lang="ja">日本語</a> · <a href="/es/2027-samjae/" hreflang="es" lang="es">Español</a> · <a href="/zh-tw/2027-samjae/" hreflang="zh-TW" lang="zh-TW">繁體中文</a></nav>
-<nav class="bnav" aria-label="메뉴">
-  <a href="/#/tojeong">토정비결</a>
-  <a href="/#/year">신년운세</a>
-  <a href="/#/today">오늘 운세</a>
-  <a href="/gunghap.html">궁합</a>
-</nav>
-<script src="/js/fontsize.js?v=20261231"></script>
-<script src="/js/cp.js?v=20261231"></script>
+<nav class="bnav five" id="bnav" aria-label="메뉴"><a href="/#/tojeong" data-nav="tojeong">토정비결</a><a href="/#/year" data-nav="year">신년운세</a><a href="/#/today" data-nav="today">오늘 운세</a><a href="/tti/" data-nav="tti">띠별</a><a href="/gunghap.html" data-nav="gunghap">궁합</a></nav>
+<script src="/js/fontsize.js?v=2026123102"></script>
+<script src="/js/cp.js?v=2026123102"></script>
 </body>
 </html>
