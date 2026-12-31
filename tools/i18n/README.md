@@ -13,3 +13,5 @@
 URLs mirror Korean: `/{lang}/`, `/{lang}/gunghap.html`, `/{lang}/tti/`, `/{lang}/tti/{slug}/`, `/{lang}/2027-samjae/`, `/{lang}/2027-jeongmi/`.
 
 Not translated: the Korean SPA features (today's fortune, Tojeong 120 hexagrams in `js/tojeong-data.js`, monthly/daeun detail, dream search), Coupang cards, and the privacy page (language pages link to the Korean one).
+
+Style: every page links css/tactile.css (tactile buttons, bento tiles, glass panels) after its inline <style>. The build adds the link through common.with_tactile() (build_i18n.py) and the page template in build_tti.py, so rebuilding keeps it. Edit the look in css/tactile.css only.

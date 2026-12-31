@@ -46,6 +46,8 @@ def load(lang):
 def write(rel, text):
     p = os.path.join(ROOT, rel)
     os.makedirs(os.path.dirname(p), exist_ok=True)
+    if p.endswith(".html") and "</head>" in text:
+        text = C.with_tactile(text)
     with open(p, "w", encoding="utf8", newline="\n") as f:
         f.write(text)
 
@@ -407,8 +409,20 @@ def patch_ko_pages():
     for rel, key in (("index.html", "home"), ("gunghap.html", "gunghap")):
         t, nl, p = patch_hreflang(rel, key)
         t = patch_ko_footer(t, key)
+        t = C.with_tactile(t)
         with open(p, "w", encoding="utf8", newline="") as f:
             f.write(t.replace("\n", nl))
+
+
+def patch_tactile_only(rel):
+    """손으로 쓴 페이지(privacy.html 등)에도 택타일 스타일 링크만 멱등하게 넣는다."""
+    p = os.path.join(ROOT, rel)
+    with open(p, encoding="utf8", newline="") as f:
+        t = f.read()
+    nl = "\r\n" if "\r\n" in t else "\n"
+    t = C.with_tactile(t.replace("\r\n", "\n"))
+    with open(p, "w", encoding="utf8", newline="") as f:
+        f.write(t.replace("\n", nl))
 
 
 def patch_ja_home():
@@ -433,6 +447,7 @@ def patch_ja_home():
     t = re.sub(r'<!--i18n-bnav-->[\s\S]*?<!--/i18n-bnav-->', '', t)
     t = t.replace('<script src="../js/saju.js', '<!--i18n-bnav-->' + C.bnav("ja", S, "home") + '<!--/i18n-bnav-->\n<script src="../js/saju.js', 1)
     t = t.replace("<body>", '<body class="has-bnav">', 1)
+    t = C.with_tactile(t)
     with open(p, "w", encoding="utf8", newline="") as f:
         f.write(t.replace("\n", nl))
 
@@ -455,6 +470,7 @@ def build_sitemap():
 
 def main():
     patch_ko_pages()
+    patch_tactile_only("privacy.html")
     for lang in ("ja", "es", "zh-tw"):
         S = load(lang)
         write(f"{C.LANGS[lang]['prefix'][1:]}/tti/index.html", build_hub(lang, S))

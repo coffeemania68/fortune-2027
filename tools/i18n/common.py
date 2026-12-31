@@ -15,6 +15,17 @@ DREAM = "https://dream.mypawstory.com"
 OG_IMG = BASE + "/img/og-share.jpg"
 ASSET_V = "2026122905"
 
+import re as _re
+_TACTILE_RE = _re.compile(r'[ \t]*<link rel="stylesheet" href="/css/tactile\.css(\?v=\d+)?">\r?\n?')
+
+
+def with_tactile(t):
+    """택타일·벤토·글래스 스타일(css/tactile.css)을 </head> 바로 앞(각 페이지 <style> 뒤)에 한 번만 넣는다. 이미 있으면 그 ?v= 값을 지킨다(bump_version.py 와 맞물림)."""
+    m = _TACTILE_RE.search(t)
+    v = (m.group(1) if m and m.group(1) else "?v=" + ASSET_V)
+    t = _TACTILE_RE.sub("", t)
+    return t.replace("</head>", f'<link rel="stylesheet" href="/css/tactile.css{v}">\n</head>', 1)
+
 LANGS = {
     "ja": dict(code="ja", prefix="/ja", html="ja", hreflang="ja", og="ja_JP", label="日本語", ld="ja-JP", cur="JPY",
                font='"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",Meiryo,sans-serif'),

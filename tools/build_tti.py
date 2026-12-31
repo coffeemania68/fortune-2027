@@ -250,6 +250,7 @@ def page(title, desc, url, body, ld=None, note=True):
 <meta name="twitter:image" content="https://saju.mypawstory.com/img/og-share.jpg">
 {ld_html}<style>{CSS}</style>
 <link rel="stylesheet" href="/css/common.css?v={ASSET_V}">
+<link rel="stylesheet" href="/css/tactile.css?v={ASSET_V}">
 </head>
 <body class="has-bnav">
 <header class="top">
