@@ -365,6 +365,28 @@
   .rlist a:active{background:#fff1dc}
   .rlist a::after{content:"해몽 보기 ›";align-self:flex-end;min-height:40px;display:flex;align-items:center;padding:0 16px;border-radius:20px;background:var(--accent);color:#fff;font-size:17px;font-weight:700}
   .rlist+p .linkbtn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--accent);font-weight:700;text-decoration:none;text-align:center}
+  /* 홈: 띠 얼굴 12개 + 색 타일 5개 */
+  body.is-gate{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  #v-gate{margin:0;overflow:visible;background:none;text-align:center}
+  #v-gate.on{display:block;height:auto;min-height:0}
+  .hm-t{font-size:30px;margin:4px 0 14px;color:var(--accent)}
+  .hm-faces{display:grid;grid-template-columns:repeat(3,1fr);gap:26px 8px;margin:0 0 24px;padding-top:22px}
+  .hm-f{display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:var(--text);font-size:19px;font-weight:800;line-height:1.2;animation:hmbob 2.6s ease-in-out infinite alternate}
+  .hm-f:nth-child(even){animation-direction:alternate-reverse}
+  .hm-c{position:relative;display:block;width:min(27vw,128px);aspect-ratio:1;filter:drop-shadow(0 5px 0 var(--tk-edge))}
+  .hm-c i{position:absolute;inset:0;display:block;border-radius:50%;background:#f5eee2}
+  .hm-a{position:absolute;inset:0;display:block;border-radius:50%;overflow:hidden}.hm-x{position:absolute;inset:0;display:block;clip-path:polygon(108.0% 50.0%,106.0% 31.9%,100.2% 15.0%,91.0% 0.5%,79.0% -10.6%,65.0% -17.6%,50.0% -20.0%,35.0% -17.6%,21.0% -10.6%,9.0% 0.5%,-0.2% 15.0%,-6.0% 31.9%,-8.0% 50.0%)}
+  .hm-c img{position:absolute;max-width:none;width:calc(10000% / var(--d));height:auto;left:calc(50% - var(--cx) * 100% / var(--d));top:calc(50% - var(--cy) * 100% / var(--d));-webkit-user-select:none;user-select:none;pointer-events:none}
+  .hm-f:active{animation-play-state:paused}
+  @keyframes hmbob{from{transform:translateY(-7px)}to{transform:translateY(7px)}}
+  .hm-tiles{display:grid;gap:16px;margin:0 0 20px}
+  .hm-tile{display:flex;align-items:center;justify-content:center;min-height:92px;border-radius:22px;color:#fff;text-decoration:none;font-size:36px;font-weight:800;letter-spacing:-.02em;background:var(--c);box-shadow:0 9px 0 var(--ci),0 16px 22px -6px rgba(60,30,10,.4),inset 0 3px 0 rgba(255,255,255,.35);text-shadow:0 2px 0 rgba(0,0,0,.25);animation:hmglow 3s ease-in-out infinite;transition:transform .08s,box-shadow .08s}
+  .hm-tile:nth-child(even){animation-delay:-1.5s}
+  .hm-tile:active{animation:none;transform:translateY(7px);box-shadow:0 2px 0 var(--ci),0 4px 8px rgba(60,30,10,.35),inset 0 4px 10px rgba(0,0,0,.25)}
+  .t1{--c:#b4440f;--ci:#6e2406}.t2{--c:#1f6f4a;--ci:#0f4029}.t3{--c:#2a5ca8;--ci:#143562}.t4{--c:#a62c68;--ci:#601338}.t5{--c:#6b3fa3;--ci:#3c1f66}
+  @keyframes hmglow{0%,100%{filter:brightness(.88)}50%{filter:brightness(1.22) saturate(1.1)}}
+  #v-gate .gate-edit{margin-top:6px}
+  @media (prefers-reduced-motion:reduce){.hm-f,.hm-tile{animation:none}}
 </style>
 <link rel="stylesheet" href="/css/tactile.css?v=2026123102">
 </head>
@@ -379,14 +401,16 @@
 
   <!-- 대문 -->
   <section class="view" id="v-gate">
-    <img class="gate-art" src="img/gate-art.webp" width="819" height="1024" alt="" loading="lazy" decoding="async">
-    <div class="gate-fx" id="gateFx" aria-hidden="true"></div>
-    <div class="gate-coins" id="gateCoins" aria-hidden="true"></div>
-    <div class="gate-text">
-      <h1>2027 토정비결</h1>
-      <a class="btn gate-btn" href="#/birth">무료 운세 보기</a>
-      <a class="btn ghost gate-btn gate-edit hidden" id="gateEdit" href="#/birth/edit"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1z"/></svg><span>생년월일 수정</span></a>
-    </div>
+    <h1 class="hm-t">2027 토정비결</h1>
+    <nav class="hm-faces" id="hmFaces" aria-label="띠별 오늘의 운세"></nav>
+    <nav class="hm-tiles" aria-label="운세 메뉴">
+      <a class="hm-tile t1" href="#/year"><b>신년운세</b></a>
+      <a class="hm-tile t2" href="#/tojeong"><b>토정비결</b></a>
+      <a class="hm-tile t3" href="#/today"><b>오늘 운세</b></a>
+      <a class="hm-tile t4" href="/gunghap.html"><b>궁합</b></a>
+      <a class="hm-tile t5" href="#/dream"><b>꿈해몽</b></a>
+    </nav>
+    <a class="btn ghost gate-btn gate-edit hidden" id="gateEdit" href="#/birth/edit"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1z"/></svg><span>생년월일 수정</span></a>
   </section>
 
   <!-- 생년월일 -->
