@@ -65,11 +65,12 @@ td small{display:block;color:var(--sub);font-size:17px}
 .grid a.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
 .grid a small{display:block;font-size:16px;color:var(--sub)}
 .note{font-size:17px;color:var(--sub);margin-top:18px}
-.zcard{position:relative;overflow:hidden;isolation:isolate;min-height:260px;display:flex;flex-direction:column;justify-content:center}
+.zcard{position:relative;overflow:hidden;isolation:isolate;min-height:320px;padding:0}
 .zimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transform-origin:50% 45%;animation:zslow 28s ease-in-out infinite alternate}
-.zcard::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,248,238,.5));backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
-.zcard .badge{background:rgba(255,255,255,.72)}
-.zcard .stars{text-shadow:0 1px 6px rgba(255,255,255,.9)}
+.zcard::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,0) 60%,rgba(10,6,4,.5))}
+.zcard .zb{position:absolute;left:0;right:0;bottom:10px;padding:0 8px}
+.zcard .badge{font-size:14px;padding:2px 10px;margin:2px;color:#fff;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.zcard .stars{position:absolute;top:8px;right:12px;font-size:20px;letter-spacing:2px;color:#ffd27a;text-shadow:0 1px 4px rgba(0,0,0,.9)}
 @keyframes zslow{from{transform:scale(1)}to{transform:scale(1.14)}}
 @media (prefers-reduced-motion:reduce){.zimg{animation:none}}
 .langbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px 10px;background:var(--bg);border-bottom:1px solid var(--line);font-size:15px}.langbar a,.langbar span{padding:4px 12px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--sub);background:#fff}.langbar .on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}.bnav.five a{font-size:14px;overflow-wrap:anywhere}.adzone{margin:18px 0;min-height:100px}.adzone.adzone-off{display:none}.adlbl{font-size:12px;color:var(--sub);margin:0 0 4px}.pfoot{margin-top:24px;text-align:center;font-size:15px;color:var(--sub)}.pfoot a{color:var(--sub)}body{word-break:normal;overflow-wrap:anywhere;line-break:strict}</style>
@@ -87,7 +88,7 @@ td small{display:block;color:var(--sub);font-size:17px}
 <p class="lead">這一年，收尾比開始更有福。</p>
 <div class="card zcard" style="text-align:center">
   <img class="zimg" src="/img/zodiac/rabbit.webp" alt="" width="1200" height="571" decoding="async">
-  <span class="badge">屬兔(卯)</span><span class="badge">與今年的關係:三合</span><span class="badge">出三災</span>
+  <div class="zb"><span class="badge">屬兔(卯)</span><span class="badge">與今年的關係:三合</span><span class="badge">出三災</span></div>
   <div class="stars">★★★★☆</div>
 </div>
 <div class="card"><h2>屬兔是什麼樣的人?</h2><p>溫和有禮、感覺細膩。討厭爭執而常禮讓，但容易拖延決定。</p></div>
