@@ -172,6 +172,9 @@ function renderTiles(r){
     lucky: `행운의 색 ${L.color} · 숫자 ${L.num} · 방향 ${L.dir}`,
     dream: f.dream.slice(0,2).map(t => t.split(":")[0]).join(", ")
   };
+  const ZOD = ["rat","ox","tiger","rabbit","dragon","snake","horse","goat","monkey","rooster","dog","pig"];
+  $("zimg").src = "img/zodiac/" + ZOD[r.yb] + ".webp";
+  $("zimg").alt = ANIMALS[r.yb] + "띠";
   $("sumText").innerHTML = `${ANIMALS[r.yb]}띠 · <b>${r.totalScore}점</b>`;
   $("tiles").innerHTML = PAGES.map(([k,id,name],i) =>
     `<a class="tile${i===0?" wide":""}" href="#/r/${k}"><b>${name}</b><p>${prev[k]}</p><small>읽는 시간 약 ${readMin(id)}분</small></a>`).join("");

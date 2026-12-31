@@ -222,6 +222,11 @@
   .skip{display:block;text-align:center;margin:12px auto 0}
 
   /* 결과 요약 + 7칸 */
+﻿.zhero{position:relative;overflow:hidden;isolation:isolate;border-radius:18px;margin:0 0 14px;aspect-ratio:3/2;background:#0b0705;box-shadow:0 6px 22px rgba(0,0,0,.35)}
+.zhero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:38% 50%;transform-origin:40% 50%;animation:zslow 28s ease-in-out infinite alternate}
+.zhero::after{content:"";position:absolute;inset:0;border-radius:18px;box-shadow:inset 0 0 0 1px rgba(255,220,160,.35);pointer-events:none}
+@keyframes zslow{from{transform:scale(1)}to{transform:scale(1.14)}}
+@media (prefers-reduced-motion:reduce){.zhero img{animation:none}}
   .sumline{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:18px;margin:2px 0 10px}
   .sumline b{color:var(--accent);font-size:22px}
   .sumline a{font-size:17px;color:var(--sub);white-space:nowrap}
@@ -420,6 +425,7 @@
 
   <!-- 결과 요약: 토정비결 1칸 + 신년운세 6칸 -->
   <section class="view" id="v-result">
+    <div class="zhero" id="zhero"><img id="zimg" alt="" width="1200" height="571" decoding="async"></div>
     <div class="sumline"><span id="sumText"></span><a class="redo" href="#/birth">처음부터 다시 입력하기</a></div>
     <div class="tiles" id="tiles"></div>
     <a class="ybtn" id="ytBtn" href="https://www.youtube.com/channel/UCvUCBeLi0O4fSImwM7EGvpQ" target="_blank" rel="noopener">지혜샘 유튜브에서 건강 영상 보기</a>
