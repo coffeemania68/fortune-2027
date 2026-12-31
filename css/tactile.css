@@ -118,3 +118,22 @@ input:focus,select:focus{border-color:var(--accent);box-shadow:inset 0 3px 6px r
 @media (prefers-reduced-motion:reduce){
   .btn,.redo,.ybtn,.links a,.tabs button,.chips7 a,.qchips button,.hgrid button,.pgrid button,.sgrid button,.tile,.grid a,.chips a,.plist a,.rlist a,.dstrip,.cplink{transition:none}
 }
+/* ── 모든 화면 공통 이동줄(위) + 아래 고정 메뉴: 같은 자리, 같은 모양 (한국어·ja·es·zh-tw) ── */
+.navtop{position:sticky;top:0;z-index:26;display:flex;align-items:center;gap:8px;min-height:62px;padding:6px 10px;background:rgba(255,248,238,.94);border-bottom:2px solid var(--line)}
+.nt-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:92px;min-height:50px;padding:4px 14px;border-radius:14px;border:2px solid var(--accent);background:#fff;color:var(--accent);font-family:inherit;font-size:19px;font-weight:800;line-height:1;text-decoration:none;cursor:pointer;white-space:nowrap;box-shadow:0 4px 0 var(--tk-edge);transition:transform .08s ease,box-shadow .08s ease}
+.nt-btn svg{width:22px;height:22px;flex:none}
+.nt-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--tk-edge)}
+.nt-btn.on,.nt-more[aria-expanded="true"]{background:var(--accent);color:#fff;box-shadow:0 4px 0 var(--tk-ink)}
+.nt-btn.off{opacity:.38;pointer-events:none}
+.nt-more{margin-left:auto;min-width:0}
+.bnav,.bnav.five{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.bnav a{font-size:clamp(14px,3.9vw,16px);padding:4px 1px;word-break:keep-all;overflow-wrap:normal;hyphens:none}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){.navtop{-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}}
+/* 쿠팡 카드: 띠별 문구, 오늘 운세 화면에서는 아래 '쿠팡에서 보기' 버튼 없이 카드 전체가 링크 */
+.cplink[data-gift]::before{content:attr(data-gift)}
+.cplink[data-page="today"]::after{display:none}
+/* 생년월일 수정 버튼(모든 언어): 결과 맨 위·대문에서 눈에 띄게 */
+.editbirth{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 10px;margin:0 0 14px;min-height:64px;padding:8px 14px;font-size:22px;text-decoration:none;background:linear-gradient(180deg,#ffe08a,#f2b632 55%,#dc9720);border:3px solid #8a4b08;color:#3a1604;font-weight:800}
+.editbirth .ic,.gate-edit .ic{width:1.15em;height:1.15em;flex:none}
+.eb-s{flex-basis:100%;text-align:center;font-size:16px;font-weight:600;color:#4a2a08}
+.gate-edit{margin-top:12px;background:#fff;color:var(--accent);gap:8px}

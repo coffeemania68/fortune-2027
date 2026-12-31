@@ -100,6 +100,7 @@ def page(lang, S, key, title, desc, body, ld=None, og_type="article", note=""):
 <link rel="stylesheet" href="/css/common.css?v={C.ASSET_V}">
 </head>
 <body class="has-bnav">
+{C.navtop(lang)}
 <header class="top">
   {C.fsbar(S)}
 </header>
@@ -212,14 +213,14 @@ def build_animal(lang, S, i):
         s = (y - 4) % 10
         sip = K.sip_of(s, 3)
         ca = S["ca_fmt"].format(c=S["colors"][s], n=S["names"][i])
-        rows.append(f'<tr><th>{e(S["age_fmt"].format(y=y))}<small style="font-weight:400;color:var(--sub);display:block;font-size:17px">'
+        rows.append(f'<tr><th>{e(S["age_fmt"].format(y=K.y2(y)))}<small style="font-weight:400;color:var(--sub);display:block;font-size:17px">'
                     f'{e(S["age_sub"].format(a=2027 - y))}</small></th>'
                     f'<td><b>{SH[s]}{BH[i]}{e(S["year_word"])} · {e(ca)}</b><small>{e(S["year_line"][sip])}</small></td></tr>')
     sam = ""
     if a["sanjae"]:
         sam = (f'<div class="card"><h2>{e(T["sam_h"])}</h2><p>{e(T["sam_p"].format(n=n))}</p>'
                f'<a class="btn ghost" href="{C.path(lang, "samjae")}">{e(T["sam_btn"])}</a></div>')
-    old = ", ".join(S["age_fmt"].format(y=y) for y in sorted(years) if 2027 - y >= 40)
+    old = S["age_fmt"].format(y="·".join(K.y2(y) for y in sorted(years) if 2027 - y >= 40))
     title = T["title"].format(n=n)
     desc = T["desc"].format(n=n, rel=rel, ages=old)
     snake = ""
@@ -265,7 +266,7 @@ def build_samjae(lang, S):
     sam = [11, 3, 7]
     rows = "".join(
         f'<tr><th><a href="{C.path(lang, "tti/" + K.ANIMALS[i]["slug"])}">{e(aname(S, i))}</a></th>'
-        f'<td>{e(", ".join(J["born"].format(y=y) for y in K.birth_years(i)))}<small>{e(J["years_note"])}</small></td></tr>'
+        f'<td>{e(J["born"].format(y="·".join(K.y2(y) for y in K.birth_years(i))))}<small>{e(J["years_note"])}</small></td></tr>'
         for i in sam)
     groups = [("2025~2027", [11, 3, 7], 0), ("2028~2030", [2, 6, 10], 1), ("2031~2033", [5, 9, 1], None), ("2034~2036", [8, 0, 4], None)]
     crow = "".join(
@@ -359,6 +360,7 @@ def build_template_page(lang, S, key, tpl_name, data_key):
         "LANGBAR": C.lang_links(lang, key),
         "FOOTER": C.footer(lang, S, key),
         "BNAV": C.bnav(lang, S, key),
+        "NAVTOP": C.navtop(lang),
         "HOME": C.path(lang, "home"),
         "GUNGHAP": C.path(lang, "gunghap"),
         "TTI": C.path(lang, "tti"),
@@ -434,7 +436,7 @@ def patch_ja_home():
     t = re.sub(r'<!--i18n-head-->[\s\S]*?<!--/i18n-head-->', '<!--i18n-head-->', t)
     t = t.replace('<!--i18n-head-->', '<!--i18n-head--><header class="top"><b>2027年 四柱推命</b></header>' + C.lang_links("ja", "home") + '<!--/i18n-head-->')
     t = re.sub(r'<style id="i18n-css">[\s\S]*?</style>', '', t)
-    t = t.replace('</style>\n</head>', '</style>\n<style id="i18n-css">' + C.LANGBAR_CSS + C.BNAV_CSS + NAV_CSS + '</style>\n</head>', 1)
+    t = t.replace('</head>', '<style id="i18n-css">' + C.LANGBAR_CSS + C.BNAV_CSS + NAV_CSS + '</style>\n</head>', 1)
     menu = f'<!--i18n-menu--><div class="card"><h3>{S["nav"]["menu"]}</h3>{menu_links("ja", S)}</div><!--/i18n-menu-->'
     t = re.sub(r'<!--i18n-menu-->[\s\S]*?<!--/i18n-menu-->', '', t)
     t = t.replace('    <div class="card">\n      <h3>夢も気になったら</h3>', "    " + menu + '\n    <div class="card">\n      <h3>夢も気になったら</h3>', 1)
@@ -444,6 +446,8 @@ def patch_ja_home():
     t = re.sub(r'    </form>\s*</section>', lambda m: m2, t, count=1)
     t = re.sub(r'<!--i18n-foot-->[\s\S]*?<!--/i18n-foot-->', '', t)
     t = t.replace('</main>', '<!--i18n-foot-->' + C.footer("ja", S, "home") + '<!--/i18n-foot--></main>', 1)
+    t = re.sub(r'<!--i18n-nav-->[\s\S]*?<!--/i18n-nav-->', '', t)
+    t = t.replace('<main class="wrap">', '<!--i18n-nav-->' + C.navtop("ja") + '<!--/i18n-nav-->\n<main class="wrap">', 1)
     t = re.sub(r'<!--i18n-bnav-->[\s\S]*?<!--/i18n-bnav-->', '', t)
     t = t.replace('<script src="../js/saju.js', '<!--i18n-bnav-->' + C.bnav("ja", S, "home") + '<!--/i18n-bnav-->\n<script src="../js/saju.js', 1)
     t = t.replace("<body>", '<body class="has-bnav">', 1)

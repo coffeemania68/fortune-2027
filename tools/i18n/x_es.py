@@ -23,7 +23,7 @@ IX = {
         "R_SELF": "¿Cómo eres?", "R_SIP": "Tu relación con la energía del año (estrellas)", "R_TOTAL": "Fortuna general de 2027", "R_CATS": "Fortuna por áreas",
         "R_EL": "Equilibrio de los cinco elementos", "R_MONTHS": "Mejores meses y meses de cautela", "AD": "Publicidad",
         "DREAM_H": "¿Te inquietan tus sueños?", "DREAM_P": "En el blog de interpretación de sueños explicamos, con registros tradicionales y psicología moderna, los sueños con dientes que se caen, serpientes o persecuciones.", "DREAM_BTN": "Leer el blog de sueños",
-        "BTN_REDO": "Volver a consultar", "NOTE_RESULT": "Esta lectura es solo entretenimiento y referencia; no garantiza el futuro.",
+        "BTN_REDO": "Volver a consultar", "BTN_EDIT": "Cambiar fecha de nacimiento", "NOTE_RESULT": "Esta lectura es solo entretenimiento y referencia; no garantiza el futuro.",
         "FOOT": "El Saju (en chino, 四柱推命 o Bazi) es el mismo sistema de cálculo que se usa en Corea y Japón. Es una guía de entretenimiento.",
     },
     "js": {

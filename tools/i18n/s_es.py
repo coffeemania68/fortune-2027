@@ -1,7 +1,7 @@
 # Textos en español. El cálculo es el mismo de js/saju.js y tools/build_tti.py; solo se traducen las frases.
 S = {
     "site": "Saju 2027 · Horóscopo gratis de los Cuatro Pilares",
-    "nav": {"home": "Año 2027", "gunghap": "Compatibilidad", "tti": "Signos", "samjae": "3 Calamidades", "jeongmi": "Ding-Wei",
+    "nav": {"home": "Año 2027", "gunghap": "Pareja", "tti": "Signos", "samjae": "Samjae", "jeongmi": "Ding-Wei",
             "blog": "Blog de interpretación de sueños", "privacy": "Política de privacidad (en coreano)", "aria": "Menú", "menu": "Otras páginas de fortuna"},
     "fs": ["Texto", "Normal", "Grande", "Muy grande"],
     "crumb_home": "Saju 2027 · Horóscopo gratis",

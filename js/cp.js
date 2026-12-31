@@ -29,10 +29,12 @@ const cpHttps = u => /^https:\/\//.test(u || "");
 
 /* 스레드에 쿠파스 올린 모양: 설명 한 줄(눌러 보게 하는 말) → 바로 아래 미리보기 그림(사진 + coupang.com + 상품명).
    링크 주소 글자는 보이지 않고, 설명·그림 어디를 눌러도 쿠팡으로 넘어가요. 수수료 안내는 맨 위 띠(.cpbar)가 맡아요 */
-function cpInner(id, page){
+function cpInner(id, page, tti){
   const c = CP_ITEMS[id], d = cpData[id] || {}, link = cpHttps(d.productUrl) ? d.productUrl : c.link;
+  /* 오늘 운세 화면: 카드 위 문구를 띠별로 ('닭띠 선물 추천') */
+  const gift = page === "today" && tti !== undefined && typeof ANIMALS !== "undefined" ? ` data-gift="${cpEsc(ANIMALS[tti])}띠 선물 추천"` : "";
   const pic = cpHttps(d.productImage) && !cpBroken.has(id);
-  return `<a class="cplink${pic ? "" : " cpnopic"}" href="${cpEsc(link)}" target="_blank" rel="sponsored noopener" referrerpolicy="unsafe-url" data-cp="${id}" data-page="${page}">
+  return `<a class="cplink${pic ? "" : " cpnopic"}" href="${cpEsc(link)}" target="_blank" rel="sponsored noopener" referrerpolicy="unsafe-url" data-cp="${id}" data-page="${page}"${gift}>
       <span class="cpsay">${c.title}</span>
       <span class="cpcard">` + (pic ? `<img class="cpimg" src="${cpEsc(d.productImage)}" alt="${c.name}" width="300" height="300" loading="lazy">` : "") + `
         <span class="cptxt"><small>coupang.com</small><b>${c.name}</b></span>
@@ -42,9 +44,9 @@ function cpInner(id, page){
 /* tti(0 쥐 ~ 11 돼지)를 주면 띠별 화면에서 삼재 띠에게는 액막이 명태를 보여 줘요 */
 function cpCard(page, tti){
   const id = page === "tti" && CP_SAMJAE.includes(tti) ? CP_PAGE.samjae : CP_PAGE[page];
-  return `<div class="cpbox" data-cpid="${id}" data-cppage="${page}">${cpInner(id, page)}</div>`;
+  return `<div class="cpbox" data-cpid="${id}" data-cppage="${page}"${tti !== undefined ? ` data-tti="${tti}"` : ""}>${cpInner(id, page, tti !== undefined ? +tti : undefined)}</div>`;
 }
-const cpRedraw = id => document.querySelectorAll(id ? `[data-cpid="${id}"]` : "[data-cpid]").forEach(b => { b.innerHTML = cpInner(b.dataset.cpid, b.dataset.cppage); });
+const cpRedraw = id => document.querySelectorAll(id ? `[data-cpid="${id}"]` : "[data-cpid]").forEach(b => { b.innerHTML = cpInner(b.dataset.cpid, b.dataset.cppage, b.dataset.tti !== undefined ? +b.dataset.tti : undefined); });
 /* 사진이 안 열리면 깨진 그림 대신 글 카드로 바꿔요 */
 document.addEventListener("error", e => {
   if (!e.target.classList || !e.target.classList.contains("cpimg")) return;
@@ -94,7 +96,8 @@ new MutationObserver(() => document.querySelectorAll(".cpbox:not([data-cp-placed
 /* 쿠팡 링크가 화면에 보일 때만 맨 위 안내 띠(쿠팡 전체 문구)(body.has-cp)를 켜고, 헤더 높이를 아래 고정 줄(진행 막대)에 알려 줘요 */
 function syncCpBar(){
   if (!document.querySelector(".cpbar"))
-    document.body.insertAdjacentHTML("afterbegin", `<div class="cpbar" role="note">${CP_NOTE}</div>`);
+    { const bar = `<div class="cpbar" role="note">${CP_NOTE}</div>`, nt = document.querySelector(".navtop");   // 이동줄은 항상 맨 위, 안내 띠는 그 바로 아래
+      if (nt) nt.insertAdjacentHTML("afterend", bar); else document.body.insertAdjacentHTML("afterbegin", bar); }
   document.body.classList.toggle("has-cp", [...document.querySelectorAll("a[data-cp]")].some(a => a.offsetParent));
   document.documentElement.style.setProperty("--hdrH", document.querySelector(".top").offsetHeight + "px");
 }

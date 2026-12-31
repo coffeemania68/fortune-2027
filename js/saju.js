@@ -604,14 +604,41 @@ const D_BAD = [
  "이동할 때 조심하면 무사히 지나가는 날이에요.",
  "참는 것보다 잠시 자리를 피하는 것이 나은 날이에요."
 ];
-const D_CARE = [
- "급하게 서두르다 생기는 실수","계단과 미끄러운 길","충동적인 물건 구매",
- "모르는 번호의 전화, 문자 속 링크","기름진 음식과 과식","돈을 빌려 달라는 부탁",
- "지나친 걱정","남의 말 옮기기","늦은 밤까지 휴대폰 보기","약 먹는 시간 놓치기",
- "찬바람과 갑작스러운 체온 변화","운전하면서 휴대폰 보기","내용을 확인하지 않은 서명",
- "가족에게 하는 날 선 말"
-];
-const D_COLORS = ["빨간색","주황색","노란색","초록색","하늘색","파란색","보라색","분홍색","흰색","베이지색","금색","남색"];
+/* 오늘 운세 풀이 재료. 근거는 기존 명리 계산(일진 60갑자, 띠와 일지의 합·충·형·해, 일간과 띠 오행의 십성 관계, 오행별 행운 색·숫자·방향)이에요. */
+const D_GRP = ["비겁","식상","재성","관성","인성"];                       // groupOf(): 띠 오행 기준 오늘 일간의 관계
+const D_GRP_TXT = ["내 기운과 같은 힘이라 경쟁과 협력이 함께 와요","내 재주와 표현을 쓰게 하는 기운이에요","재물과 실속을 만지는 기운이에요","일·책임·규칙을 부르는 기운이에요","도움과 귀인, 쉼을 주는 기운이에요"];
+const D_CAT_TXT = {
+  1:[["뜻밖의 수입이나 아끼던 돈이 돌아오는 기운이 있어요.","거래와 흥정에서 이득을 보기 좋은 날이에요. 미뤄 둔 정산을 해 보세요."],
+     ["들어오고 나가는 돈이 비슷한 날이에요. 가계부를 한 번 살펴보세요.","큰 이득은 없지만 알뜰하게 쓰면 흐뭇한 하루예요."],
+     ["지갑이 쉽게 열리는 날이에요. 큰 결제는 내일로 미루세요.","돈 문제로 마음이 흔들리기 쉬워요. 빌려주거나 보증 서는 일은 피하세요."]],
+  2:[["마음을 표현하면 따뜻하게 돌아와요. 먼저 안부를 건네 보세요.","가족이나 연인과 웃을 일이 생겨요. 함께 식사하면 더 좋아요."],
+     ["평온한 관계가 이어져요. 사소한 고마움을 말로 전해 보세요.","특별한 일은 없지만 편안한 대화가 힘이 되는 날이에요."],
+     ["말 한마디가 오해로 번지기 쉬워요. 한 박자 늦추고 말하세요.","서운함이 쌓이기 쉬운 날이에요. 따지기보다 먼저 들어 주세요."]],
+  3:[["맡은 일이 매끄럽게 풀리고 인정받기 좋은 날이에요.","중요한 보고나 제안을 하기에 좋은 날이에요."],
+     ["하던 일을 꼼꼼히 마무리하기 좋아요. 새 일은 서두르지 마세요.","동료와 역할을 나누면 일이 수월해져요."],
+     ["실수가 나오기 쉬워요. 보내기 전에 한 번 더 확인하세요.","윗사람이나 거래처와 부딪히기 쉬워요. 말은 짧고 부드럽게 하세요."]],
+  4:[["몸이 가벼운 날이에요. 가벼운 산책이나 스트레칭이 잘 맞아요.","컨디션이 좋아요. 물을 충분히 마시면 더 좋아요."],
+     ["무난한 컨디션이에요. 식사 시간을 규칙적으로 지켜 보세요.","조금 피곤할 수 있어요. 오늘은 일찍 잠자리에 드세요."],
+     ["피로가 쌓이기 쉬워요. 무리한 운동과 과식은 피하세요.","미끄러짐, 감기에 주의하세요. 천천히 움직이세요."]]
+};
+const D_CARE_REL = {
+  "충":["급하게 서두르다 생기는 실수","이동 중 접촉사고와 넘어짐","충동적인 결정과 큰소리"],
+  "형":["말다툼과 날 선 말","남의 말 옮기기","내용을 확인하지 않은 서명"],
+  "해":["오해를 부르는 짧은 문자","믿었던 사람의 약속 변경","가족에게 하는 날 선 말"]
+};
+const D_CARE_CAT = {
+  1:["충동적인 물건 구매","돈을 빌려 달라는 부탁","모르는 번호의 전화, 문자 속 링크"],
+  2:["지나친 걱정","서운함을 참았다가 한꺼번에 터뜨리기","남의 말 옮기기"],
+  3:["내용을 확인하지 않은 서명","퇴근 직전에 떠안는 새 일","급하게 서두르다 생기는 실수"],
+  4:["기름진 음식과 과식","찬바람과 갑작스러운 체온 변화","계단과 미끄러운 길","늦은 밤까지 휴대폰 보기"]
+};
+const D_ADV = {
+  good:["먼저 손 내밀면 오늘은 반드시 닿아요.","좋은 기운일수록 감사 인사를 아끼지 마세요.","미뤄 둔 일 하나를 오늘 끝내 보세요.","오늘 받은 도움은 내일 누군가에게 나눠 주세요.","기회는 가볍게 와요. 오늘은 한 번 잡아 보세요.","좋은 날일수록 건강 챙기기를 잊지 마세요."],
+  mid:["오늘은 새로 벌이기보다 지키는 날이에요.","작은 약속 하나를 정확히 지키세요.","따뜻한 차 한 잔으로 마음을 쉬게 하세요.","정리정돈이 좋은 기운을 불러요.","남과 견주지 말고 어제의 나와 견주세요.","천천히 가도 도착해요."],
+  bad:["한 박자 쉬고 말하면 반은 해결돼요.","오늘의 결정은 내일 아침에 한 번 더 보세요.","화가 날 땐 물 한 잔, 그다음에 대답하세요.","무리하지 말고 일찍 쉬는 것이 오늘의 개운법이에요.","돈과 서류는 두 번 확인하세요.","조용히 보내면 무사히 넘어가는 날이에요."]
+};
+/* 띠와 오늘 일지의 관계별 기본 점수 */
+const D_BASE = {"합":84,"삼합":80,"같음":70,"평":68,"해":58,"형":56,"충":52};
 const D_REL = {
   "합":["good","오늘 일진과 내 띠가 합을 이루는 날"],
   "삼합":["good","오늘 일진과 내 띠가 힘을 합치는 날"],
@@ -639,18 +666,39 @@ function dayRel(a, b){
 }
 function dailyFortune(animal, date){
   const y = date.getFullYear(), m = date.getMonth()+1, d = date.getDate();
-  const idx = ((((jdn(y,m,d)-2451545)+54)%60)+60)%60;
-  const rel = dayRel(animal, idx%12);
+  const idx = ((((jdn(y,m,d)-2451545)+54)%60)+60)%60;       // 오늘 일진(60갑자)
+  const ds = idx%10, db = idx%12;
+  const rel = dayRel(animal, db);                           // 띠와 오늘 일지: 합·삼합·같음·평·해·형·충
   const [kind, relTxt] = D_REL[rel];
   const rnd = seeded((y*10000 + m*100 + d) * 31 + animal * 7919);
   const pick = L => L[Math.floor(rnd()*L.length)];
+  const jit = n => Math.round((rnd()*2 - 1) * n);
+  const myEl = BR_EL[animal];
+  const g = groupOf(myEl, STEM_EL[ds]);                     // 0비겁 1식상 2재성 3관성 4인성
+  const clampS = v => clamp(v, 35, 98);
+  /* 총운 점수: 띠와 일지의 관계가 바탕, 일간의 십성이 가감 */
+  const score = clampS(D_BASE[rel] + [-2,2,3,-3,4][g] + jit(3));
+  const bad = kind === "bad", good = kind === "good";
+  const cs = {
+    1: clampS(score + [-7,3,9,0,0][g] + (rel==="충" ? -4 : 0) + jit(4)),
+    2: clampS(score + (good ? 8 : 0) + (bad ? -7 : 0) + [0,5,2,-2,0][g] + jit(4)),
+    3: clampS(score + [-3,0,0,4,6][g] + (bad ? -4 : 0) + jit(4)),
+    4: clampS(score + [2,0,0,-4,6][g] + (rel==="충"||rel==="형" ? -8 : 0) + jit(4))
+  };
+  const tier = s => s >= 76 ? 0 : s >= 60 ? 1 : 2;
+  const cats = [1,2,3,4].map(k => ({k:CATS[k], s:cs[k], t:pick(D_CAT_TXT[k][tier(cs[k])])}));
+  const weak = [1,2,3,4].reduce((w,k) => cs[k] < cs[w] ? k : w, 1);
   const line = pick(kind==="good"?D_GOOD:kind==="mid"?D_MID:D_BAD);
-  const stars = (kind==="good"?4:kind==="mid"?3:2) + (rnd()<0.5?0:1);
-  const n1 = 1 + Math.floor(rnd()*9);
-  let n2 = 1 + Math.floor(rnd()*9); if (n2===n1) n2 = n1%9 + 1;
-  const color = pick(D_COLORS);
-  const care = pick(D_CARE);
-  return {y,m,d,w:WEEK[date.getDay()],ilj:STEMS[idx%10]+BR[idx%12],rel,relTxt,line,stars,nums:[n1,n2].sort((a,b)=>a-b),color,care};
+  const care = D_CARE_REL[rel] ? pick(D_CARE_REL[rel]) : pick(D_CARE_CAT[weak]);
+  const advice = pick(D_ADV[kind]);
+  /* 행운 오행: 나쁜 날은 나를 낳는 인성 오행, 무난한 날은 내 오행, 좋은 날은 내 기운을 쓰는 식상 오행 */
+  const luckEl = bad ? (myEl+4)%5 : good ? (myEl+1)%5 : myEl;
+  const L = LUCKY_EL[luckEl];
+  const nums = L.num.split(",").map(s => +s.trim());
+  const time = HOURS[HAP[animal]];                           // 육합 지지의 시간
+  const stars = clamp(Math.round(score/20), 1, 5);
+  const basis = `오늘은 ${STEMS[ds]}${BR[db]}일이고, ${ANIMALS[animal]}띠와 오늘 일지(${BR[db]})는 '${rel}' 관계예요. 오늘 천간 ${STEMS[ds]}(${EL_S[STEM_EL[ds]]}) 기운은 ${ANIMALS[animal]}띠 오행(${EL_S[myEl]}) 기준으로 ${D_GRP[g]}이라서 ${D_GRP_TXT[g]}. 행운의 색·숫자·방향은 ${EL_S[luckEl]} 오행을 따랐고, 행운의 시간은 ${ANIMALS[animal]}띠와 육합인 ${BR[HAP[animal]]}시예요.`;
+  return {y,m,d,w:WEEK[date.getDay()],ilj:STEMS[ds]+BR[db],rel,relTxt,line,stars,score,cats,nums,color:L.color,dir:L.dir,time,care,advice,basis,grp:D_GRP[g]};
 }
 function ttiYears(a){
   const now = new Date().getFullYear();

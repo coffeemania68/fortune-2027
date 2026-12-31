@@ -176,6 +176,8 @@ function renderTiles(r){
   $("zimg").src = "img/zodiac/" + ZOD[r.yb] + ".webp";
   $("zimg").alt = ANIMALS[r.yb] + "띠";
   $("sumText").innerHTML = `${ANIMALS[r.yb]}띠 · <b>${r.totalScore}점</b>`;
+  const bv = resolve(S);
+  $("editBirthNow").textContent = bv.err ? "" : `저장된 생일 ${bv.ly}.${bv.lm}.${bv.ld} (${S.cal === "L" ? "음력" : "양력"})`;
   $("tiles").innerHTML = PAGES.map(([k,id,name],i) =>
     `<a class="tile${i===0?" wide":""}" href="#/r/${k}"><b>${name}</b><p>${prev[k]}</p><small>읽는 시간 약 ${readMin(id)}분</small></a>`).join("");
 }
@@ -198,9 +200,7 @@ function closeMore(){
 function setAct(on, mode){
   /* 소리 듣기·처음으로·공유는 별도 줄 대신 아래 탭 줄의 ☰ 더보기 메뉴로 */
   $("moreBtn").classList.toggle("hidden", !on);
-  $("bnav").classList.toggle("five", !!on);
   if (!on) closeMore();
-  $("aHome").classList.toggle("hidden", !on);
   $("aShare").textContent = mode === "answer" ? "공유하기" : "결과 공유하기";
   syncBars();
 }
@@ -226,9 +226,17 @@ function route(){
   if (h === "/year")    return location.replace(compute(inp) ? "#/result" : "#/birth");
   closePick();
   setAct(false); setBirthBar(false); actMode = "";
+  /* 생일을 고치다 그만둬도 저장된 생일은 그대로예요: 입력이 비어 있으면 저장된 값으로 되돌려요 */
+  const saved = BirthStore.load();
+  if (!S.ymd && saved && h.indexOf("/birth") !== 0) Object.assign(S, saved);
+  $("gateEdit").classList.toggle("hidden", !(saved || S.ymd));
 
   if (h === "/" ){ show("v-gate"); setNav("tojeong"); }
-  else if (h === "/birth" || h === "/birth/more"){
+  else if (h === "/birth" || h === "/birth/more" || h === "/birth/edit"){
+    if (h === "/birth/edit"){      // 저장된 생일을 입력 칸에 채워 두고 바로 고칠 수 있게
+      if (!S.ymd && saved) Object.assign(S, saved);
+      F.y = F.m = F.d = ""; B.m = B.d = false; fromYmd();
+    }
     show("v-birth"); fillBirth();
     if (h === "/birth/more" && resolve(S).err) return location.replace("#/birth");
   }
@@ -256,6 +264,7 @@ function route(){
   else return location.replace("#/");
   window.scrollTo(0,0);
   if (h === "/birth/more") $("st3").scrollIntoView({block:"start"});
+  if (h === "/birth/edit") setTimeout(focusBirth, 60);
   layout(); progress(); resetBars();
 }
 window.addEventListener("hashchange", route);
@@ -394,13 +403,14 @@ $("forget").addEventListener("click", () => {
   toast("이 휴대폰에 기억한 생년월일을 지웠어요.");
 });
 
-/* "처음부터 다시 입력하기": 1단계부터 비우고 다시 시작 (기억해 둔 생년월일은 그대로) */
-document.querySelector(".redo").addEventListener("click", () => {
-  F.y = F.m = F.d = ""; B.m = B.d = false; st3Open = false;
-  S.cal = ""; S.leap = false; S.ymd = ""; S.hb = -1; S.gd = "";
-  ss.set("input", {cal:"", leap:false, ymd:"", hb:-1, gd:""});
-  R = null; RKEY = "";
-});
+/* 생년월일 수정: 저장된 생일은 그대로 두고 해 입력 칸으로 바로 가서 글자를 선택해 둬요 */
+function focusBirth(){
+  const el = S.cal ? $("fy") : document.querySelector("#calSeg button");
+  if (!el) return;
+  el.scrollIntoView({block:"center"});
+  try { el.focus({preventScroll:true}); } catch(e) { el.focus(); }
+  if (el.select) el.select();
+}
 
 /* 3단계: 시간·성별 */
 (function(){
@@ -432,7 +442,31 @@ function startLoading(){
 $("go").addEventListener("click", startLoading);
 
 /* ---------- 오늘 운세 + 오늘의 행운 번호 ---------- */
-let todaySel = null, lastDaily = null;
+let todaySel = null, lastDaily = null, popBusy = false;
+/* 띠 버튼을 누르면 그림이 버튼 자리에서 화면 가운데로 살짝 커졌다가(0.4초) 잠깐 머문 뒤 사라지고, 그 사이에 해설 칸으로 부드럽게 스크롤해요.
+   움직임 줄이기 설정이면 팝업 없이 바로 이동해요. */
+function zodiacPop(btn, label, scrollTo){
+  const r = btn.getBoundingClientRect(), zi = btn.querySelector(".zi");
+  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce || !zi || !r.width || !Element.prototype.animate){ scrollTo(false); return; }
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const w = Math.min(vw * 0.74, 300), h = Math.min(w * r.height / r.width, vh * 0.6);
+  const bg = document.createElement("div"); bg.className = "zpop-bg";
+  const c = document.createElement("div"); c.className = "zpop";
+  c.style.cssText = `--img:${zi.style.getPropertyValue("--img")};left:${(vw - w) / 2}px;top:${(vh - h) / 2}px;width:${w}px;height:${h}px`;
+  c.innerHTML = `<span>${label}</span>`;
+  document.body.append(bg, c);
+  const from = `translate(${r.left + r.width/2 - vw/2}px,${r.top + r.height/2 - vh/2}px) scale(${r.width / w})`;
+  popBusy = true;
+  c.animate([{transform:from, opacity:.85}, {transform:"none", opacity:1}], {duration:400, easing:"cubic-bezier(.2,.9,.3,1.15)", fill:"forwards"});
+  bg.animate([{opacity:0}, {opacity:1}], {duration:400, fill:"forwards"});
+  setTimeout(() => {
+    scrollTo(true);
+    c.animate([{transform:"none", opacity:1}, {transform:"scale(.9)", opacity:0}], {duration:450, easing:"ease-in", fill:"forwards"});
+    bg.animate([{opacity:1}, {opacity:0}], {duration:450, fill:"forwards"});
+  }, 800);
+  setTimeout(() => { c.remove(); bg.remove(); popBusy = false; }, 1300);
+}
 function myBirth(){ const inp = currentInput(); if (!inp) return null; const v = resolve(inp); return v.err ? null : v; }
 function renderToday(){
   const t = new Date();
@@ -440,10 +474,14 @@ function renderToday(){
   const b = myBirth();
   const sel = todaySel;          // 직접 누르기 전에는 아무 띠도 미리 고르지 않음
   const ZSLUG = ["rat","ox","tiger","rabbit","dragon","snake","horse","goat","monkey","rooster","dog","pig"];
-  $("tgrid").innerHTML = ANIMALS.map((n,i) => { const yy = ttiYears(i); return `<button type="button" data-a="${i}" aria-label="${n}띠 출생연도 ${String(yy).replace(/[^0-9]+/g,", ")}"${i===sel?' class="last" aria-pressed="true"':''}><span class="zi" style="--img:url(img/zodiac-bright/${ZSLUG[i]}.webp)" aria-hidden="true"></span><span class="zt">${yy}?</span></button>`; }).join("");
+  $("tgrid").innerHTML = ANIMALS.map((n,i) => { const yy = ttiYears(i); return `<button type="button" data-a="${i}" aria-label="${n}띠 ${yy}년생"${i===sel?' class="last" aria-pressed="true"':''}><span class="zi" style="--img:url(img/zodiac-bright/${ZSLUG[i]}.webp)" aria-hidden="true"></span><span class="zt">${yy}년생</span></button>`; }).join("");
   $("tgrid").querySelectorAll("button").forEach(btn => btn.addEventListener("click", () => {
-    todaySel = +btn.dataset.a; renderToday();
-    $("dailyBox").scrollIntoView({block:"start"});
+    if (popBusy) return;
+    const a = +btn.dataset.a;
+    todaySel = a;
+    /* 그림을 살짝 키워 보여 준 뒤, 해설 칸으로 부드럽게 스크롤해요 */
+    zodiacPop(btn, `${ANIMALS[a]}띠`, smooth => $("dailyBox").scrollIntoView(smooth ? {behavior:"smooth", block:"start"} : {block:"start"}));
+    renderToday();
   }));
   if (sel === null){ $("dailyBox").classList.add("hidden"); setAct(false); return; }
   showDaily(sel, b);
@@ -460,24 +498,31 @@ function showDaily(a, b){
   const useBirth = b && b.tti === a;
   const nums = lottoNumbers(useBirth ? `${dkey}|${b.y}${pad(b.m)}${pad(b.d)}` : `${dkey}|tti${a}`);
   lastDaily = {a, f, nums};
+  const catHtml = f.cats.map(c => `<div class="sec dcat"><div class="sec-h"><b>${c.k}</b><span>${c.s}점</span></div><div class="bar ${cls(c.s)}"><i style="width:${c.s}%"></i></div><p>${c.t}</p></div>`).join("");
   $("dailyOut").innerHTML = `
     <h2>${ANIMALS[a]}띠 오늘의 운세</h2>
     <div class="date">${f.m}월 ${f.d}일 ${f.w}요일 · ${f.ilj}일</div>
-    <div class="dgauge" role="img" aria-label="오늘의 기운 5점 만점에 ${f.stars}점"><span class="dg-t">오늘의 기운</span><span class="dg-b">${[1,2,3,4,5].map(i => `<i${i<=f.stars?' class="on"':''}></i>`).join("")}</span><span class="dg-n"><b>${f.stars}</b>/5</span></div>
+    <div class="date" style="margin-top:-8px">${ttiYears(a)}년생</div>
+    <div class="dscore" role="img" aria-label="오늘의 총운 100점 만점에 ${f.score}점"><span class="sc">${f.score}<small>점</small></span><span class="dg-b">${[1,2,3,4,5].map(i => `<i${i<=f.stars?' class="on"':''}></i>`).join("")}</span></div>
     <p class="hint" style="margin:0">${f.relTxt}</p>
     <p class="dline">${f.line}</p>
+    ${catHtml}
     <div class="lucky3">
       <div><small>행운의 숫자</small>${f.nums.join(", ")}</div>
       <div><small>행운의 색</small>${f.color}</div>
+      <div><small>행운의 방향</small>${f.dir}</div>
+      <div><small>행운의 시간</small>${f.time}</div>
       <div><small>조심할 것</small>${f.care}</div>
-    </div>`;
+    </div>
+    <div class="dadv"><small>오늘의 한 줄 조언</small>${f.advice}</div>
+    <p class="dbasis">풀이 근거: ${f.basis}</p>`;
   $("lottoOut").innerHTML = `
     <h3 style="margin-bottom:4px">오늘의 행운 번호</h3>
     <div class="balls">${nums.map(n => `<span>${n}</span>`).join("")}</div>
     <p style="margin:8px 0 0">재미로 보는 번호예요.</p>
     <p class="hint" style="margin-top:2px">${useBirth ? "생년월일" : ANIMALS[a]+"띠"} 기준이고, 오늘 하루 동안 같은 번호가 나와요.</p>`;
   $("dailyBox").classList.remove("hidden");
-  $("todayCp").innerHTML = cpCard("today"); syncCpBar();
+  $("todayCp").innerHTML = cpCard("today", a); syncCpBar();
   setAct(true, "today"); actMode = "today"; resetBars();
 }
 
@@ -507,7 +552,7 @@ function visibleAnswer(){ const p = PAGES.find(p => !$(p[1]).classList.contains(
 function shareInfo(){
   if (actMode === "today" && lastDaily){
     const {a, f, nums} = lastDaily;
-    return {title:"오늘의 운세", url:`${SITE_URL}?from=share#/today?tti=${TTI_SLUG[a]}`, text:`[${f.m}월 ${f.d}일 ${ANIMALS[a]}띠 오늘의 운세] 오늘의 기운 ${f.stars}/5 · ${f.line} 행운의 숫자 ${f.nums.join(", ")} · 행운의 색 ${f.color} · 조심할 것: ${f.care} · 오늘의 행운 번호 ${nums.join(" ")}`};
+    return {title:"오늘의 운세", url:`${SITE_URL}?from=share#/today?tti=${TTI_SLUG[a]}`, text:`[${f.m}월 ${f.d}일 ${ANIMALS[a]}띠 오늘의 운세] 총운 ${f.score}점 · ${f.line} 행운의 숫자 ${f.nums.join(", ")} · 행운의 색 ${f.color} · 조심할 것: ${f.care} · 한 줄 조언: ${f.advice} · 오늘의 행운 번호 ${nums.join(" ")}`};
   }
   const p = actMode === "answer" ? visibleAnswer() : null;
   if (p && p[0] === "tojeong" && R){
@@ -521,7 +566,7 @@ function ttiShareUrl(yb){ return `${SITE_URL}tti/${TTI_SLUG[yb]}/?from=share`; }
 $("aSpeak").addEventListener("click", () => {
   if (actMode === "today"){
     const {a, f, nums} = lastDaily;
-    speakText(`${ANIMALS[a]}띠 오늘의 운세. ${f.m}월 ${f.d}일. ${f.line} 행운의 숫자는 ${f.nums.join(", ")}. 행운의 색은 ${f.color}. 오늘 조심할 것은 ${f.care}. 오늘의 행운 번호는 ${nums.join(", ")}. 재미로 보는 번호예요.`, $("aSpeak"));
+    speakText(`${ANIMALS[a]}띠 오늘의 운세. ${f.m}월 ${f.d}일. 오늘의 총운은 ${f.score}점이에요. ${f.line} ${f.cats.map(c => `${c.k} ${c.s}점. ${c.t}`).join(" ")} 행운의 숫자는 ${f.nums.join(", ")}. 행운의 색은 ${f.color}. 행운의 방향은 ${f.dir}. 행운의 시간은 ${f.time}. 오늘 조심할 것은 ${f.care}. 한 줄 조언. ${f.advice} 오늘의 행운 번호는 ${nums.join(", ")}. 재미로 보는 번호예요.`, $("aSpeak"));
   } else {
     const p = visibleAnswer(); if (p) speakText([...$(p[1]).children].filter(e => !e.classList.contains("cpbox")).map(e => e.innerText).join("\n"), $("aSpeak"));   // 쿠팡 카드는 읽지 않음
   }
@@ -558,7 +603,6 @@ function openPages(){
   $("pageSheet").classList.remove("hidden");
 }
 document.querySelectorAll(".pagesbtn").forEach(b => b.addEventListener("click", openPages));
-$("aHome").addEventListener("click", () => { closeMore(); location.hash = "#/"; });
 $("plist").addEventListener("click", e => { if (e.target.closest("a")) closeSheet("pageSheet"); });
 $("pClose").addEventListener("click", () => closeSheet("pageSheet"));
 $("pageSheet").addEventListener("click", e => { if (e.target.id === "pageSheet") closeSheet("pageSheet"); });
