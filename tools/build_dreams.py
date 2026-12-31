@@ -145,6 +145,14 @@ def keywords(slug, title):
     return out
 
 
+def merge_kw(base, extra):
+    out = list(base)
+    for w in extra:
+        if w not in out:
+            out.append(w)
+    return out
+
+
 def fetch_source():
     tmp = tempfile.mkdtemp(prefix="dream-pages-")
     subprocess.run(["git", "clone", "--depth", "1", "--quiet", REPO, tmp], check=True)
@@ -200,6 +208,13 @@ def main():
     if not os.path.isdir(blog):
         sys.exit(f"blog 폴더를 찾을 수 없어요: {blog}")
 
+    # 배포본의 blog/search-index.json 키워드(글 작성 때 정한 검색어, 예: 복권·당첨)를 합칩니다.
+    index_kw = {}
+    idx = os.path.join(blog, "search-index.json")
+    if os.path.isfile(idx):
+        for ip in json.loads(open(idx, encoding="utf8").read()).get("posts", []):
+            index_kw[ip["slug"]] = [w for w in ip.get("keywords", []) if w] + ([ip["head"]] if ip.get("head") else [])
+
     posts, skipped_future, skipped_nodate = [], [], []
     for slug in sorted(os.listdir(blog)):
         f = os.path.join(blog, slug, "index.html")
@@ -224,7 +239,7 @@ def main():
             "title": title,
             "url": f"{BLOG}{slug}/",
             "date": date,
-            "k": keywords(slug, title),
+            "k": merge_kw(keywords(slug, title), index_kw.get(slug, [])),
             "d": html.unescape(desc.group(1)).strip() if desc else "",
         })
 
