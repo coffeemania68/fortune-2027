@@ -116,6 +116,8 @@
 
 
 
+
+
 <style id="i18n-css">.langbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:8px 10px;background:var(--bg);border-bottom:1px solid var(--line);font-size:15px}.langbar a,.langbar span{padding:4px 12px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--sub);background:#fff}.langbar .on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}.bnav.five a{font-size:14px;overflow-wrap:normal}.bnav{box-shadow:0 -8px 14px -6px rgba(90,60,20,.22);position:fixed;left:0;right:0;bottom:0;z-index:24;display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}.bnav a{display:flex;align-items:center;justify-content:center;min-height:64px;padding:4px 2px;text-align:center;text-decoration:none;color:var(--sub);font-weight:700;line-height:1.25}.bnav a.on{color:var(--accent);background:var(--card2)}.bnav.five{grid-template-columns:repeat(5,1fr)}body.has-bnav{padding-bottom:calc(80px + env(safe-area-inset-bottom))}.pfoot{margin:24px 0 8px;text-align:center;font-size:15px}.pfoot a{color:var(--sub);display:inline-block;padding:10px 12px}.fsbar{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:700;color:var(--sub)}.fsbar button{flex:1;min-height:48px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--text);font-size:17px;font-weight:700;font-family:inherit;cursor:pointer}.fsbar button.on{background:var(--accent);border-color:var(--accent);color:#fff}.menu-links{display:grid;gap:8px}.menu-links a{display:flex;align-items:center;justify-content:center;min-height:52px;padding:8px 12px;border-radius:12px;border:2px solid var(--accent);color:var(--accent);font-weight:700;text-decoration:none;text-align:center;background:#fff}</style>
 <link rel="stylesheet" href="/css/tactile.css?v=2026123101">
 </head>
@@ -128,7 +130,9 @@
 
 
 
-<!--i18n-nav--><div class="navtop" role="navigation" aria-label="移動"><a class="nt-btn nt-back" href="/ja/" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>戻る</span></a><a class="nt-btn nt-home" href="/ja/" data-home><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5.5 9.5V20h4.5v-6h4v6h4.5V9.5"/></svg><span>ホーム</span></a></div><script src="/js/navtop.js?v=2026123101" defer></script><!--/i18n-nav-->
+
+
+<!--i18n-nav--><div class="navtop" role="navigation" aria-label="移動"><a class="nt-btn nt-back" href="/ja/" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>戻る</span></a><a class="nt-btn nt-home" href="/ja/" data-home><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5.5 9.5V20h4.5v-6h4v6h4.5V9.5"/></svg><span>ホーム</span></a></div><script src="/js/navtop.js?v=2026123102" defer></script><!--/i18n-nav-->
 <main class="wrap">
   <!--i18n-head--><header class="top"><b>2027年 四柱推命</b></header><nav class="langbar" aria-label="Language"><a href="/" hreflang="ko" lang="ko">한국어</a><span class="on" aria-current="true">日本語</span><a href="/es/" hreflang="es" lang="es">Español</a><a href="/zh-tw/" hreflang="zh-TW" lang="zh-TW">繁體中文</a></nav><!--/i18n-head-->
 
@@ -180,6 +184,7 @@
   <section id="v-result" class="hidden" aria-live="polite">
     <button class="btn editbirth" type="button" id="editTop"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1z"/></svg><span>生年月日を修正</span></button>
     <div class="zhero"><img id="r-zimg" src="" alt="" width="1200" height="571" decoding="async"></div>
+    <a class="btn ghost wpbtn" id="r-wp" href="/img/wall/tiger.jpg" download="najeon-wallpaper.jpg">干支の螺鈿壁紙をダウンロード</a>
     <div class="card hero" id="r-hero"></div>
     <div class="card"><h3>あなたはどんな人?</h3><p id="r-self"></p><p id="r-str"></p></div>
     <div class="card"><h3>今年の気とあなたの関係(通変星)</h3><p id="r-sip"></p><p id="r-fav"></p></div>
@@ -193,6 +198,8 @@
       <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-7488656479974609" data-ad-slot="4452913457" data-ad-format="auto" data-full-width-responsive="true"></ins>
     </div>
 
+    
+    
     
     
     
@@ -237,6 +244,8 @@
 
 
 <script src="../js/birthstore.js?v=2026123101"></script>
+
+
 
 
 
@@ -354,6 +363,8 @@
     }).join("");
     var ZOD = ["rat","ox","tiger","rabbit","dragon","snake","horse","goat","monkey","rooster","dog","pig"];
     el("r-zimg").src = "/img/zodiac/" + ZOD[r.yb] + ".webp";
+    el("r-wp").href = "/img/wall/" + ZOD[r.yb] + ".jpg";
+    el("r-wp").setAttribute("download", ZOD[r.yb] + "-najeon-wallpaper.jpg");
     el("r-hero").innerHTML =
       '<span class="badge">'+esc(ETO[r.yb])+'年</span>'+
       (r.gd ? '<span class="badge">'+(r.gd==="M"?"男性":"女性")+'</span>' : "")+

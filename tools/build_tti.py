@@ -13,7 +13,7 @@ import common as I18N  # 언어 페이지(ja/es/zh-tw) 주소 규칙. hreflang �
 BASE = "https://saju.mypawstory.com/"
 BLOG = "https://dream.mypawstory.com/blog/"
 APP = "https://dream.mypawstory.com"
-ASSET_V = "2026123101"   # css/js 주소 뒤 ?v= 값. 파일을 고치면 tools/bump_version.py 로 바꿔 주세요(옛 캐시와 섞여 보이는 것을 막아요)
+ASSET_V = "2026123102"   # css/js 주소 뒤 ?v= 값. 파일을 고치면 tools/bump_version.py 로 바꿔 주세요(옛 캐시와 섞여 보이는 것을 막아요)
 UPDATED = "2026-12-27"   # 문구를 고치면 이 날짜도 바꿔 주세요 (sitemap lastmod, 구조화 데이터 dateModified)
 SITE_NAME = "2027 토정비결 · 신년운세"
 OG_IMG = "https://saju.mypawstory.com/img/og-share.jpg"
@@ -214,11 +214,12 @@ def zodiac_img(slug):
     return f'<img class="zimg" src="/img/zodiac/{ZIMG.get(slug, slug)}.webp" alt="" width="1200" height="571" decoding="async">'
 
 
-def page(title, desc, url, body, ld=None, note=True):
+def page(title, desc, url, body, ld=None, note=True, og=None):
     note_html = ('<p class="note">※ 띠는 양력 2월 4일경(입춘)을 기준으로 바뀌어요. 1월이나 2월 초에 태어났다면 전년도 띠일 수 있어요. '
                  '이 풀이는 띠와 2027년 정미년의 관계를 바탕으로 한 재미용 콘텐츠이고, 의학·법률·투자 판단의 근거로 쓸 수 없어요.</p>') if note else ""
     ld_html = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in (ld or []))
     cp_js = f'\n<script src="/js/cp.js?v={ASSET_V}"></script>' if "data-cpslot" in body else ""
+    og_alt = html.escape(title) if og else "황금빛 양과 돼지 새끼들이 한옥 마당에서 금 동전 사이를 뛰노는 그림"
     i18n_key = next((k for k, v in I18N.KO_PATH.items() if BASE.rstrip("/") + v == url), None)
     hreflang_html = I18N.hreflang_tags(i18n_key) + "\n" if i18n_key else ""
     langfoot = ""
@@ -250,14 +251,14 @@ def page(title, desc, url, body, ld=None, note=True):
 <meta property="og:type" content="article">
 <meta property="og:url" content="{url}">
 <meta property="og:site_name" content="2027 토정비결 · 신년운세">
-<meta property="og:image" content="https://saju.mypawstory.com/img/og-share.jpg">
+<meta property="og:image" content="{og or OG_IMG}">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="황금빛 양과 돼지 새끼들이 한옥 마당에서 금 동전 사이를 뛰노는 그림">
+<meta property="og:image:alt" content="{og_alt}">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://saju.mypawstory.com/img/og-share.jpg">
+<meta name="twitter:image" content="{og or OG_IMG}">
 {ld_html}<style>{CSS}</style>
 <link rel="stylesheet" href="/css/common.css?v={ASSET_V}">
 <link rel="stylesheet" href="/css/tactile.css?v={ASSET_V}">
@@ -336,6 +337,7 @@ def build_animal(i):
   <div class="zb"><span class="badge">{n}띠({BR[i]})</span><span class="badge">올해와의 관계: {a['rel']}</span>{'<span class="badge">날삼재</span>' if a['sanjae'] else ''}</div>
   <div class="stars">{"★" * a['stars']}{"☆" * (5 - a['stars'])}</div>
 </div>
+<a class="btn ghost wpbtn" href="/img/wall/{ZIMG.get(a['slug'], a['slug'])}.jpg" download="{a['slug']}-najeon-wallpaper.jpg">내 띠 자개 배경화면 받기</a>
 <div class="card"><h2>{n}띠는 어떤 사람일까요</h2><p>{a['self']}</p></div>
 <div class="card">
   <div class="sec"><h3>총운</h3><p>{a['total']}</p></div>
@@ -362,7 +364,7 @@ def build_animal(i):
 """
     ld = [ld_article(title, desc, url),
           ld_crumbs((SITE_NAME, BASE), ("띠별 운세", BASE + "tti/"), (f"{n}띠", url))]
-    return url, page(title, desc, url, body, ld)
+    return url, page(title, desc, url, body, ld, og=f"https://saju.mypawstory.com/img/og/{ZIMG.get(a['slug'], a['slug'])}.jpg")
 
 
 def build_hub():

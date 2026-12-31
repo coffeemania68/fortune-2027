@@ -90,13 +90,13 @@ def ad_zone(lang):
             'data-ad-slot="4452913457" data-ad-format="auto" data-full-width-responsive="true"></ins></div>')
 
 
-def page(lang, S, key, title, desc, body, ld=None, og_type="article", note=""):
+def page(lang, S, key, title, desc, body, ld=None, og_type="article", note="", og_img=None):
     L = C.LANGS[lang]
     note_html = f'<p class="note">{e(note)}</p>' if note else ""
     return f"""<!DOCTYPE html>
 <html lang="{L['html']}">
 <head>
-{C.head(lang, S, key, title, desc, og_type, ld)}<style>{css(lang)}</style>
+{C.head(lang, S, key, title, desc, og_type, ld, og_img)}<style>{css(lang)}</style>
 <link rel="stylesheet" href="/css/common.css?v={C.ASSET_V}">
 </head>
 <body class="has-bnav">
@@ -235,6 +235,7 @@ def build_animal(lang, S, i):
   <div class="zb"><span class="badge">{e(n)}({BH[i]})</span><span class="badge">{e(T['badge_rel'].format(rel=rel))}</span>{'<span class="badge">' + e(T['badge_sam']) + '</span>' if a['sanjae'] else ''}</div>
   <div class="stars">{stars(a['stars'])}</div>
 </div>
+<a class="btn ghost wpbtn" href="{C.wall_for(a['slug'])}" download="{a['slug']}-najeon-wallpaper.jpg">{e(C.WP_LABEL[lang])}</a>
 <div class="card"><h2>{e(T['self_h'].format(n=n))}</h2><p>{e(A['self'])}</p></div>
 <div class="card">
   <div class="sec"><h3>{e(T['h_total'])}</h3><p>{e(A['total'])}</p></div>
@@ -258,7 +259,7 @@ def build_animal(lang, S, i):
     u = C.url(lang, "tti/" + a["slug"])
     ld = [ld_article(S, lang, title, desc, u),
           ld_crumbs(S, lang, (T["crumb_tti"], C.url(lang, "tti")), (n, u))]
-    return page(lang, S, "tti/" + a["slug"], title, desc, body, ld, note=S["note_tti"])
+    return page(lang, S, "tti/" + a["slug"], title, desc, body, ld, note=S["note_tti"], og_img=C.og_for(a["slug"]))
 
 
 def build_samjae(lang, S):
@@ -368,6 +369,7 @@ def build_template_page(lang, S, key, tpl_name, data_key):
         "JEONGMI": C.path(lang, "jeongmi"),
         "BLOG": C.blog_url(lang),
         "LANG_CODE": lang,
+        "WP_LABEL": e(C.WP_LABEL[lang]),
         "T_JSON": json.dumps(T["js"], ensure_ascii=False),
     }
     out = tpl

@@ -118,10 +118,10 @@
 @keyframes zslow{from{transform:scale(1)}to{transform:scale(1.14)}}
 @media (prefers-reduced-motion:reduce){.zhero img{animation:none}}
   </style>
-<link rel="stylesheet" href="/css/tactile.css?v=2026123101">
+<link rel="stylesheet" href="/css/tactile.css?v=2026123102">
 </head>
 <body class="has-bnav">
-<div class="navtop" role="navigation" aria-label="導覽"><a class="nt-btn nt-back" href="/zh-tw/" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>返回</span></a><a class="nt-btn nt-home" href="/zh-tw/" data-home><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5.5 9.5V20h4.5v-6h4v6h4.5V9.5"/></svg><span>首頁</span></a></div><script src="/js/navtop.js?v=2026123101" defer></script>
+<div class="navtop" role="navigation" aria-label="導覽"><a class="nt-btn nt-back" href="/zh-tw/" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>返回</span></a><a class="nt-btn nt-home" href="/zh-tw/" data-home><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M5.5 9.5V20h4.5v-6h4v6h4.5V9.5"/></svg><span>首頁</span></a></div><script src="/js/navtop.js?v=2026123102" defer></script>
 <main class="wrap">
   <header class="top"><b>2027年 八字命理</b></header>
   <nav class="langbar" aria-label="Language"><a href="/" hreflang="ko" lang="ko">한국어</a><a href="/ja/" hreflang="ja" lang="ja">日本語</a><a href="/es/" hreflang="es" lang="es">Español</a><span class="on" aria-current="true">繁體中文</span></nav>
@@ -169,6 +169,7 @@
   <section id="v-result" class="hidden" aria-live="polite">
     <button class="btn editbirth" type="button" id="editTop"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1z"/></svg><span>修改出生日期</span></button>
     <div class="zhero"><img id="r-zimg" src="" alt="" width="1200" height="571" decoding="async"></div>
+    <a class="btn ghost wpbtn" id="r-wp" href="/img/wall/tiger.jpg" download="najeon-wallpaper.jpg">下載我的生肖螺鈿手機桌布</a>
     <div class="card hero" id="r-hero"></div>
     <div class="card"><h3>你是什麼樣的人?</h3><p id="r-self"></p><p id="r-str"></p></div>
     <div class="card"><h3>今年的氣與你的關係(十神)</h3><p id="r-sip"></p><p id="r-fav"></p></div>
@@ -225,6 +226,8 @@
     }).join("");
     var ZOD = ["rat","ox","tiger","rabbit","dragon","snake","horse","goat","monkey","rooster","dog","pig"];
     el("r-zimg").src = "/img/zodiac/" + ZOD[r.yb] + ".webp";
+    el("r-wp").href = "/img/wall/" + ZOD[r.yb] + ".jpg";
+    el("r-wp").setAttribute("download", ZOD[r.yb] + "-najeon-wallpaper.jpg");
     el("r-hero").innerHTML =
       '<span class="badge">'+esc(fmt(T.badge_year, {a: T.ETO[r.yb]}))+'</span>'+
       (r.gd ? '<span class="badge">'+(r.gd==="M"?T.male:T.female)+'</span>' : "")+

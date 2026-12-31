@@ -1,4 +1,4 @@
-"""언어 페이지(ja/es/zh-tw) 공통 부품: 주소 규칙, hreflang, 머리글/하단 메뉴, 사이트맵.
+﻿"""언어 페이지(ja/es/zh-tw) 공통 부품: 주소 규칙, hreflang, 머리글/하단 메뉴, 사이트맵.
 
 주소는 한국어 사이트와 같은 구조를 /ja/, /es/, /zh-tw/ 아래에 둔다.
   home      /{p}/                    (한국어: /)
@@ -13,7 +13,25 @@ import json
 BASE = "https://saju.mypawstory.com"
 DREAM = "https://dream.mypawstory.com"
 OG_IMG = BASE + "/img/og-share.jpg"
-ASSET_V = "2026123101"
+# 띠별 자개 공유카드(img/og/*.jpg)와 폰 배경화면(img/wall/*.jpg). 파일명은 img/zodiac 와 같다.
+ZIMG = {"cow": "ox", "sheep": "goat", "chicken": "rooster"}
+
+
+def og_for(slug):
+    return BASE + "/img/og/" + ZIMG.get(slug, slug) + ".jpg"
+
+
+def wall_for(slug):
+    return "/img/wall/" + ZIMG.get(slug, slug) + ".jpg"
+
+
+WP_LABEL = {
+    "ko": "내 띠 자개 배경화면 받기",
+    "ja": "干支の螺鈿壁紙をダウンロード",
+    "es": "Descargar mi fondo de pantalla de nácar",
+    "zh-tw": "下載我的生肖螺鈿手機桌布",
+}
+ASSET_V = "2026123102"
 
 import re as _re
 _TACTILE_RE = _re.compile(r'[ \t]*<link rel="stylesheet" href="/css/tactile\.css(\?v=\d+)?">\r?\n?')
@@ -159,8 +177,9 @@ def head_scripts():
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7488656479974609" crossorigin="anonymous"></script>"""
 
 
-def head(lang, S, key, title, desc, og_type="website", ld=None):
+def head(lang, S, key, title, desc, og_type="website", ld=None, og_img=None):
     L = LANGS[lang]
+    og_img = og_img or OG_IMG
     u = url(lang, key)
     ld_html = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>\n' for x in (ld or []))
     e = html.escape
@@ -179,13 +198,13 @@ def head(lang, S, key, title, desc, og_type="website", ld=None):
 <meta property="og:type" content="{og_type}">
 <meta property="og:url" content="{u}">
 <meta property="og:site_name" content="{e(S['site'])}">
-<meta property="og:image" content="{OG_IMG}">
+<meta property="og:image" content="{og_img}">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="{L['og']}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="{OG_IMG}">
+<meta name="twitter:image" content="{og_img}">
 {ld_html}"""
 
 
