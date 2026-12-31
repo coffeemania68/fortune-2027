@@ -186,7 +186,21 @@ td small{display:block;color:var(--sub);font-size:17px}
 .grid a.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
 .grid a small{display:block;font-size:16px;color:var(--sub)}
 .note{font-size:17px;color:var(--sub);margin-top:18px}
+.zcard{position:relative;overflow:hidden;isolation:isolate;min-height:260px;display:flex;flex-direction:column;justify-content:center}
+.zimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transform-origin:50% 45%;animation:zslow 28s ease-in-out infinite alternate}
+.zcard::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,248,238,.5));backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.zcard .badge{background:rgba(255,255,255,.72)}
+.zcard .stars{text-shadow:0 1px 6px rgba(255,255,255,.9)}
+@keyframes zslow{from{transform:scale(1)}to{transform:scale(1.14)}}
+@media (prefers-reduced-motion:reduce){.zimg{animation:none}}
 """
+
+
+ZIMG = {"cow": "ox", "sheep": "goat", "chicken": "rooster"}
+
+
+def zodiac_img(slug):
+    return f'<img class="zimg" src="/img/zodiac/{ZIMG.get(slug, slug)}.webp" alt="" width="1200" height="571" decoding="async">'
 
 
 def page(title, desc, url, body, ld=None, note=True):
@@ -309,7 +323,8 @@ def build_animal(i):
 <div class="crumb"><a href="/">2027 토정비결·신년운세</a> › <a href="../">띠별 운세</a> › {n}띠</div>
 <h1>2027년 정미년 {n}띠 운세</h1>
 <p class="lead">{a['advice']}</p>
-<div class="card" style="text-align:center">
+<div class="card zcard" style="text-align:center">
+  {zodiac_img(a['slug'])}
   <span class="badge">{n}띠({BR[i]})</span><span class="badge">올해와의 관계: {a['rel']}</span>{'<span class="badge">날삼재</span>' if a['sanjae'] else ''}
   <div class="stars">{"★" * a['stars']}{"☆" * (5 - a['stars'])}</div>
 </div>

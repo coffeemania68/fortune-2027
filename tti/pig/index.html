@@ -67,6 +67,13 @@ td small{display:block;color:var(--sub);font-size:17px}
 .grid a.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
 .grid a small{display:block;font-size:16px;color:var(--sub)}
 .note{font-size:17px;color:var(--sub);margin-top:18px}
+.zcard{position:relative;overflow:hidden;isolation:isolate;min-height:260px;display:flex;flex-direction:column;justify-content:center}
+.zimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transform-origin:50% 45%;animation:zslow 28s ease-in-out infinite alternate}
+.zcard::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,248,238,.5));backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.zcard .badge{background:rgba(255,255,255,.72)}
+.zcard .stars{text-shadow:0 1px 6px rgba(255,255,255,.9)}
+@keyframes zslow{from{transform:scale(1)}to{transform:scale(1.14)}}
+@media (prefers-reduced-motion:reduce){.zimg{animation:none}}
 </style>
 <link rel="stylesheet" href="/css/common.css?v=2026122905">
 </head>
@@ -79,7 +86,8 @@ td small{display:block;color:var(--sub);font-size:17px}
 <div class="crumb"><a href="/">2027 토정비결·신년운세</a> › <a href="../">띠별 운세</a> › 돼지띠</div>
 <h1>2027년 정미년 돼지띠 운세</h1>
 <p class="lead">마무리를 잘하면 복이 따라와요.</p>
-<div class="card" style="text-align:center">
+<div class="card zcard" style="text-align:center">
+  <img class="zimg" src="/img/zodiac/pig.webp" alt="" width="1200" height="571" decoding="async">
   <span class="badge">돼지띠(해)</span><span class="badge">올해와의 관계: 삼합(三合)</span><span class="badge">날삼재</span>
   <div class="stars">★★★★☆</div>
 </div>
