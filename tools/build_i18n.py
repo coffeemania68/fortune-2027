@@ -227,7 +227,8 @@ def build_animal(lang, S, i):
 {crumbs(lang, S, (T['crumb_tti'], C.path(lang, 'tti')), (n, None))}
 <h1>{e(T['h1'].format(n=n))}</h1>
 <p class="lead">{e(A['advice'])}</p>
-<div class="card" style="text-align:center">
+<div class="card zcard" style="text-align:center">
+  {K.zodiac_img(a['slug'])}
   <span class="badge">{e(n)}({BH[i]})</span><span class="badge">{e(T['badge_rel'].format(rel=rel))}</span>{'<span class="badge">' + e(T['badge_sam']) + '</span>' if a['sanjae'] else ''}
   <div class="stars">{stars(a['stars'])}</div>
 </div>
