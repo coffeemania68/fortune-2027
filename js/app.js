@@ -175,7 +175,7 @@ function renderTiles(r){
   const ZOD = ["rat","ox","tiger","rabbit","dragon","snake","horse","goat","monkey","rooster","dog","pig"];
   $("zimg").src = "img/zodiac/" + ZOD[r.yb] + ".webp";
   $("zimg").alt = ANIMALS[r.yb] + "띠";
-  $("wpBtn").href = "img/wall/" + ZOD[r.yb] + ".jpg";
+  $("wpBtn").href = "img/wall/all12.jpg";
   $("wpBtn").setAttribute("download", ZOD[r.yb] + "-najeon-wallpaper.jpg");
   $("sumText").innerHTML = `${ANIMALS[r.yb]}띠 · <b>${r.totalScore}점</b>`;
   const bv = resolve(S);

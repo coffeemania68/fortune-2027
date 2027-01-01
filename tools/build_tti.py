@@ -337,7 +337,7 @@ def build_animal(i):
   <div class="zb"><span class="badge">{n}띠({BR[i]})</span><span class="badge">올해와의 관계: {a['rel']}</span>{'<span class="badge">날삼재</span>' if a['sanjae'] else ''}</div>
   <div class="stars">{"★" * a['stars']}{"☆" * (5 - a['stars'])}</div>
 </div>
-<a class="btn ghost wpbtn" href="/img/wall/{ZIMG.get(a['slug'], a['slug'])}.jpg" download="{a['slug']}-najeon-wallpaper.jpg">내 띠 자개 배경화면 받기</a>
+<a class="btn ghost wpbtn" href="/img/wall/all12.jpg" download="{a['slug']}-najeon-wallpaper.jpg">내 띠 자개 배경화면 받기</a>
 <div class="card"><h2>{n}띠는 어떤 사람일까요</h2><p>{a['self']}</p></div>
 <div class="card">
   <div class="sec"><h3>총운</h3><p>{a['total']}</p></div>
