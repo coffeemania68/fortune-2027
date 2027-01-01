@@ -273,7 +273,7 @@ def page(title, desc, url, body, ld=None, note=True, og=None):
 {note_html}
 </div>
 <footer class="pfoot"><a href="/privacy.html">개인정보처리방침</a></footer>{langfoot}
-{I18N.ko_bnav("tti" if "/tti/" in url else "gunghap" if "gunghap" in url else "")}
+{I18N.ko_bnav("samjae" if "samjae" in url else "gunghap" if "gunghap" in url else "")}
 <script src="/js/fontsize.js?v={ASSET_V}"></script>{cp_js}
 </body>
 </html>
