@@ -1,4 +1,4 @@
-﻿"""언어 페이지(ja/es/zh-tw) 공통 부품: 주소 규칙, hreflang, 머리글/하단 메뉴, 사이트맵.
+"""언어 페이지(ja/es/zh-tw) 공통 부품: 주소 규칙, hreflang, 머리글/하단 메뉴, 사이트맵.
 
 주소는 한국어 사이트와 같은 구조를 /ja/, /es/, /zh-tw/ 아래에 둔다.
   home      /{p}/                    (한국어: /)
@@ -135,7 +135,7 @@ def navtop(lang, more=False):
 
 
 KO_BNAV_ITEMS = [("/#/tojeong", "토정비결", "tojeong"), ("/#/year", "신년운세", "year"), ("/#/today", "오늘 운세", "today"),
-                 ("/tti/", "띠별", "tti"), ("/gunghap.html", "궁합", "gunghap")]
+                 ("/2027-samjae/", "삼재", "samjae"), ("/gunghap.html", "궁합", "gunghap")]
 
 
 def ko_bnav(cur=""):
