@@ -43,9 +43,9 @@ def soft(y,h):
     b=h*.07;t=h*.03;y=np.where(y>h-b,h-b+b*(1-np.exp(-(y-h+b)/b)),y);return np.where(y<t,t-t*(1-np.exp(-(t-y)/t)),y)
 def sample(s,sx,sy):
     sy=soft(sy,s['im'].shape[0]/s['f']);return cv2_remap(s['im'],cv2.resize(sx,(W,H))*s['f'],cv2.resize(sy,(W,H))*s['f'],cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT)
-def scene(n,lp,t):
+def scene(n,lp,t,off=(0,0)):
     """n번째 사진을, 시작한 뒤 로그배율 lp만큼 전진한 모습. lp<0이면 아직 구멍 속에 작게"""
-    s=SH[n];ca,sa=rot(t);X=((xx-AX)*ca+(yy-AY)*sa)/s['k'];Y=(-(xx-AX)*sa+(yy-AY)*ca)/s['k']
+    s=SH[n];ca,sa=rot(t);px,py=xx-AX-off[0],yy-AY-off[1];X=(px*ca+py*sa)/s['k'];Y=(-px*sa+py*ca)/s['k']
     if lp<=0:
         e=np.exp(-lp);return sample(s,s['A0'][0]+X*e,s['A0'][1]+Y*e),None
     Sc=np.exp(lp);g=s['g'];u=lp/s['L'];LD=min(.55*s['L'],np.log(2.1) if 'hole' in s else np.log(1.55));Sd=np.exp(LD*u);Su=Sc/Sd;c=g*(1-1/Sd) # 전진(입체) x 확대
@@ -77,7 +77,7 @@ def back(t,tot):
         if o>0:
             pt=ex[0](q);a=np.zeros((H,W),'u1');cv2.fillPoly(a,[np.round(pt*8).astype('i4')],255,cv2.LINE_AA,3);a=cv2.GaussianBlur(a,(0,0),1.1).astype('f')/255
             occ=cv2.resize((ex[1]>s['g']*.72).astype('f'),(W,H));a*=occ
-            b=scene(m,left,t)[0].astype('f');wd=max(2,np.ptp(pt[:,0])*.05);sh=.55+.45*cv2.resize(cv2.GaussianBlur(cv2.resize(a,(W//4,H//4)),(0,0),min(wd,90)/4+.5),(W,H)) # 문틀 그늘
+            tp=ex[0](s['T'][None])[0];b=scene(m,left,t,tp-[AX,AY])[0].astype('f');wd=max(2,np.ptp(pt[:,0])*.05);sh=.55+.45*cv2.resize(cv2.GaussianBlur(cv2.resize(a,(W//4,H//4)),(0,0),min(wd,90)/4+.5),(W,H)) # 문틀 그늘
             sh=sh+(1-sh)*np.clip((u-.8)/.2,0,1)
             im=im*(1-a[...,None])+b*(a*sh)[...,None]
     else:
@@ -132,14 +132,14 @@ def frame(k,tot,G):
     yv=(np.arange(H)/H-.42);vg=1-.55*np.clip(abs(yv)-.18,0,1)**1.3;im=im*vg[:,None,None]
     m=im[500:1500].mean((0,1));im=bits(im,t,wt)
     # 양: 총총 걷는 흔들림 + 숨쉬기 + 고개 살짝
-    st=TAU*24*t/DUR;bob=-abs(np.sin(st))*15;an=1.1*np.sin(st);kx=1+.006*np.sin(st*2);S=G['sheep'];cx,cy=654*.5,1100*.5
-    M=cv2.getRotationMatrix2D((cx,cy),an,1);M[0]*=kx;M[0,2]+=540-cx;M[1,2]+=835-359*.5+bob
+    st=TAU*24*t/DUR;bob=-abs(np.sin(st))*15;an=1.1*np.sin(st);kx=1+.006*np.sin(st*2);S=G['sheep'];cx,cy=500,600
+    M=cv2.getRotationMatrix2D((cx,cy),an,1);M[0]*=kx;M[0,2]+=540-cx;M[1,2]+=640+bob
     L=cv2.warpAffine(S,M,(W,H),flags=cv2.INTER_LINEAR);tint=(m/max(m.mean(),1)*.16+.84)*np.clip(.86+m.mean()/900,.86,1.08);a=L[...,3:]/255.
     # 바닥 그림자와 안개
     sh=np.exp(-(((np.mgrid[0:60,0:60][1]-30)/14.)**2+((np.mgrid[0:60,0:60][0]-30)/8.)**2));sh=cv2.resize(sh.astype('f'),(900,420))*.5;im[1400:1820,90:990]*=(1-sh[...,None])
     im=im*(1-a)+L[...,:3]*tint*a
     fog=np.roll(G['fog'],-int(2160*t/DUR),1)[:,:W]*.5+np.roll(G['fog'][:,::-1],int(2160*t/DUR),1)[:,300:300+W]*.5
-    y=np.linspace(0,1,700)[:,None];den=np.clip((y-.17)*1.75+fog*.16+.62*np.exp(-((y-.45)/.085)**2)*np.exp(-((np.arange(W)[None]-540)/215.)**2),0,1);den=den*den*(3-2*den)*.93;c=np.array([246,244,246])*.82+m*.18;lum=(1+.05*fog)[...,None]
+    y=np.linspace(0,1,700)[:,None];den=np.clip((y-.17)*1.75+fog*.16+.62*np.exp(-((y-.425)/.085)**2)*np.exp(-((np.arange(W)[None]-540)/290.)**2),0,1);den=den*den*(3-2*den)*.93;c=np.array([246,244,246])*.82+m*.18;lum=(1+.05*fog)[...,None]
     im[H-700:]=im[H-700:]*(1-den[...,None])+np.clip(c*lum,0,255)*den[...,None]
     # 목에 건 글자판(끈 + 살짝 늦게 흔들림)
     w=ORD[(k//3)%len(ORD)];B=G['bok'][w];px=540+6*np.sin(st-.5);py=1092+bob*.8
