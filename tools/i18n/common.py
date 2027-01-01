@@ -22,7 +22,7 @@ def og_for(slug):
 
 
 def wall_for(slug):
-    return "/img/wall/" + ZIMG.get(slug, slug) + ".jpg"
+    return "/img/wall/all12.jpg"
 
 
 WP_LABEL = {

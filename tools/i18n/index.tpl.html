@@ -57,7 +57,7 @@
   <section id="v-result" class="hidden" aria-live="polite">
     <button class="btn editbirth" type="button" id="editTop"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1z"/></svg><span>{{BTN_EDIT}}</span></button>
     <div class="zhero"><img id="r-zimg" src="" alt="" width="1200" height="571" decoding="async"></div>
-    <a class="btn ghost wpbtn" id="r-wp" href="/img/wall/tiger.jpg" download="najeon-wallpaper.jpg">{{WP_LABEL}}</a>
+    <a class="btn ghost wpbtn" id="r-wp" href="/img/wall/all12.jpg" download="najeon-wallpaper.jpg">{{WP_LABEL}}</a>
     <div class="card hero" id="r-hero"></div>
     <div class="card"><h3>{{R_SELF}}</h3><p id="r-self"></p><p id="r-str"></p></div>
     <div class="card"><h3>{{R_SIP}}</h3><p id="r-sip"></p><p id="r-fav"></p></div>
@@ -114,7 +114,7 @@
     }).join("");
     var ZOD = ["rat","ox","tiger","rabbit","dragon","snake","horse","goat","monkey","rooster","dog","pig"];
     el("r-zimg").src = "/img/zodiac/" + ZOD[r.yb] + ".webp";
-    el("r-wp").href = "/img/wall/" + ZOD[r.yb] + ".jpg";
+    el("r-wp").href = "/img/wall/all12.jpg";
     el("r-wp").setAttribute("download", ZOD[r.yb] + "-najeon-wallpaper.jpg");
     el("r-hero").innerHTML =
       '<span class="badge">'+esc(fmt(T.badge_year, {a: T.ETO[r.yb]}))+'</span>'+
