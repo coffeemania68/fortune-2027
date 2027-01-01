@@ -1,0 +1,6 @@
+{
+  "name": "newyear-loop",
+  "private": true,
+  "description": "2027 새해 인사 무한루프 영상(9:16) 생성기",
+  "dependencies": { "@noonnu/chosun-gs": "^0.1.0", "pretendard": "1.3.9" }
+}
