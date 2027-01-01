@@ -241,6 +241,13 @@ def page(title, desc, url, body, ld=None, note=True, og=None):
   gtag('js', new Date());
   gtag('config', 'G-E436CS20H8');
 </script>
+<script>
+  (function(c,l,a,r,i,t,y){{
+    c[a]=c[a]||function(){{(c[a].q=c[a].q||[]).push(arguments)}};
+    t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+    y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+  }})(window, document, "clarity", "script", "1021iemvlri");
+</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7488656479974609" crossorigin="anonymous"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
