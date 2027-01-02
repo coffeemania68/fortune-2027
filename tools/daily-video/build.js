@@ -22,6 +22,7 @@ const look = MONTHS[S.month];
 if (!look) { console.error(`${S.month}월 배경이 아직 없어요. build.js 의 MONTHS 에 사진과 색을 넣어 주세요.`); process.exit(1); }
 const out = path.join(__dirname, "out", what + (voice === "F1" ? "" : "-" + voice));
 const photo = "file://" + path.join(BG_DIR, look.photos[S.turn % look.photos.length] + ".jpg");
+const water = process.argv.includes("--water"), LOOP = 8;     // 물이 있는 사진이면 물결이 움직임(water.py 에 물가 선이 있어야 함)
 const run = (cmd, args) => execFileSync(cmd, args, { stdio: "inherit" });
 
 function speak() {
@@ -78,6 +79,7 @@ async function makeCards() {
     p.on("pageerror", e => { throw e; });
     await p.goto("file://" + path.join(__dirname, "scene.html"));
     await p.evaluate(([l, b, c]) => setup(l, b, c), [T.list, photo, look.color]);
+    if (water) await p.addStyleTag({ content: "#bg{display:none} html,body{background:transparent!important}" });
     return p;
   };
   const first = await open(), bad = await first.evaluate(() => overflow());
@@ -89,23 +91,28 @@ async function makeCards() {
     }
     return browser.close();
   }
-  const frames = Math.round(T.total * FPS), parts = [];
+  const frames = Math.round(T.total * FPS), parts = [], loop = `${out}/water.mp4`, step = water ? LOOP * FPS : 1;    // 물결이 이어지도록 8초 단위로 나눔
+  if (water) run("python3", [path.join(__dirname, "water.py"), photo.slice(7), loop, String(LOOP)]);
+  const cut = w => w === WORKERS ? frames : Math.round(frames * w / WORKERS / step) * step;
   await Promise.all(Array.from({ length: WORKERS }, async (_, w) => {
-    const p = w ? await open() : first, a = Math.round(frames * w / WORKERS), b = Math.round(frames * (w + 1) / WORKERS);
+    const p = w ? await open() : first, a = cut(w), b = cut(w + 1);
     const file = parts[w] = `${out}/part${w}.mp4`;
-    const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-c:v", "mjpeg", "-r", FPS, "-i", "-",
-      "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-crf", "18", "-preset", "veryfast",
+    const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", ...(water ? ["-stream_loop", "-1", "-i", loop] : []),
+      "-f", "image2pipe", "-c:v", water ? "png" : "mjpeg", "-r", FPS, "-i", "-",
+      ...(water ? ["-filter_complex", "[1]scale=out_color_matrix=bt709:out_range=tv,format=yuva420p[t];[0][t]overlay=shortest=1,format=yuv420p", "-crf", "27", "-preset", "medium"]
+        : ["-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-crf", "18", "-preset", "veryfast"]), "-c:v", "libx264",
       "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", file], { stdio: ["pipe", "inherit", "inherit"] });
     let key, img;
     for (let i = a; i < b; i++) {
       const now = await p.evaluate(t => frame(t), i / FPS);
-      if (now !== key) { img = await p.screenshot({ type: "jpeg", quality: 94 }); key = now; }
+      if (now !== key) { img = await p.screenshot(water ? { type: "png", omitBackground: true } : { type: "jpeg", quality: 94 }); key = now; }
       if (!ff.stdin.write(img)) await new Promise(r => ff.stdin.once("drain", r));
     }
     ff.stdin.end();
     await new Promise((r, j) => ff.on("close", c => c ? j(new Error("ffmpeg " + c)) : r()));
   }));
   await first.evaluate(() => frame(0));
+  if (water) { await first.addStyleTag({ content: "#bg{display:block!important}" }); fs.unlinkSync(loop); }
   await first.screenshot({ path: `${out}/표지.jpg`, type: "jpeg", quality: 93 });
   await browser.close();
 
