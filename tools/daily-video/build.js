@@ -38,7 +38,7 @@ function timeline(dur) {
     const start = t; t += i ? .15 : .4; say(); t += GAP.head;
     const says = s.texts.map((text, j) => { if (j) t += GAP.say; return { text, ...say() }; });
     t += i === scenes.length - 1 ? 2.2 : GAP.scene;
-    return { head: s.head, sub: s.sub, start, end: t, says };
+    return { head: s.head, ask: s.ask, sub: s.sub, start, end: t, says };
   });
   return { list, cues, total: t };
 }

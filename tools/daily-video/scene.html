@@ -9,6 +9,7 @@ body{width:1080px;height:1920px;overflow:hidden;background:#000;position:relativ
 .s{position:absolute;left:190px;top:290px;width:700px;text-align:center;font-family:P;font-weight:800;color:#fff;
   -webkit-text-stroke:14px #000;paint-order:stroke fill;text-shadow:0 5px 16px rgba(0,0,0,.55);letter-spacing:-.02em;white-space:nowrap;display:none}
 .h{font-size:96px;line-height:1.2;font-weight:900}
+.h.q{font-size:88px}
 .y{font-size:52px;line-height:1.3;color:var(--sub);margin-top:8px;letter-spacing:-.01em}
 .b{margin-top:42px;font-size:66px;line-height:1.36}
 .b div{opacity:0}
@@ -19,14 +20,14 @@ body{width:1080px;height:1920px;overflow:hidden;background:#000;position:relativ
 const MAXW = 684;
 let S = [];
 /* 문장을 폭에 맞게, 줄 길이가 고르게 되도록 나눔 */
-function wrap(text, ctx){
+function wrap(text, ctx, max = MAXW){
   const w = text.split(" "), W = (i, j) => ctx.measureText(w.slice(i, j).join(" ")).width;
   const best = [[0, 0, -1]];                       // [줄 수, 들쭉날쭉한 정도, 앞 위치]
   for (let j = 1; j <= w.length; j++){
     best[j] = [Infinity, Infinity, -1];
     for (let i = j - 1; i >= 0; i--){
-      const x = W(i, j); if (x > MAXW && i < j - 1) break;
-      const c = [best[i][0] + 1, best[i][1] + (MAXW - x) ** 2, i];
+      const x = W(i, j); if (x > max && i < j - 1) break;
+      const c = [best[i][0] + 1, best[i][1] + (max - x) ** 2, i];
       if (c[0] < best[j][0] || c[0] === best[j][0] && c[1] < best[j][1]) best[j] = c;
     }
   }
@@ -39,11 +40,13 @@ window.setup = async (scenes, bg, color) => {
   const img = document.getElementById("bg"); img.src = bg; await img.decode();
   await document.fonts.load("800 66px P", JSON.stringify(scenes)); await document.fonts.load("900 96px P", JSON.stringify(scenes));
   const ctx = document.createElement("canvas").getContext("2d"); ctx.font = "800 66px P"; ctx.letterSpacing = "-1.32px";
+  const big = document.createElement("canvas").getContext("2d"); big.font = "900 88px P"; big.letterSpacing = "-1.76px";
   const root = document.getElementById("scenes");
   S = scenes.map(sc => {
     const el = root.appendChild(document.createElement("div")); el.className = "s";
     const add = (p, c, t) => { const e = p.appendChild(document.createElement("div")); e.className = c; e.textContent = t; return e; };
-    sc.head.split("\n").forEach(t => add(el, "h", t));
+    if (sc.ask) wrap(sc.ask, big).forEach(t => add(el, "h q", t));
+    else sc.head.split("\n").forEach(t => add(el, "h", t));
     if (sc.sub) add(el, "y", sc.sub);
     const body = add(el, "b", ""), lines = [];
     sc.says.forEach((s, k) => {

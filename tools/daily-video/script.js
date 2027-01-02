@@ -30,7 +30,10 @@ exports.dayScript = (ymd, place) => {
   return {
     name: `오늘의운세_${ymd}`, month: D.m, turn: D.d + (D.m === 12 ? 3 : 6),
     scenes: [
-      { head: `${D.m}월 ${D.d}일\n${title}`, say: `${month(D.m)} ${sino(D.d)}일, ${title}.`, texts: D.total.map(F) },
+      /* 틱톡은 첫 2초에 많이 나가서(2027-01-02 분석) 날짜 대신 그날 가장 좋은 띠를 묻는 말로 시작 */
+      place === "tiktok"
+        ? { ask: `${best} 띠는 누구일까요?`, sub: `${D.m}월 ${D.d}일 ${title}`, say: `${best} 띠는 누구일까요?`, texts: D.total }
+        : { head: `${D.m}월 ${D.d}일\n${title}`, say: `${month(D.m)} ${sino(D.d)}일, ${title}.`, texts: D.total.map(F) },
       ...D.signs.map(s => ({ head: `${s.name} 운세`, sub: s.years.join(" · ") + "년생", say: `${s.name} 운세.`, texts: s.text.map(F) })),
       { head: "글로 적어둬야\n복이 내 것이\n됩니다", say: end[0], texts: end.slice(1) }
     ],
